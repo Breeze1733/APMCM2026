@@ -1,0 +1,42 @@
+{
+  "raw_and_segments": {
+    "status": "PASS",
+    "frames": 13589,
+    "heats": 10,
+    "segments": 12
+  },
+  "volume_check_exported_csv": {
+    "status": "PASS",
+    "oxygen_max_abs_m3": 4.547473508864641e-13,
+    "gas_max_abs_m3": 6.548361852765083e-11,
+    "sources": [
+      "results/signals/knots.csv",
+      "results/signals/series.csv"
+    ]
+  },
+  "relations": {
+    "status": "CONDITIONAL",
+    "n_common": 13063,
+    "common_oxygen_range_m3": [
+      0,
+      3300
+    ],
+    "metrics": "results/relations/loho_summary.csv",
+    "limitation": "Cumulative trends share a clock; CO2 total is fit at least as well by time alone."
+  },
+  "delay_by_flow": {
+    "status": "CONDITIONAL",
+    "positive_monotone_scenarios": true,
+    "sources": [
+      "results/lag/onset_validation.csv",
+      "results/lag/interior_validation.csv",
+      "results/optical/flow_folds.csv"
+    ],
+    "limitation": "Form-constrained onset response; no independent physical delay label or stable interior advantage."
+  },
+  "maximum_linear_inverse_timing_error_s": 0.010408864027354525,
+  "observed_total_m3": {
+    "E_CO2_m3": 93013.0025,
+    "E_CO_m3": 197627.6925
+  }
+}

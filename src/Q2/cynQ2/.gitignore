@@ -1,0 +1,6 @@
+/build/
+/results/signals/raw.csv
+/results/optical/profiles.csv
+/results/lag/signed_lag_profile.csv
+/results/relations/oxygen_gas_response.png
+/results/signals/curves/qa/

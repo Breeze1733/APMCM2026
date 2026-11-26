@@ -1,0 +1,12 @@
+{
+  "data": "ten raw three-channel attachment records; nominal sampling 0.5 s",
+  "observed": "Early records show oxygen delivery in all heats; the first counter is zero for attachments 7 and 8. Maximum unchanged counter span <= 1.5 s; no independently bracketed pre-blow platform and full blow-on/off transition. Attachment 5 uniquely high initial q.",
+  "primary_marker": "first three-second sustained 1.0 m3/s rise above first 5 s median, separately for CO2 and CO",
+  "candidates": [
+    "constant time to startup marker",
+    "constant effective consumed oxygen to startup marker"
+  ],
+  "validation": "leave one entire heat out, absolute error of predicted crossing time, repeat after removing attachment 5; threshold and persistence sensitivity",
+  "interior_check": "cross-heat predictive skill for gas band-pass deviations from oxygen-flow fluctuations, comparing no flow, zero lag, constant startup lag and dose-transfer lag on common observed time points",
+  "interpretation": "Startup marker is process and instrument response time relative to first recorded sample. Uncorroborated extension to the interior is a scenario. Gas generation and duct transport separately unidentifiable."
+}

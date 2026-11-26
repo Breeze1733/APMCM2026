@@ -1,0 +1,89 @@
+{
+  "source": "results/signals/raw.csv",
+  "unit": "nominal s, m\u00b3, m\u00b3/s",
+  "purpose": "Before selecting the final method, contrast direct derivatives and between-heat clock consistency.",
+  "finding": "Frequent repeated counts generate artificial zero flow after half-second differencing. Heat 5 traverses a fixed oxygen interval unusually fast; retain it and additionally assess leverage.",
+  "event_caution": "Time since the first record to a concentration threshold mixes process and gas transport.",
+  "heat_profiles": [
+    {
+      "attachment": 1,
+      "frames": 1479,
+      "zero_diff_fraction": 0.527063599458728,
+      "time_700_to_2700_s": 416.1450897258924,
+      "start_to_first_co2_above_5_s": 69.5,
+      "max_raw_diff_rate": 19.220000000000255
+    },
+    {
+      "attachment": 2,
+      "frames": 1311,
+      "zero_diff_fraction": 0.483206106870229,
+      "time_700_to_2700_s": 361.4077093613673,
+      "start_to_first_co2_above_5_s": 70.0,
+      "max_raw_diff_rate": 19.420000000000073
+    },
+    {
+      "attachment": 3,
+      "frames": 1413,
+      "zero_diff_fraction": 0.5134560906515581,
+      "time_700_to_2700_s": 415.49631952861654,
+      "start_to_first_co2_above_5_s": 61.0,
+      "max_raw_diff_rate": 19.400000000000546
+    },
+    {
+      "attachment": 4,
+      "frames": 1420,
+      "zero_diff_fraction": 0.5031712473572939,
+      "time_700_to_2700_s": 397.3618679825503,
+      "start_to_first_co2_above_5_s": 57.5,
+      "max_raw_diff_rate": 19.220000000000255
+    },
+    {
+      "attachment": 5,
+      "frames": 775,
+      "zero_diff_fraction": 0.31266149870801035,
+      "time_700_to_2700_s": 208.6949152542373,
+      "start_to_first_co2_above_5_s": 22.0,
+      "max_raw_diff_rate": 109.81999999999971
+    },
+    {
+      "attachment": 6,
+      "frames": 1343,
+      "zero_diff_fraction": 0.49254843517138597,
+      "time_700_to_2700_s": 377.08492514485397,
+      "start_to_first_co2_above_5_s": 64.0,
+      "max_raw_diff_rate": 47.09999999999991
+    },
+    {
+      "attachment": 7,
+      "frames": 1555,
+      "zero_diff_fraction": 0.5122265122265123,
+      "time_700_to_2700_s": 405.7942902737207,
+      "start_to_first_co2_above_5_s": 66.5,
+      "max_raw_diff_rate": 60.4399999999996
+    },
+    {
+      "attachment": 8,
+      "frames": 1373,
+      "zero_diff_fraction": 0.5021865889212828,
+      "time_700_to_2700_s": 397.4562507349043,
+      "start_to_first_co2_above_5_s": 63.0,
+      "max_raw_diff_rate": 19.26000000000022
+    },
+    {
+      "attachment": 9,
+      "frames": 1459,
+      "zero_diff_fraction": 0.5178326474622771,
+      "time_700_to_2700_s": 406.77125053307805,
+      "start_to_first_co2_above_5_s": 56.5,
+      "max_raw_diff_rate": 19.359999999999673
+    },
+    {
+      "attachment": 10,
+      "frames": 1461,
+      "zero_diff_fraction": 0.5075342465753425,
+      "time_700_to_2700_s": 405.65031690642365,
+      "start_to_first_co2_above_5_s": 60.0,
+      "max_raw_diff_rate": 19.31999999999971
+    }
+  ]
+}

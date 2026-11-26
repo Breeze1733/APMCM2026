@@ -1,0 +1,3 @@
+gas,paired_median_lag_s,wrong_window_median_s,wrong_window_p05_s,wrong_window_p95_s,paired_peak_r,wrong_window_peak_r,positive_peak_stronger_heats,heats,typical_positive_minus_negative_r,synthetic_30s_recovered,synthetic_control_windows
+co2,39.125,44.0,32.375,56.75,0.17888849151962818,0.18553633965332061,5,10,0.01124596806269327,108,108
+co,40.75,46.0,32.75,58.5,0.21264998583216793,0.18955079142338938,9,10,0.025544843650789822,108,108
