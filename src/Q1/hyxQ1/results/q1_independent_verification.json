@@ -556,7 +556,7 @@
       "global_routeB_midpoint_min": 54.044,
       "global_routeB_bezier_control_min": 0.0,
       "template_figures_intact": true,
-      "verification_seconds": 22.167
+      "verification_seconds": 21.411
     }
   }
 }

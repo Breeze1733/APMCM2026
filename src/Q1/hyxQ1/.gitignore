@@ -1,5 +1,3 @@
-/data/*
-!/data/README.md
 /build/
 __pycache__/
 *.py[cod]

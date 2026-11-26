@@ -1,22 +1,19 @@
 """Check source claims about oxygen plateaus, process jumps and candidate hot pixels.
 
-Use --source for an extracted source directory or omit it for the official archive.
+Use --source for a workbook directory or omit it to read repository root Data/.
 The oxygen increments describe the observed series. They do not establish elapsed time.
 """
 import argparse
 import csv
 from pathlib import Path
-import shutil
-import subprocess
 import sys
-import tempfile
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from prepare import corrected_first, ARCHIVE, read_sheet
+from prepare import corrected_first, DATA_DIR, read_sheet
 
 
 def dark_channel_stats(x, w, selected_wave):
@@ -51,7 +48,7 @@ def investigate(folder):
     boundaries = []
     for heat in range(1, 11):
         if heat == 1:
-            src = corrected_first()
+            src = corrected_first(folder)
         else:
             src, = folder.rglob(f"Attachment {heat}. Heat No. *.xlsb")
         book, head = read_sheet(src)
@@ -92,13 +89,9 @@ def investigate(folder):
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source",type=Path,default=ARCHIVE)
+    parser.add_argument("--source",type=Path,default=DATA_DIR)
     source=parser.parse_args().source.resolve()
     if source.is_dir():
         investigate(source)
     else:
-        with tempfile.TemporaryDirectory() as tmp:
-            args=(["7z","x",str(source),"-o"+tmp,"-y","-bso0"] if shutil.which("7z")
-                  else ["tar","-xf",str(source),"-C",tmp])
-            subprocess.run(args,check=True)
-            investigate(Path(tmp))
+        parser.error(f"Data directory does not exist: {source}")

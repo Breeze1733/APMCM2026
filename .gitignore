@@ -31,7 +31,6 @@ Thumbs.db
 Desktop.ini
 *.swp
 
-# 赛题数据与题目缓存
+# 赛题 PDF 与本地大体积缓存（原始 Data/ 已作为仓库共享数据集入库）
 2026 APMCM Problem B.pdf
-Data/
 .cache/

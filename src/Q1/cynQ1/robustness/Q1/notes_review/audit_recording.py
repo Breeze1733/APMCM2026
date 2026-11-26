@@ -1,22 +1,19 @@
 """Recheck sequence, duplicated recordings and non-ceiling flat runs from ten workbooks.
 
-From the B题第一问 directory run: python robustness/Q1/notes_review/audit_recording.py
-Optional --source accepts the official Data.7z or a folder of unpacked workbooks.
+From src/Q1/cynQ1 run: python robustness/Q1/notes_review/audit_recording.py
+Optional --source accepts a folder of unpacked workbooks (defaults to repository root Data/).
 """
 import argparse
 import csv
 from pathlib import Path
-import shutil
-import subprocess
 import sys
-import tempfile
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from prepare import corrected_first, ARCHIVE, duplicate_count, read_sheet
+from prepare import corrected_first, DATA_DIR, duplicate_count, read_sheet
 
 
 def unchanged_runs(data):
@@ -87,7 +84,7 @@ def run(folder):
     rows = []
     for number in range(1, 11):
         if number == 1:
-            path = corrected_first()
+            path = corrected_first(folder)
         else:
             path, = folder.rglob(f"Attachment {number}. Heat No. *.xlsb")
         rows.append(inspect(number, path))
@@ -100,13 +97,9 @@ def run(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ARCHIVE)
+    parser.add_argument("--source", type=Path, default=DATA_DIR)
     source = parser.parse_args().source.resolve()
     if source.is_dir():
         run(source)
     else:
-        with tempfile.TemporaryDirectory() as folder:
-            extract = (["7z", "x", str(source), "-o" + folder, "-y", "-bso0"] if shutil.which("7z")
-                       else ["tar", "-xf", str(source), "-C", folder])
-            subprocess.run(extract, check=True)
-            run(Path(folder))
+        parser.error(f"Data directory does not exist: {source}")

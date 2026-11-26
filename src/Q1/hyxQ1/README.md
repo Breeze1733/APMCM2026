@@ -60,7 +60,7 @@ with np.load("../../../.cache/q1-hyx/raw/att01_6B03205.npz", allow_pickle=False)
 
 ## 一键复现
 
-先按 [data/README.md](data/README.md) 确认仓库根目录 `Data/` 下存在全部 10 个 `.xlsb` 原始附件（且附件 1 为官方更新版），在本目录（`src/Q1/hyxQ1`）执行（运行环境 Python 3.13.2，依赖见 [requirements.txt](requirements.txt)）：
+原始 10 个 `.xlsb` 附件（含补发更新版附件 1）已随仓库托管于最外层 `Data/`，无需手动解压。在本目录（`src/Q1/hyxQ1`）直接执行（运行环境 Python 3.13.2，依赖见 [requirements.txt](requirements.txt)）：
 
 ```powershell
 # 1. 只读解析 10 个 .xlsb 原始附件，校验 Table 1（含更新版 Att 1 烟气）及分段/氧量时钟（~4.8 s）

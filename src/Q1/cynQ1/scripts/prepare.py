@@ -1,24 +1,23 @@
 """Read the ten supplied single-sheet BIFF12 workbooks and audit their spectral blocks.
 
 Run: python scripts/prepare.py
-Optional: --source points to Data.7z or the already extracted .xlsb directory.
-Requires Python 3.10+, NumPy; archive extraction uses 7z or system tar.
+Optional: --source points to the .xlsb directory (defaults to repository root Data/).
+Requires Python 3.10+, NumPy.
 """
 import argparse
 import csv
 import hashlib
 import re
-import shutil
 import struct
-import subprocess
-import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
 import numpy as np
 
 PROJECT = Path(__file__).resolve().parents[1]
-ARCHIVE = PROJECT / "data" / "Data.7z"
+REPO_ROOT = Path(__file__).resolve().parents[4]
+DATA_DIR = REPO_ROOT / "Data"
+ARCHIVE = DATA_DIR  # backwards-compatible alias for scripts importing ARCHIVE
 U32 = struct.Struct("<I").unpack_from
 F64 = struct.Struct("<d").unpack_from
 
@@ -152,11 +151,13 @@ def convert(path, heat, heat_name):
                 last_two_equal=np.array_equal(intensity[:,-2],intensity[:,-1]))
 
 
-def corrected_first():
-    path = PROJECT / "data" / "附件1.炉号-6B03205.xlsb"
-    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c":
-        raise ValueError("Place the supplied corrected heat 1 workbook in data/")
-    return path
+def corrected_first(source_dir=DATA_DIR):
+    source_dir = Path(source_dir)
+    for name in ("Attachment 1. Heat No. 6B03205.xlsb", "附件1.炉号-6B03205.xlsb"):
+        path = source_dir / name
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c":
+            return path
+    raise ValueError(f"Expected the supplied corrected heat 1 workbook in {source_dir}")
 
 
 def run(source_dir):
@@ -168,7 +169,7 @@ def run(source_dir):
             if number in files:
                 raise ValueError(f"Duplicate source file for attachment {number}")
             files[number] = (path, m[2])
-    files[1] = (corrected_first(), "6B03205")
+    files[1] = (corrected_first(source_dir), "6B03205")
     if set(files) != set(range(1, 11)):
         raise ValueError(f"Expected ten unique workbooks, found {sorted(files)}")
     for dirname in ["results", "data"]:
@@ -185,17 +186,9 @@ def run(source_dir):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ARCHIVE)
+    parser.add_argument("--source", type=Path, default=DATA_DIR)
     source = parser.parse_args().source.resolve()
     if source.is_dir():
         run(source)
-    elif source.is_file():
-        with tempfile.TemporaryDirectory() as tmp:
-            if shutil.which("7z"):
-                cmd = ["7z", "x", str(source), "-o" + tmp, "-y", "-bso0"]
-            else:
-                cmd = ["tar", "-xf", str(source), "-C", tmp]
-            subprocess.run(cmd, check=True)
-            run(Path(tmp))
     else:
-        parser.error(f"Data source does not exist: {source}")
+        parser.error(f"Data directory does not exist: {source}")

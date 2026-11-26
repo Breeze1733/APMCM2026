@@ -9,7 +9,7 @@
 
 十炉按统一规则修补 98 个疑似孤立尖刺，14,805 个顶格读数另行标记。28 个优先待查点仅用于敏感性分析。第 1 炉采用补发中文附件，光谱与旧版逐点一致，烟气数据已经补齐。
 
-阅读 PDF、查看图表无需安装软件依赖。重算时在本目录执行下方命令，先用 `python -m pip install -r requirements.txt` 安装 Python 依赖，并按 [原始附件说明](data/README.md) 放置两个源文件。原始附件、生成的全量矩阵和编译缓存由本目录的 Git 忽略规则排除。
+阅读 PDF、查看图表无需安装软件依赖。重算时在本目录执行下方命令，先用 `python -m pip install -r requirements.txt` 安装 Python 依赖；原始 10 份 `.xlsb`（含补发更新版附件 1）已统一存放于仓库最外层 `Data/`，无需手动解压。生成的全量中间 `.npz` 矩阵和编译缓存由本目录的 Git 忽略规则排除。
 
 ## 使用结果
 
@@ -23,7 +23,7 @@
 |检测、遮挡、时间抽稀和谱峰保护检验|[独立检验记录](robustness/Q1/q1_robustness_report.md)|
 |线性插值和顺序保形三次插值在相同坐标的比较|[另外 20 个窗口的对照](results/interpolant_comparison.csv)|
 |升级后的有界秩 6 融合与原局部补值的同点误差|[分形状对照](robustness/Q1/notes_review/published_rank_holdout_summary.csv)|
-|实际波长和强度节点，可供后续建模|[数据目录](data/) 中的 `surface01.npz` 至 `surface10.npz`|
+|实际波长和强度节点，可供后续建模|运行后本地自动生成的 `data/surface01.npz` 至 `surface10.npz`|
 |可编辑报告及参考文献|[LaTeX 主文件](第一问建模报告.tex)、[补值效果对照表](rank_validation_table.tex) 与 [BibTeX 文献库](ref.bib)|
 
 每份曲面包含 `heat_id`（炉号）、`t`（距本炉首帧的秒数）、`wavelength`（nm）、`intensity`（修补后节点，行对应时间、列对应波长）、`mask`（是否被判为需要修补）、`flags`（0 保留、1 无效观测、2 疑似孤立尖刺）和 `ceiling`（原始读数等于 65,535）。图中强度沿用题面表 1 的 W/cm²，附件未提供独立辐射标定。顶格区域的真实强度仍有不确定性。
@@ -51,7 +51,7 @@ with np.load("data/surface01.npz") as heat:
 在此目录执行。实际运行环境为 Python 3.12.10，NumPy 2.5.1，SciPy 1.18.0，pandas 3.0.5，Matplotlib 3.11.1，pypdf 6.14.2。读取二进制工作簿的程序按本题中实际出现的记录类型实现，独立用 LibreOffice 对照了附件 1 和 5 的全部光强、波长及序号。
 
 ```powershell
-python scripts/prepare.py --source data/Data.7z
+python scripts/prepare.py
 python scripts/probe.py
 python scripts/reconstruct.py
 python scripts/validate.py
@@ -64,7 +64,7 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build 第一问
 Copy-Item -LiteralPath 'build/第一问建模报告.pdf' -Destination '第一问建模报告.pdf'
 ```
 
-本目录默认读取 `data/Data.7z` 与同目录的补充原簿。如把工程复制到另一台电脑，首个命令改成 `python scripts/prepare.py --source "本机的Data.7z路径"`，也可以传解压后的工作簿目录。解压使用 7z 或可读取 7z 的系统 tar。本 Git 版附报告、图册、完整修补表及源码。首次查询曲面或重跑计算，先用官方 Data.7z 完成数据准备和重建。报告重编译需要 XeLaTeX、ctex、BibTeX、latexmk 及工程内的 figures 和 ref.bib。
+本目录默认直接读取仓库最外层 `Data/` 下的 10 份 `.xlsb` 工作簿（附件 1 已替换为官方补发更新版并自动校验内容摘要）。如把工程复制到其他路径，首个命令可传 `python scripts/prepare.py --source "本机Data目录"`。本 Git 版附报告、图册、完整修补表及源码。报告重编译需要 XeLaTeX、ctex、BibTeX、latexmk 及工程内的 figures 和 ref.bib。
 
 ## 参考依据
 
@@ -75,5 +75,3 @@ Copy-Item -LiteralPath 'build/第一问建模报告.pdf' -Destination '第一问
 - 用户提供的 2020A 项目 `src/pipeline.py` 中的 `calibrate` 函数按时段留出检验，2026A 最终支撑材料版 `main.tex` 的“数值误差与收敛性检验”在共同输出位置比较方法。用到的是验证设计。B 题的模型、参数和数值都由本题数据计算。
 
 本件为 AI 生成的队内技术参考，模型选择、代码、检验、图表和报告均由 OpenAI Codex（GPT-6）参与完成。未记录队员独立复核或采纳。正式参赛时应如实说明实际使用情况，遵守组委会关于独立完成核心工作的要求。[2026 APMCM 组委会 AI 工具使用规定](https://m.saikr.com/contest/notice_detail/50212)
-
-从原始数据复现时，把补发的“附件1.炉号-6B03205.xlsb”与英文原包 Data.7z 一同放入 data/。程序将优先使用补充簿，并校验其内容摘要。
