@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "generated_by": "main_agent_direct_fallback (problem-parser skill not installed)",
+  "source_document": "2026 APMCM Problem B.pdf (pages 1-4)",
+  "contest": "2026 Asia and Pacific Mathematical Contest in Modeling (APMCM) - Problem B",
+  "title": "Dual-modal Temporal Information Fusion Modeling for Converter Steelmaking Process",
+  "questions": {
+    "Q1": {
+      "pdf_pages": [2, 3],
+      "original_text_excerpt": "The spectral data in Attachment 1-10 are discrete values ordered in time and wavelength. There are outlier points in these data. Please remove outliers and perform continuous reconstruction for discrete data. Draw continuous 3D spectral figures for all ten heats.",
+      "task_type": [
+        "signal_and_surface_reconstruction",
+        "robust_outlier_detection",
+        "scientific_visualization"
+      ],
+      "objects_and_units": {
+        "time": "t (s), nominal sampling step dt = 0.5 s per problem statement p.2; Sequence k = 1..N_t",
+        "wavelength": "lambda (nm), 2047 discrete non-uniform CCD channels per heat (6B: 340.535-1027.963 nm; 6C: 339.390-1023.303 nm)",
+        "intensity": "I(t, lambda), labeled 'Light intensity (W/cm^2)' in Table 1 p.3 (raw data are 16-bit integer ADC counts in [93, 65535])"
+      },
+      "hard_constraints": [
+        "Must process all 10 heats (Attachment 1 to Attachment 10, strictly read-only Data/).",
+        "Must explicitly remove outlier points (not merely blind smoothing).",
+        "Must perform continuous reconstruction of discrete (t, lambda) spectral data with an explicit continuous mathematical representation.",
+        "Must draw continuous 3D spectral figures for all 10 heats with clear axes, units, and readability.",
+        "Must preserve genuine physical spectral features (narrow atomic emission lines such as Na ~589 nm, K ~766.5/769.9 nm, and thermal radiation continuum) while handling strong time-vs-wavelength anisotropy."
+      ],
+      "mandatory_deliverables": [
+        "10 continuous 3D spectral figures (one per heat, saved in paper/figures/).",
+        "Diagnostic figures on representative heats: pre/post outlier removal comparison, characteristic wavelength time-slice profiles, typical time-instant wavelength cross-sections, and residual/outlier mask spatial-temporal distribution.",
+        "Persisted clean continuous spectral representation (model coefficients + reconstructed grid + explicit outlier/anomaly masks) for reproducibility and Q3 handoff.",
+        "Quantitative validation table (masked spike/block/saturation reconstruction RMSE/MAE/RelErr, atomic line peak position & prominence fidelity, runtime) comparing main candidate vs usable baseline.",
+        "Written specification of Q1->Q3 handoff interface and offline-reconstruction vs real-time-prediction causality boundary."
+      ],
+      "downstream_dependencies": {
+        "Q3": {
+          "pdf_page": 4,
+          "interface_requirement": "Use continuous-signal models from Q1 and time-delay results from Q2 to predict flue-gas information (CO2, CO) from converter-mouth flame spectra in real time across all 10 heats, combining models globally or by groups.",
+          "critical_findings_affecting_Q3": [
+            "Furnace 6B (Att 1-4) and Furnace 6C (Att 5-10) use different USB4000 wavelength calibrations (1.15-4.66 nm / 11-15 pixel shift). Q1 continuous reconstruction over physical lambda enables resampling onto a common overlap grid [340.535, 1023.303] nm.",
+            "Furnace 6C has ~1.6-2x higher raw intensity scale and heavy 16-bit saturation (65535) compared to 6B.",
+            "Attachment 1 (6B03205) originally shipped with all-zero CO2/CO columns (backed up as v1_allzero_gas.bak), and has been updated with the official revised Attachment 1 workbook (SHA-256 8c73aaef...) restoring real CO2 [0.06, 21.74] and CO [0.00, 59.04] matching PDF Table 1 bit-for-bit; all 10 heats (4 6B + 6 6C) now have valid flue-gas targets for Q2/Q3.",
+            "Attachment 5 (6C02057) has 775 rows vs ~1311-1555 rows with ~2x O2 increment per row (effective ~0.95-1.0 s/row cadence or ~50% irregular packet drops; flag for Q1 axis convention & Q2/Q3 physical time alignment).",
+            "Causality boundary: Q1 offline 2D reconstruction uses future frames (t+1, ...), which MUST NOT leak into Q3 real-time forecasting; Q3 must either use strictly causal online filtering/projection onto learned spectral bases or clearly separate offline evaluation vs causal deployment."
+          ]
+        }
+      },
+      "identified_text_vs_data_discrepancies": [
+        {
+          "item": "Upper wavelength bound",
+          "pdf_text": "p.2 states '2047 wavelength points from 340.535 nm to 1027.678 nm'; Table 1 p.3 shows last two columns '1027.678' and '1027.963'",
+          "actual_data": "All 10 files have exactly 2047 wavelength columns. 6B (Att 1-4) runs 340.535 to 1027.963 nm (1027.678 is the 2046th column). 6C (Att 5-10) runs 339.390 to 1023.303 nm (not mentioned in PDF text)."
+        },
+        {
+          "item": "Attachment 1 flue-gas columns (RESOLVED by official workbook update)",
+          "pdf_text": "Table 1 p.3 displays non-zero CO2/CO values at rows 1, 2, 500, 501, 1300: (0.07, 0), (0.07, 0), (18.71, 31.96), (18.71, 31.96), (12.64, 42.14).",
+          "actual_data": "Original v1 file (backed up in .cache/q1-hyx/backup/) had all-zero CO2/CO. Official updated file installed at Data/Attachment 1. Heat No. 6B03205.xlsb (SHA-256 8c73aaef...) preserves byte-identical spectra/wavelengths/cum_o2, uses Chinese text headers ['序列', '累积耗氧量', 'CO2浓度', 'CO浓度'], and restores exact CO2/CO values matching PDF Table 1 bit-for-bit (0 NaNs, 0 breakpoints)."
+        },
+        {
+          "item": "Attachment 5 row count and effective cadence",
+          "pdf_text": "p.2 states 'intensity matrix of about 1400 x 2047' and 'Neighboring time points are 0.5 s apart.'",
+          "actual_data": "Attachment 5 (6C02057) has only 775 rows (~6.60 MiB) yet reaches full blow cumulative O2 = 3539.63 m^3, with mean dO2/row = 4.74 m^3 (nearly 2x the 2.38-2.68 m^3/row of the other 9 heats, with jumps of 1x, 2x, 3x, 4x ~4.77 m^3)."
+        },
+        {
+          "item": "Header naming inconsistency",
+          "pdf_text": "Table 1 uses English headers 'Sequence' and 'Cumulative oxygen consumption'.",
+          "actual_data": "Att 2 col 2048 header is 'YQXH'; Att 5 col 0 header is '序列Sequence'."
+        }
+      ]
+    }
+  }
+}

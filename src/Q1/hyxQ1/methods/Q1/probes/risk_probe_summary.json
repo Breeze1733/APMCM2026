@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "question_id": "Q1",
+  "generated_at": "2026-11-26T11:32:00+08:00",
+  "data_refs": [
+    "docs/q1_data_audit.md",
+    ".cache/unified_probe_detail.json",
+    ".cache/o2_clock_audit.json",
+    ".cache/audit_clues.json"
+  ],
+  "selection_rule": "5 representative heats stratified across 6B (Att 1, 4) and 6C (Att 5, 6, 7); unified 3% random held-out clean pixels, 0.5% injected isolated spikes, 20 random 3x15 blocks, and 28% top-clipped artificial broadband saturation, plus full-heat peak fidelity, real 65535 censoring consistency, residual diagnostics, Att 5 O2-clock sensitivity, runtime, and memory. Reconciled with Codex (gpt-6.2-astra) Round-1 and Round-2 reviews.",
+  "methods": [
+    {
+      "id": "RouteB_RFLR_BSpline",
+      "role": "main_candidate",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "heats_completed": 5,
+          "mean_runtime_seconds": 5.48,
+          "max_runtime_seconds": 8.31
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_probed": ["6B03205", "6B03271", "6C02057", "6C02058", "6C02059"],
+          "full_points_max_heat": 3183085
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "heldout_clean_recovery",
+          "status": "CONDITIONAL",
+          "metric": "mean_5heat RMSE/sigma (worst Att6) / mean MedRE% (worst Att6)",
+          "value": [1.96, 3.701, 1.444, 2.095],
+          "threshold": "per-heat < 3.0 sigma / < 2.0% MedRE (Att6 exceeds slightly)"
+        },
+        {
+          "name": "injected_spike_recovery",
+          "status": "PASS",
+          "metric": "mean RMSE/sigma (MedRE%)",
+          "value": [1.886, 1.466],
+          "threshold": "< 4.0 sigma"
+        },
+        {
+          "name": "injected_block_recovery",
+          "status": "CONDITIONAL",
+          "metric": "mean RMSE/sigma (worst Att4) / mean MedRE%",
+          "value": [2.334, 6.204, 1.074],
+          "threshold": "per-heat < 6.0 sigma (Att4 tail 6.204 sigma; MedRE 1.049%)"
+        },
+        {
+          "name": "broadband_saturation_inpainting",
+          "status": "CONDITIONAL",
+          "metric": "artificial mean rel_L2 (RMSE/sigma) / real Att6 max_val",
+          "value": [0.0151, 2.218, 203110.1],
+          "threshold": "artificial < 0.08 (PASS); real Att6 max=203k requires exact Tobit likelihood + conditioning-aware shrinkage in Phase C"
+        },
+        {
+          "name": "atomic_peak_preservation",
+          "status": "CONDITIONAL",
+          "metric": "min_prom_ratio / min_time_corr (Att4 Na / Att6 Na)",
+          "value": [0.925, 0.98769, 0.98863],
+          "threshold": "prom in [0.90, 1.10] (PASS); time_corr >= 0.99 (Att4/6 Na at 0.988, marginally below 0.99)"
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "hot_pixel_118_reduction_pct_range": [91.27, 99.25],
+          "negative_rate": 0.0,
+          "att05_o2_clock_nodewise_rel_L2_diff": 0.00687
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "CV grid over rank r in {12,16,20,24} and lam_t in {5e-4, 2e-3}",
+        "metric": "stable performance across grid",
+        "value": "see .cache/unified_probe_detail.json"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 3183085,
+        "runtime_seconds": 8.31,
+        "peak_memory_mb": 394.0
+      },
+      "verdict": "CONDITIONAL",
+      "conditions": [
+        "Replace heuristic saturated-frame wt=1 update with exact one-sided Tobit censored log-likelihood + SVD-conditioned shrinkage on surviving unsaturated channels (resolving Att 6 203k overshoot).",
+        "Diagnose Att 4 worst-block tail (6.204 sigma) and Att 6 clean holdout (3.701 sigma) & bandwise residual autocorrelation.",
+        "Fix K-766/K-770 doublet FWHM measurement so width does not cross the inter-doublet saddle.",
+        "Implement piecewise/segmented temporal splines across Att 5 (751|752) and Att 7 (1434|1435) tail breakpoints and enforce Q3 prefix-invariance."
+      ],
+      "evidence_refs": [
+        ".cache/unified_probe_detail.json",
+        ".cache/o2_clock_audit.json"
+      ]
+    },
+    {
+      "id": "RouteA_Hampel_2DBSpline",
+      "role": "usable_baseline",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "heats_completed": 5,
+          "mean_runtime_seconds": 3.05,
+          "max_runtime_seconds": 4.09
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_probed": ["6B03205", "6B03271", "6C02057", "6C02058", "6C02059"],
+          "full_points_max_heat": 3183085
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "heldout_clean_recovery",
+          "status": "CONDITIONAL",
+          "metric": "mean RMSE/sigma (worst Att6) / mean MedRE%",
+          "value": [3.36, 5.04, 1.93],
+          "threshold": "per-heat < 3.0 sigma / < 2.0% MedRE"
+        },
+        {
+          "name": "injected_spike_recovery",
+          "status": "CONDITIONAL",
+          "metric": "mean RMSE/sigma (MedRE%)",
+          "value": [10.61, 12.13],
+          "threshold": "< 4.0 sigma"
+        },
+        {
+          "name": "injected_block_recovery",
+          "status": "CONDITIONAL",
+          "metric": "mean RMSE/sigma (MedRE%)",
+          "value": [204.17, 257.91],
+          "threshold": "< 6.0 sigma"
+        },
+        {
+          "name": "broadband_saturation_inpainting",
+          "status": "CONDITIONAL",
+          "metric": "artificial mean rel_L2 (RMSE/sigma) / real censoring % >= 65535",
+          "value": [0.424, 62.64, "2.2%-45.0%"],
+          "threshold": "artificial < 0.08"
+        },
+        {
+          "name": "atomic_peak_preservation",
+          "status": "PASS",
+          "metric": "min_prom_ratio",
+          "value": 0.953,
+          "threshold": "prom in [0.90, 1.10]"
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "hot_pixel_118_reduction_pct_range": [89.76, 93.1],
+          "negative_rate": 0.0
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "CV grid over lam_t, lam_w",
+        "metric": "stable across grid",
+        "value": "see .cache/unified_probe_detail.json"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 3183085,
+        "runtime_seconds": 4.09,
+        "peak_memory_mb": 200.0
+      },
+      "verdict": "CONDITIONAL",
+      "conditions": [
+        "Valid, fair, fast full-rank baseline; substantially weaker than Route B on spikes, contiguous blocks, and broadband saturation."
+      ],
+      "evidence_refs": [
+        ".cache/unified_probe_detail.json"
+      ]
+    }
+  ]
+}

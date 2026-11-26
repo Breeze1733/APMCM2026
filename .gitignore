@@ -30,3 +30,8 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 *.swp
+
+# 赛题数据与题目缓存
+2026 APMCM Problem B.pdf
+Data/
+.cache/

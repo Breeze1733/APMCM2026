@@ -1,0 +1,715 @@
+{
+  "schema_version": 2,
+  "offline": "Evaluate each segment independently. No interpolation across gaps.",
+  "online": "CausalSpectralProjector.transform_frame accepts only the current native spectrum, wavelength grid and group.",
+  "fold_file": "q3_causal_demo_folds.npz",
+  "fold_keys": "attNN_{group|shared}_{field}",
+  "common_wl_range_nm": [
+    340.535,
+    1023.303
+  ],
+  "exported_arrays": "knots, coeff (mean then mode columns), score_sd, noise, native_wl_GROUP, bad_GROUP, train_ids, common_wl",
+  "timing": "Nominal seconds for Q1. Segment-relative O2 clock uses future PLC updates and is offline-only.",
+  "labels": "Observed gas series are eligible for supervised scoring. Retain valid zero measurements.",
+  "score_units": "Native modal scores z * score_sd, with z the prior-whitened coordinates.",
+  "source_fingerprints": {
+    "data_io.py": "ece46071214393105f63fb2144d54dc5081133c51a9d6750b0864cb465e3a830",
+    "anomalies.py": "bd43b21f73b6e6e0f66cab73f073ddc29297272eba662e204fbb76ca17d08563",
+    "reconstruct.py": "3e08d78446898472dc9d70b0da865511d229c43294b10ed14d4f0d31d5c0619d",
+    "causal_q3.py": "246f6842db835a6db1cceb4b776f1714aaa3552beffa01cd6e7b8a6ca23349f1",
+    "validate.py": "42c2d1d222c3a4554b8480d2e699c056dc225bf49a18ced0ae505f9b26de4a99",
+    "run_q1.py": "6401928977f1e0eb4a33e2068a58898ccee68361eca7e2cd689e480707fcb845"
+  },
+  "targets": [
+    {
+      "att_idx": 1,
+      "heat_no": "6B03205",
+      "group": "6B",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c"
+    },
+    {
+      "att_idx": 2,
+      "heat_no": "6B03206",
+      "group": "6B",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46"
+    },
+    {
+      "att_idx": 3,
+      "heat_no": "6B03270",
+      "group": "6B",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54"
+    },
+    {
+      "att_idx": 4,
+      "heat_no": "6B03271",
+      "group": "6B",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a"
+    },
+    {
+      "att_idx": 5,
+      "heat_no": "6C02057",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59"
+    },
+    {
+      "att_idx": 6,
+      "heat_no": "6C02058",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e"
+    },
+    {
+      "att_idx": 7,
+      "heat_no": "6C02059",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5"
+    },
+    {
+      "att_idx": 8,
+      "heat_no": "6C02060",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072"
+    },
+    {
+      "att_idx": 9,
+      "heat_no": "6C02107",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56"
+    },
+    {
+      "att_idx": 10,
+      "heat_no": "6C02108",
+      "group": "6C",
+      "co2_available": true,
+      "co_available": true,
+      "source_sha256": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
+    }
+  ],
+  "eligible_heat_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "eligible_by_group": {
+    "6B": 4,
+    "6C": 6
+  },
+  "registration": {
+    "Na": {
+      "raw_centroid_nm": {
+        "mean_6B": 588.5579779427385,
+        "mean_6C": 589.6371038863691,
+        "delta_6C_minus_6B_nm": 1.079125943630629
+      },
+      "fit_centroid_nm": {
+        "mean_6B": 588.5798236868943,
+        "mean_6C": 589.6470346133347,
+        "delta_6C_minus_6B_nm": 1.0672109264403389
+      }
+    },
+    "K766": {
+      "raw_centroid_nm": {
+        "mean_6B": 765.8868397062421,
+        "mean_6C": 766.751768421468,
+        "delta_6C_minus_6B_nm": 0.8649287152259149
+      },
+      "fit_centroid_nm": {
+        "mean_6B": 765.8899169154466,
+        "mean_6C": 766.7501809544933,
+        "delta_6C_minus_6B_nm": 0.8602640390466831
+      }
+    },
+    "K770": {
+      "raw_centroid_nm": {
+        "mean_6B": 769.5668514863162,
+        "mean_6C": 769.9746350692907,
+        "delta_6C_minus_6B_nm": 0.4077835829745027
+      },
+      "fit_centroid_nm": {
+        "mean_6B": 769.5691938229085,
+        "mean_6C": 769.9849214559044,
+        "delta_6C_minus_6B_nm": 0.41572763299598137
+      }
+    }
+  },
+  "fold_checks": [
+    {
+      "att_idx": 1,
+      "group": {
+        "train_ids": [
+          2,
+          3,
+          4
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 0,
+        "diagnostic": {
+          "basis_cond_number": 720.8872165719739,
+          "min_wing_singular": 8.055710322942334,
+          "max_wing_singular": 5807.258592216016,
+          "weak_directions": 11,
+          "solver_converged": true,
+          "usable_band_coverage": 0.9892525647288715,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 0,
+        "diagnostic": {
+          "basis_cond_number": 802.3976221499655,
+          "min_wing_singular": 11.025708439089978,
+          "max_wing_singular": 8847.002234044607,
+          "weak_directions": 10,
+          "solver_converged": true,
+          "usable_band_coverage": 0.9706888128969223,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 2,
+      "group": {
+        "train_ids": [
+          1,
+          3,
+          4
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1211,
+        "diagnostic": {
+          "basis_cond_number": 692.9640462766522,
+          "min_wing_singular": 1.2624709833823367,
+          "max_wing_singular": 874.8470009514881,
+          "weak_directions": 11,
+          "solver_converged": true,
+          "wing_only_max": 76292.5112638934,
+          "initial_max": 74236.45169444512,
+          "usable_band_coverage": 0.9760625305324866,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1211,
+        "diagnostic": {
+          "basis_cond_number": 1015.0843557212974,
+          "min_wing_singular": 1.4911198501998104,
+          "max_wing_singular": 1513.612432443312,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 75275.01354542327,
+          "initial_max": 73394.92174498478,
+          "usable_band_coverage": 0.9745969711773327,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 3,
+      "group": {
+        "train_ids": [
+          1,
+          2,
+          4
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 0,
+        "diagnostic": {
+          "basis_cond_number": 738.6637931008049,
+          "min_wing_singular": 5.533496299898963,
+          "max_wing_singular": 4087.393365992637,
+          "weak_directions": 11,
+          "solver_converged": true,
+          "usable_band_coverage": 0.9897410845139228,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 0,
+        "diagnostic": {
+          "basis_cond_number": 436.2254417703469,
+          "min_wing_singular": 15.096048903310107,
+          "max_wing_singular": 6585.280601833212,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "usable_band_coverage": 0.9892525647288715,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 4,
+      "group": {
+        "train_ids": [
+          1,
+          2,
+          3
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1391,
+        "diagnostic": {
+          "basis_cond_number": 767.6175039112286,
+          "min_wing_singular": 1.5407207939993661,
+          "max_wing_singular": 1182.6842501139197,
+          "weak_directions": 12,
+          "solver_converged": true,
+          "wing_only_max": 71883.5128202687,
+          "initial_max": 72196.12129382911,
+          "usable_band_coverage": 0.9760625305324866,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1391,
+        "diagnostic": {
+          "basis_cond_number": 963.3258503323494,
+          "min_wing_singular": 1.8830393549674076,
+          "max_wing_singular": 1813.9804878332568,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 68921.88745064728,
+          "initial_max": 67731.69364474749,
+          "usable_band_coverage": 0.9662921348314607,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 5,
+      "group": {
+        "train_ids": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 613,
+        "diagnostic": {
+          "basis_cond_number": 531.3332036474825,
+          "min_wing_singular": 0.4517204032926319,
+          "max_wing_singular": 240.01404903440692,
+          "weak_directions": 12,
+          "solver_converged": true,
+          "wing_only_max": 92517.5264553484,
+          "initial_max": 95472.6475740924,
+          "usable_band_coverage": 0.3619931607230093,
+          "low_confidence": true
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 613,
+        "diagnostic": {
+          "basis_cond_number": 659.5512187052717,
+          "min_wing_singular": 0.3387497451305977,
+          "max_wing_singular": 223.42280723698588,
+          "weak_directions": 11,
+          "solver_converged": true,
+          "wing_only_max": 113907.27909344227,
+          "initial_max": 89723.4074019405,
+          "usable_band_coverage": 0.3595505617977528,
+          "low_confidence": true
+        }
+      }
+    },
+    {
+      "att_idx": 6,
+      "group": {
+        "train_ids": [
+          5,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 663,
+        "diagnostic": {
+          "basis_cond_number": 790.5412548440097,
+          "min_wing_singular": 0.6547939945252251,
+          "max_wing_singular": 517.6416660962931,
+          "weak_directions": 11,
+          "solver_converged": true,
+          "wing_only_max": 72237.26577919094,
+          "initial_max": 72397.52783982221,
+          "usable_band_coverage": 0.6340986809965804,
+          "low_confidence": true
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 663,
+        "diagnostic": {
+          "basis_cond_number": 956.3802801248105,
+          "min_wing_singular": 0.511853460431537,
+          "max_wing_singular": 489.52655587036696,
+          "weak_directions": 10,
+          "solver_converged": true,
+          "wing_only_max": 74637.73551301906,
+          "initial_max": 73485.21415051067,
+          "usable_band_coverage": 0.621885686370298,
+          "low_confidence": true
+        }
+      }
+    },
+    {
+      "att_idx": 7,
+      "group": {
+        "train_ids": [
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1070,
+        "diagnostic": {
+          "basis_cond_number": 1019.8772171818657,
+          "min_wing_singular": 1.3513277660218137,
+          "max_wing_singular": 1378.1884015109147,
+          "weak_directions": 10,
+          "solver_converged": true,
+          "wing_only_max": 77080.60367229187,
+          "initial_max": 77121.10053066628,
+          "usable_band_coverage": 0.9838788470933073,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1070,
+        "diagnostic": {
+          "basis_cond_number": 878.1038192834349,
+          "min_wing_singular": 1.4114183971701564,
+          "max_wing_singular": 1239.3718851620183,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 77890.03392494326,
+          "initial_max": 78178.65676876207,
+          "usable_band_coverage": 0.9833903273082559,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 8,
+      "group": {
+        "train_ids": [
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 786,
+        "diagnostic": {
+          "basis_cond_number": 911.2159065289948,
+          "min_wing_singular": 1.3935648983747069,
+          "max_wing_singular": 1269.838502179495,
+          "weak_directions": 10,
+          "solver_converged": true,
+          "wing_only_max": 66559.09931102984,
+          "initial_max": 66741.99875447837,
+          "usable_band_coverage": 0.923790913531998,
+          "low_confidence": false
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 786,
+        "diagnostic": {
+          "basis_cond_number": 766.3617192599828,
+          "min_wing_singular": 1.4894753548352981,
+          "max_wing_singular": 1141.476893726952,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 66800.35916716733,
+          "initial_max": 66918.9467588175,
+          "usable_band_coverage": 0.923790913531998,
+          "low_confidence": false
+        }
+      }
+    },
+    {
+      "att_idx": 9,
+      "group": {
+        "train_ids": [
+          5,
+          6,
+          7,
+          8,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1097,
+        "diagnostic": {
+          "basis_cond_number": 1007.768014084691,
+          "min_wing_singular": 0.7160379245146198,
+          "max_wing_singular": 721.6001171974223,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 73217.16712078787,
+          "initial_max": 75310.51278946389,
+          "usable_band_coverage": 0.6614557889594529,
+          "low_confidence": true
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 1097,
+        "diagnostic": {
+          "basis_cond_number": 1130.1494731239688,
+          "min_wing_singular": 0.5605669835444157,
+          "max_wing_singular": 633.5244811034139,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 74163.16805221685,
+          "initial_max": 76590.4830776195,
+          "usable_band_coverage": 0.659990229604299,
+          "low_confidence": true
+        }
+      }
+    },
+    {
+      "att_idx": 10,
+      "group": {
+        "train_ids": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 686,
+        "diagnostic": {
+          "basis_cond_number": 981.7668365779784,
+          "min_wing_singular": 0.6900970800005974,
+          "max_wing_singular": 677.5144271638867,
+          "weak_directions": 10,
+          "solver_converged": true,
+          "wing_only_max": 79345.10006878665,
+          "initial_max": 80801.0251089221,
+          "usable_band_coverage": 0.6297020029311187,
+          "low_confidence": true
+        }
+      },
+      "shared": {
+        "train_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "cutoff_idx": 31,
+        "n_prefix": 32,
+        "max_absolute_difference": 0.0,
+        "fold_restore_difference": 0.0,
+        "most_clipped_frame": 686,
+        "diagnostic": {
+          "basis_cond_number": 1150.487436312223,
+          "min_wing_singular": 0.5116901987296348,
+          "max_wing_singular": 588.6931449225495,
+          "weak_directions": 9,
+          "solver_converged": true,
+          "wing_only_max": 79159.9054380048,
+          "initial_max": 75784.85920721121,
+          "usable_band_coverage": 0.6223742061553493,
+          "low_confidence": true
+        }
+      }
+    }
+  ]
+}
