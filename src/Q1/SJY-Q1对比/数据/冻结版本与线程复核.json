@@ -1,0 +1,66 @@
+{
+  "team_snapshot": "0ff045f41ea4a78c942f932fc6a11d4b29a12611",
+  "evaluated_blas_threads": 1,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "system": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "scikit-learn": "1.9.0",
+    "numba": "0.65.1",
+    "threadpoolctl": "3.6.0"
+  },
+  "threadpools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "version": "0.3.31.188.0",
+      "num_threads": 1,
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "version": "0.3.31.dev",
+      "num_threads": 1,
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "version": null,
+      "num_threads": 1,
+      "threading_layer": null,
+      "architecture": null
+    }
+  ],
+  "sha256": {
+    "Q1-对比分析\\对比结果\\model_adapters.py": "4319c808a774a5a56dd4cc2c757e87627799f955c42d2076e40f615e6f8d1a9f",
+    "Q1\\q1\\reconstruction.py": "c32e4ecbfe8c22656e956a8a7f4a7b8037d00ce1dd08944d39c6a428bcd3ffda",
+    "Q1\\q1\\solve.py": "aa00efea8348f0fe93b1a56aeeb4218282ef5062c161bada783bb1f298b0d371",
+    "队伍仓库拉取记录\\2026-11-26_main_0ff045f\\src\\Q1\\cynQ1\\scripts\\reconstruct.py": "045faf5cca73b24b18f580f60850e4a2a60c827e0a1dfaad685861a971517b10",
+    "队伍仓库拉取记录\\2026-11-26_main_0ff045f\\src\\Q1\\cynQ1\\scripts\\rank_repair.py": "ccf83cb826aa4a241e6fa026f90d3490c00e6375ffbba814df583f197e0052e8",
+    "队伍仓库拉取记录\\2026-11-26_main_0ff045f\\src\\Q1\\hyxQ1\\scripts\\anomalies.py": "bd43b21f73b6e6e0f66cab73f073ddc29297272eba662e204fbb76ca17d08563",
+    "队伍仓库拉取记录\\2026-11-26_main_0ff045f\\src\\Q1\\hyxQ1\\scripts\\reconstruct.py": "3e08d78446898472dc9d70b0da865511d229c43294b10ed14d4f0d31d5c0619d",
+    "队伍仓库拉取记录\\2026-11-26_main_0ff045f\\src\\Q1\\hyxQ1\\scripts\\data_io.py": "ece46071214393105f63fb2144d54dc5081133c51a9d6750b0864cb465e3a830"
+  },
+  "hyx_thread_check": {
+    "attachment": 1,
+    "heat": "6B03205",
+    "nodes": 3027513,
+    "marks_one_thread": 438,
+    "marks_two_threads": 439,
+    "different_marks": [
+      {
+        "sequence": 1440,
+        "wavelength_nm": 589.811,
+        "one_thread": false,
+        "two_threads": true
+      }
+    ],
+    "mean_abs_output_difference": 0.7166471506813833,
+    "max_abs_output_difference": 27.497439865663182
+  }
+}

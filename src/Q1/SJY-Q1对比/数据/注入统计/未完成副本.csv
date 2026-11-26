@@ -1,0 +1,3 @@
+﻿heat,scenario,shape,amplitude,sign,repeat,method,mae,propagation,tp,new,targets,u_minus_a,failure
+5,3,单点,0.5,1,26042602,HYX,,,,,30,1582227,Negative nodal wavelength control in segment 0: -0.5612697456313172
+5,8,连续两帧,0.5,-1,26042602,HYX,,,,,60,1582197,Negative nodal wavelength control in segment 0: -16.0696420037925

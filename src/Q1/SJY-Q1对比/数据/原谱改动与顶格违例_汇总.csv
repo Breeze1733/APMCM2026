@@ -1,0 +1,4 @@
+﻿method,original_change_mae_heat_mean,worst_original_change_attachment,worst_original_change_mae,violation_heat_mean_pct,heats_with_saturation,total_saturated_points,total_violations
+本组,0.00031080539271284785,7,0.0019555942920096406,0.0,8,14805,0
+CYN,0.0013023714089425637,7,0.00245732938676274,0.0,8,14805,0
+HYX,71.96217777231624,5,86.67363034220264,5.7800794756025855,8,14805,848

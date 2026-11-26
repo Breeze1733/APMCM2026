@@ -1,0 +1,114 @@
+\documentclass[UTF8,11pt,a4paper,scheme=plain]{ctexart}
+\usepackage[landscape,left=13mm,right=13mm,top=17mm,bottom=14mm,headheight=13pt]{geometry}
+\usepackage{graphicx,booktabs,xcolor,fancyhdr,hyperref}
+\graphicspath{{../图表/}}
+\definecolor{ink}{HTML}{183D4B}
+\definecolor{soft}{HTML}{486672}
+\hypersetup{hidelinks,pdftitle={十炉炉口光谱的盲修复与连续重建}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{soft}2026 亚太杯 · B 题第一问}
+\fancyhead[R]{\small\sffamily\color{soft}SJY / CYN / HYX \qquad 队内实验报告}
+\fancyfoot[R]{\small\color{soft}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\head}[1]{{\noindent\LARGE\sffamily\bfseries\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{ink}#1\par}}
+\newcommand{\figline}[1]{\par{\small\color{soft}#1\par}}
+\newenvironment{col}[1]{\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\setlength{\parskip}{5pt}}{\end{minipage}}
+\begin{document}
+\head{十炉炉口光谱的盲修复与连续重建}
+在本次人工扰动实验中，HYX 对连续成块异常的检出优势最明显。对于横跨 3 帧、11 个相邻波长通道的异常块，在三种方案均完成全部重复的九炉中，HYX 检出了其中 85.65\% 的可检出注入点（按炉、场景等权），SJY 和 CYN 的相应比例约为 0.020\% 和 0.003\%。在三方共同成功的 358 个整炉副本上，HYX 的盲修复 MAE 也逐炉最低。与此同时，HYX 会重新估计整张光谱：即使没有人工扰动，十炉中每炉也有超过 98\% 的有效未顶格读数被调整了 1 个计数以上。因此，若任务重视保留实测谱形，还应同时考察原谱改动幅度。
+
+\begin{col}{.38}
+\subt{唯一主指标：盲修复 MAE}
+在十炉原谱上分别制造单点、同通道连续两帧、$3\times11$ 块三种故障，各有 $\pm15\%$、$\pm50\%$ 四种变化，共 12 个场景。每炉每场景重复 3 次，每次注入 30 个事件，共 10,800 个事件。算法只看到整炉受扰读数。
+
+在注入位置取修复值与注入前读数之差的绝对值。先在事件内平均，再按时段、重复、场景和炉次等权汇总，漏检同样计分。MAE 越小越好。
+
+\begin{center}\small\begin{tabular}{lrr}\toprule
+方案 & 成功副本 & 共同成功副本 MAE\\\midrule
+本组（SJY） & 360/360 & 2,271.08\\
+CYN & 360/360 & 1,836.14\\
+HYX Route B & 358/360 & \textbf{79.26}\\
+B0 原样保留 & 360/360 & 2,700.73\\\bottomrule
+\end{tabular}\end{center}
+\figline{表中误差单位为计数。各法都使用相同的 358 个副本；附件 5 取 34 份，其余各炉取 36 份。}
+\end{col}\hfill
+\begin{col}{.59}
+\includegraphics[width=\linewidth]{01_逐炉配对差值.png}
+\figline{图 1　只在每一对方案均完成全部重复的炉次上比较。圆点是一炉，菱形是均差，横线是按炉重抽样 10,000 次得到的调整区间。}
+\subt{差值为正，后一方案的误差更低}
+本组减 CYN 的十炉均差为 433.66，区间 $[315.01,541.12]$ 整体高于容差带的上界 27.07。涉及 HYX 的两行虚线只用完整九炉；表中则纳入附件 5 的成功副本，所以两处的均差口径不同。
+
+附件 5 的 $+50\%$ 单点与 $-50\%$ 连续两帧各有一次 HYX 拟合未通过样条非负检查。失败记录保留在运行覆盖率中。
+\end{col}
+\newpage
+\head{增量精确率与召回率：标出的点有多准，又找回了多少？}
+\begin{col}{.72}
+\includegraphics[width=\linewidth]{02_增量召回热图.png}
+\figline{图 2　同一格内，上方为增量召回率（四舍五入到整数百分比），下方 $n$ 为可检出的注入点数。蓝色越深，找到的比例越高。}
+\end{col}\hfill
+\begin{col}{.26}
+\subt{两个分母}
+先扣除方法在原谱上已标记的位置。在有效未顶格点中，\textbf{精确率}是新增标记中命中注入点的比例；\textbf{召回率}是可检出的注入点中被新标出的比例。先按炉合并重复，再对有效炉等权平均。
+
+\subt{以十炉 $+15\%$ 单点为例}
+\begin{center}\small\begin{tabular}{lrr}\toprule
+方案 & 精确率 & 召回率\\\midrule
+本组 & 100\% & 9.11\%\\
+CYN & 100\% & 50.33\%\\
+HYX & 80.82\% & 73.11\%\\\bottomrule
+\end{tabular}\end{center}
+CYN 新标 453 点，全部命中；900 个可检出注入点中仍有 447 个漏标。HYX 找回更多弱尖刺，也新增了注入区外的标记。
+
+\subt{沿着同一炉、同一列读图}
+上排为正扰动，下排为负扰动。附件 8 的 $+50\%$ 块中，本组、CYN、HYX 显示为 0\%、0\%、100\%。灰格 NA 表示该组重复未齐。
+\end{col}
+\newpage
+\head{分场景盲修复 MAE：哪类故障拉开了总分？}
+\begin{col}{.72}
+\includegraphics[width=\linewidth]{03_盲修复热图.png}
+\figline{图 3　面板和坐标与图 2 对齐。颜色越深，修复误差越大。这里的 $n$ 按事件计，一个 $3\times11$ 块作为一个事件。}
+\end{col}\hfill
+\begin{col}{.26}
+\subt{对照附件 8 的正向强扰动}
+同一炉、同为 $+50\%$，把形状从单点换成块，CYN 的 MAE 由 110 上升到 5,610 计数。本组由 2,243 上升到 5,599，HYX 则从 83 变到 87。每个格有 90 个事件。
+
+\subt{为什么孤刺与坏块不同}
+CYN 依靠同帧两侧波长和相邻两帧的反差识别孤刺。本组还要求同通道跨帧确认。连续两帧同时受扰会削弱时间反差；坏块内部的相邻波长也同时改变，使局部极值难以识别。HYX 借助整炉低秩谱形，可以利用块外信息估计块内读数。
+
+\subt{如何读灰格}
+附件 5 两个灰格各有 60 个成功事件。原协议要求三次重复共 90 个事件才给出该格 MAE；因此图中保留 NA。首页共同成功表使用其中已完成的重复。
+\end{col}
+\newpage
+\head{修复对邻近读数的影响，以及采样点之间的重建误差}
+\begin{col}{.51}
+\includegraphics[width=\linewidth]{06_首炉注入谱线与残差.png}
+\figline{图 4　首炉首个正向单点与坏块。黑线为原谱，阴影为注入区；下排为输出减原值，正值表示修得偏高，越贴近零越准。}
+
+左图的单点原值为 13,132，受扰后为 15,102；本组、CYN、HYX 修复后的绝对误差分别为 131.71、110.09、45.92。右图坏块中间一帧的 11 个通道中，本组与 CYN 的平均误差均为 78.91，HYX 为 27.82。
+
+注意阴影外的紫线。它比较的是 HYX 的受扰输出与原始读数，包含模型本身对原谱的平滑。要单独衡量注入带来的影响，应比较同一方法前后两次输出。
+\end{col}\hfill
+\begin{col}{.465}
+\subt{扰动传播与原谱改动（计数）}
+在未注入、未顶格的位置，\textbf{扰动传播}取受扰输出与原谱输出的平均绝对差。\textbf{原谱改动}则在原始未顶格位置，比较原谱输出与原读数。数值越小，表示改动越少。
+\begin{center}\small\begin{tabular}{lrr}\toprule
+方案 & 扰动传播（共同九炉） & 原谱改动（十炉）\\\midrule
+本组 & 0.000164 & 0.000311\\
+CYN & 0.000003 & 0.001302\\
+HYX & 2.9120 & 71.962\\\bottomrule
+\end{tabular}\end{center}
+
+\subt{连续重建留出 MAE / RMSE（计数）}
+沿时间、波长或双轴隔点隐藏读数，用剩余网格重新拟合，再与隐藏实测值比较。MAE 是平均绝对误差；RMSE 先平方再平均、开方，对大误差更敏感。两者均越小越好。
+\begin{center}\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrr}\toprule
+隐藏方向 & 本组 & CYN & HYX\\\midrule
+时间 & 1,993.30 / 3,743.48 & 1,993.30 / 3,743.48 & 2,006.97 / 3,788.06\\
+波长 & 97.65 / 148.08 & 97.64 / 148.06 & 91.07 / 167.11\\
+双轴 & 1,360.84 / 3,057.03 & 1,360.84 / 3,057.04 & 1,368.50 / 3,093.20\\\bottomrule
+\end{tabular}\end{center}
+取各法所有抽稀相位均成功的九炉；附件 5 有四个 HYX 粗网格未通过非负检查。隐藏波长时，HYX 降低了平均绝对误差，但 RMSE 上升，说明较大偏差的影响更重。时间与双轴留出时，本组和 CYN 的两项误差都略低于 HYX。
+\end{col}
+\end{document}
