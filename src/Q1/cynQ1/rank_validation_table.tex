@@ -1,0 +1,13 @@
+\begin{center}
+\captionof{table}{补值方案冻结后，在额外 20 个窗口中的同点对照}\label{tab:rankhold}
+\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}\toprule
+遮挡形状&\multicolumn{2}{c}{原局部补值}&\multicolumn{2}{c}{有界等权融合}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+&MAE&RMSE&MAE&RMSE\\\midrule
+单点&102.55&160.82&87.73&132.57\\
+$3$ 帧 $\times\,5$ 通道小块&110.13&187.59&89.77&161.34\\
+约 2\% 随机节点&98.65&151.44&82.28&126.60\\
+定向遮住持续窄峰&322.64&428.23&316.74&436.41\\\bottomrule
+\end{tabular}\end{center}
+候选对照先在每炉 6\%、46\%、96\% 各取 21 帧完成；单点 MAE 由 86.20 降至 74.05，小块由 98.50 降至 80.14。冻结上述方案后，以各炉 26\%、60\% 处各 21 帧重新测试，无窗口重叠，也未用该结果调参。表~\ref{tab:rankhold}前三类的两种误差均在十炉逐炉降低。定向遮住的 229 个持续峰点呈现另一种取舍：汇总 MAE 略降而 RMSE 略升。整帧及缺乏双侧支撑的边缘位置继续按原模型回退。该比较衡量对隐藏实测读数的恢复能力，天然异常的真实强度未知。

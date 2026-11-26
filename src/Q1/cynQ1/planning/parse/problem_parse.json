@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "problem_source": ["2026 APMCM Problem B.pdf, pp. 2–3, Table 1", "Data.7z, Attachments 1–10"],
+  "global_goal": "本次仅完成第一问，交付十炉火焰光谱异常识别、连续重建与逐炉三维图。",
+  "objects": ["炉次 h", "时间 t（s）", "波长 λ（nm）", "炉口火焰光谱强度 I（题面表1为 W/cm²）"],
+  "data_inventory": ["以英文题包 Data.7z 的十份二进制工作簿为原始依据。工作簿的实际数值表头、行序和过程列分别核定。"],
+  "global_constraints": ["每炉独立组织，时间间隔0.5 s，使用实际波长坐标。", "区分观测、判为异常的原始点、修补值及连续估计。"],
+  "subquestions": [{
+    "id": "Q1",
+    "statement": "Remove outliers and perform continuous reconstruction for discrete data. Draw continuous 3D spectral figures for all ten heats.",
+    "goal": "识别离散网格中的异常观测，并在每炉实际采样矩形上给出可查询的连续强度函数。",
+    "inputs": ["每炉的离散光谱矩阵、采样序号和波长列头"],
+    "unknowns_or_decisions": ["异常位置、修复后节点、二维连续函数"],
+    "constraints": ["十炉全部给出三维图", "第一问只使用光谱及其坐标", "不擅自统一各炉时长或截断实际有效波段"],
+    "required_outputs": ["可回溯的逐炉异常掩码", "逐炉修复节点与连续求值入口", "附件1–10各一张三维连续光谱图"],
+    "success_criteria": ["图中时间、波长、强度可读且覆盖全部炉次", "检查异常剔除与特征保留的取舍", "遮挡已知观测后衡量修复误差，并说明缺少天然异常标签"],
+    "dependencies": [],
+    "proposed_relationships": ["跨相邻波长或时间连续出现的结构可为异常判别提供证据。"],
+    "ambiguities": ["原题第2页的波长列数及范围与第3页表1末列不一致，以实际表头核实。", "题面列出强度单位，但未见独立的光谱响应或辐照度标定文件。"]
+  }],
+  "missing_material": ["异常人工标签、无噪声参照、独立仪器标定信息"],
+  "human_decisions_needed": []
+}

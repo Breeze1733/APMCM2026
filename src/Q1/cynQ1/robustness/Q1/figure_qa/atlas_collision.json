@@ -1,0 +1,504 @@
+{
+  "pdf": "十炉连续三维光谱图.pdf",
+  "auditable": true,
+  "verdict": "REVIEW REQUIRED",
+  "page_count": 10,
+  "visible_text_box_count": 320,
+  "text_trace_count": 360,
+  "stroke_path_count": 420,
+  "filled_region_count": 170,
+  "image_region_count": 30,
+  "summary": {
+    "fail": 0,
+    "warn": 20,
+    "contained_fill_overlays": 0,
+    "contained_image_overlays": 0
+  },
+  "thresholds": {
+    "text_inset_pt": 0.6,
+    "min_overlap_ratio": 0.05,
+    "clipping_tolerance_pt": 0.5
+  },
+  "findings": [
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        69.16365051269531,
+        167.56362915039062,
+        169.52728271484375
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 2,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 2,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        67.63636779785156,
+        167.56362915039062,
+        169.30909729003906
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 3,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 3,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        69.16364288330078,
+        167.56362915039062,
+        169.30909729003906
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 4,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 4,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        79.91802978515625,
+        167.60752868652344,
+        92.90147399902344,
+        174.40753173828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        65.67273712158203,
+        167.56362915039062,
+        169.30909729003906
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 5,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 5,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        66.10909271240234,
+        167.56362915039062,
+        168.8727264404297
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 6,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 6,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        60.0,
+        167.56362915039062,
+        168.8727264404297
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 7,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 7,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        71.12727355957031,
+        167.56362915039062,
+        168.8727264404297
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 8,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 8,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        70.90909576416016,
+        167.56362915039062,
+        169.30909729003906
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 9,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 9,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        62.83636474609375,
+        167.56362915039062,
+        169.09091186523438
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 10,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.684410095214844,
+        50.19590759277344,
+        167.46519470214844,
+        169.97669982910156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        1000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-image-edge",
+      "page": 10,
+      "message": "Text partially overlaps the edge of 1 raster image(s)",
+      "text": "700",
+      "text_bbox": [
+        80.41718292236328,
+        167.7374267578125,
+        93.400634765625,
+        174.5374298095703
+      ],
+      "other_text": null,
+      "other_bbox": [
+        47.78181838989258,
+        64.14545440673828,
+        167.56362915039062,
+        169.09091186523438
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        0
+      ]
+    }
+  ]
+}

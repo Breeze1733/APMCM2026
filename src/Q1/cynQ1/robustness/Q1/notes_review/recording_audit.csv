@@ -1,0 +1,11 @@
+﻿heat,heat_id,source_header_sequence,source_header_oxygen,source_header_co2,source_header_co,columns,timestamp_column_present,seq_first,seq_last,n_frames,seq_breaks,max_abs_time_error_vs_statement_s,duplicate_full_frames,repeated_channel_groups_1based,wholly_constant_channels,non_ceiling_runs_at_least_3_frames,non_ceiling_runs_at_least_4_frames,non_ceiling_runs_at_least_5_frames,non_ceiling_runs_at_least_6_frames,longest_run_frames,first_longest_wave_nm,first_longest_t0_s,first_longest_t1_s,value,left_range_during_run,right_range_during_run
+1,6B03205,序列,累积耗氧量,CO2浓度,CO浓度,2051,False,1,1479,1479,0,0.0,0,1+2+3,0,288,6,0,0,4,483.639,72.0,73.5,540,77.0,66.0
+2,6B03206,Sequence,YQXH,CO₂ concentration,CO concentration,2051,False,1,1311,1311,0,0.0,0,1+2+3,0,190,4,1,0,5,496.364,22.0,24.0,565,20.0,75.0
+3,6B03270,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1413,1413,0,0.0,0,1+2+3,0,246,5,0,0,4,436.366,51.5,53.0,504,92.0,66.0
+4,6B03271,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1420,1420,0,0.0,0,1+2+3,0,260,9,0,0,4,460.991,38.5,40.0,585,76.0,70.0
+5,6C02057,序列Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,775,775,0,0.0,0,1+2+3|2046+2047,0,72,4,0,0,4,414.281,34.0,35.5,703,41.0,68.0
+6,6C02058,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1343,1343,0,0.0,0,1+2+3|2046+2047,0,168,5,1,0,5,376.253,30.0,32.0,689,88.0,63.0
+7,6C02059,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1555,1555,0,0.0,0,1+2+3|2046+2047,0,199,6,0,0,4,373.656,57.0,58.5,694,103.0,13.0
+8,6C02060,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1373,1373,0,0.0,0,1+2+3|2046+2047,0,152,5,0,0,4,375.511,212.5,214.0,644,72.0,52.0
+9,6C02107,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1459,1459,0,0.0,0,1+2+3|2046+2047,0,180,2,0,0,4,375.14,234.0,235.5,739,158.0,90.0
+10,6C02108,Sequence,Cumulative oxygen consumption,CO₂ concentration,CO concentration,2051,False,1,1461,1461,0,0.0,0,1+2+3|2046+2047,0,161,3,0,0,4,423.46,34.5,36.0,793,91.0,20.0

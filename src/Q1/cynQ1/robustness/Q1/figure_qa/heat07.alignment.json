@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "applicable": true,
+  "auditable": true,
+  "verdict": "PASS",
+  "backend": "python-matplotlib",
+  "summary": {
+    "fail": 0,
+    "warn": 0,
+    "comparisons": 1,
+    "exemptions": 1
+  },
+  "tolerances": {
+    "alignment_pt": 1.5,
+    "gutter_pt": 1.5
+  },
+  "layout": {
+    "schema_version": 1,
+    "backend": "python-matplotlib",
+    "figure": {
+      "width_pt": 467.7165354330709,
+      "height_pt": 215.43307086614175
+    },
+    "panels": [
+      {
+        "id": "a",
+        "bbox_pt": [
+          47.68440944881889,
+          45.45637795275591,
+          167.4651968503937,
+          165.23716535433073
+        ]
+      },
+      {
+        "id": "b",
+        "bbox_pt": [
+          252.56692913385828,
+          45.45637795275591,
+          418.13858267716535,
+          165.23716535433073
+        ]
+      }
+    ],
+    "row_groups": [
+      {
+        "id": "row-1",
+        "panels": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "column_groups": [],
+    "boundary_groups": [],
+    "exemptions": [
+      {
+        "panels": [
+          "a",
+          "b"
+        ],
+        "checks": [
+          "panel-width"
+        ],
+        "reason": "The 3D projection and rectangular map use different widths."
+      }
+    ]
+  },
+  "findings": []
+}

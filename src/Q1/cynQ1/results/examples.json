@@ -1,0 +1,29 @@
+{
+  "ridge": {
+    "heat": 1,
+    "row": 739,
+    "col": 1196,
+    "time": 369.5,
+    "wavelength": 765.628
+  },
+  "ceiling": {
+    "heat": 5,
+    "row": 613,
+    "left": 666,
+    "right": 1581,
+    "length": 915,
+    "time": 306.5,
+    "start_nm": 581.122,
+    "end_nm": 884.308
+  },
+  "edit": {
+    "heat": 7,
+    "row": 378,
+    "col": 320,
+    "time": 189.0,
+    "wavelength": 457.424,
+    "original": 5485.0,
+    "repaired": 1066.2086181640625,
+    "change": -4418.79150390625
+  }
+}

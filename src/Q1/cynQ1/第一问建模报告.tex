@@ -1,0 +1,273 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[a4paper,left=20mm,right=20mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,xcolor,fancyhdr,caption,hyperref}
+\definecolor{ink}{HTML}{184B52}
+\definecolor{muted}{HTML}{475966}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdfauthor={OpenAI Codex},pdftitle={转炉炉口火焰光谱的异常识别与连续重建}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted}2026 APMCM \enspace / \enspace 问题 B}
+\fancyhead[R]{\small\color{muted}第一问建模与验证}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\ctexset{section={format=\Large\bfseries\color{ink},beforeskip=7pt,afterskip=5pt},
+subsection={format=\normalsize\bfseries,beforeskip=6pt,afterskip=3pt}}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=4pt,hypcap=false}
+\linespread{1.18}
+\setlength{\parskip}{2.4pt}\setlength{\parindent}{2em}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\unitI}{\mathrm{W\,cm^{-2}}}
+\newcommand{\med}{\operatorname{med}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\heatfig}[2]{\begin{center}\includegraphics[width=.99\linewidth]{figures/heat#1.pdf}\par
+\captionof{figure}{附件 #2 的连续火焰光谱及俯视图}\end{center}}
+\begin{document}
+\noindent{\small\color{muted}队内技术报告 \quad 2026 年 11 月 26 日}\par\vspace{4pt}
+\noindent{\LARGE\bfseries 转炉炉口火焰光谱的异常识别与连续重建}\par\vspace{3pt}
+
+对十炉共 13,589 帧、27,816,683 个光谱读数，先用时间和波长双向证据识别孤立尖刺，再结合邻域信号和同炉六阶谱基补值。全量共标记 98 个疑似孤立尖刺，占 0.000352\%。14,805 个顶格读数单独保留。对跨炉反复突出的两个波长及两处过程断点另加质量标志。修补后的节点在各炉实测坐标上定义连续曲面，十炉分别绘于文末图册。
+
+\section{两组波长标定与逐炉处理结果}
+以英文题面第 2--3 页和随附十个工作簿为准。令第 $h$ 炉第 $i$ 帧、第 $j$ 通道的观测为 $Y^{(h)}_{ij}$；首帧为相对时间零点，由原始序号 $s_i$ 得 $t_i=0.5(s_i-1)$ 秒。十炉各有 2,047 通道。附件 1--4 的波长为 340.535--1027.963 nm，附件 5--10 为 339.390--1023.303 nm，相同列号对应的波长最多相差 4.712 nm。每次修补、求值和绘图都读取本炉表头。
+
+\begin{center}
+\captionof{table}{炉次数据、处理点数和中位光谱的峰位}\label{tab:heats}
+\small\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{rlrrrrr}\toprule
+附件&炉号&帧数&末时刻/s&尖刺数&顶格数&中位谱峰位/nm\\\midrule
+1&6B03205&1479&739.0&22&0&765.628\\
+2&6B03206&1311&655.0&8&13&765.628\\
+3&6B03270&1413&706.0&11&0&765.628\\
+4&6B03271&1420&709.5&16&10&765.628\\
+5&6C02057&775&387.0&7&4168&766.413\\
+6&6C02058&1343&671.0&12&5805&769.693\\
+7&6C02059&1555&777.0&6&100&766.741\\
+8&6C02060&1373&686.0&3&326&766.741\\
+9&6C02107&1459&729.0&8&2110&766.741\\
+10&6C02108&1461&730.0&5&2273&766.741\\\midrule
+合计&&13,589&&98&14,805&\\\bottomrule\end{tabular}
+\end{center}
+每列在全部时刻取中位数，再选其中强度最大的波长，得到表~\ref{tab:heats}末列。十炉的典型强带都在 765.628--769.693 nm；这一结果描述谱形位置，元素归属还需波长精校与谱线对照。各炉序号连续，光谱块内无缺失、零值、负值或整帧重复。各炉前三通道强度轨迹相同，后六炉末两通道亦相同；保留其原标定位置，在解释波段端点的细节时须考虑这一重复。
+
+强度按英文表 1 的 $\unitI$ 标注，数值沿用工作簿。USB4000 手册给出的模数转换分辨率为 16 位，绝对辐照度标定为可选项\cite{usb4000}。题包未附该设备的绝对辐射标定记录，本文的误差与跨炉可视比较均以附件读数尺度为准。
+
+\clearpage
+\section{沿时间与波长识别孤立异常}
+转炉炉口的光谱包含持续结构与快速变化。Zhang 等在炉口使用 USB4000 采集光谱并提取稳定与非稳定特征\cite{zhang2021}；An 等在工业转炉中以 0.5 s 间隔记录火焰光谱，并讨论了温度变化、颗粒辐射和冶金反应对复合光谱的影响\cite{an2026}。这说明整帧突然变亮及持续窄峰均值得保留。Schulze 与 Turner 在另一类光谱中使用谱向与时空向同时出现的局部突变识别尖刺\cite{schulze2014}。在本题中，用相对谱形作跨帧比较，减少整帧亮度变化的影响。
+
+\subsection{同帧背景与谱向尺度}
+以下固定一炉，略去上标 $h$。对每个点，取同帧五通道的局部中位数为背景，计算带符号偏差和相对对比度
+\begin{equation}
+ B_{ij}=\med_{|k-j|\le 2}Y_{ik},\quad r_{ij}=Y_{ij}-B_{ij},\quad
+ c_{ij}=\frac{r_{ij}}{\max(B_{ij},1)}.\label{eq:bg}
+\end{equation}
+令 $d_{ij}=|Y_{ij}-Y_{i,j-1}|$，$a=1.4826/\sqrt{2}$。以同帧邻近 17 个通道内的一阶差幅度估计局部扰动尺度，并用炉内四分位数设置下限
+\begin{equation}
+ s^\lambda_{ij}=\max\{1,\ aQ_{0.25}(d),\ a\med_{|k-j|\le8}d_{ik}\}.\label{eq:sl}
+\end{equation}
+该尺度与强度同量纲。$a$ 给出独立高斯误差差分的参考尺度，实际光谱含结构，阈值不作显著性概率解释。所有窗口按通道索引取邻域，局部物理宽度取决于标定；边缘窗口以端点复制，首通道的前向边界差置零。
+
+\subsection{前后帧确认}
+令 $e_{ij}=|c_{ij}-c_{i-1,j}|$，首帧取零。用九帧窗口构造时间尺度，另保留谱向尺度折算出的下限
+\begin{equation}
+ s^t_{ij}=\max\left\{a\med_{|k-i|\le4} e_{kj},\
+                   \frac{0.5s^\lambda_{ij}}{\max(B_{ij},1)}\right\}.
+\end{equation}
+仅将满足以下全部条件的内部点标记为疑似尖刺：其一，$Y_{ij}$ 高于左右两个邻点或低于二者；其二，$|r_{ij}|>6s^\lambda_{ij}$；其三，相对对比度沿偏差方向同时偏离前后两帧，即
+\begin{equation}
+\min_{k\in\{i-1,i+1\}}\!\left[\operatorname{sgn}(r_{ij})(c_{ij}-c_{kj})\right]>6s^t_{ij}.\label{eq:both}
+\end{equation}
+第一个和最后一个时刻、首尾通道缺少双侧证据，保留其有效读数。无效值可单独掩蔽，此次十炉未出现。65,535 等于 $2^{16}-1$，且多处形成宽平台；对这些点另存上限标志，曲面呈现仪器所记录的顶格高度。单次采集不能识别高于该上限的真实峰顶。
+
+\subsection{判据的选择}
+基线只执行谱向判别并在本帧沿波长补点。预选时，在附件 1 的 10\%、40\%、90\% 时段各取 41 帧、分别注入 200 个强正脉冲。两种方法均检出 598/600 个；在连续三帧具有高正残差的 225 个原始点中，基线标记 23 个，双向判据为 0 个。基于保峰需求选用双向判据；固定阈值为 6 后再进行十炉独立窗口检验。
+
+\clearpage
+\section{补回异常节点并重建连续光谱}
+一个孤立通道缺失后，同帧左右通道最能反映瞬时亮度，前后帧同一通道则保留了局部谱线凸起或凹陷的信息。设同帧最近有效左右通道为 $L,R$，同通道最近有效前后帧为 $p,q$。在实际波长和时间上取权重
+\begin{equation}
+ b=\frac{\lambda_j-\lambda_L}{\lambda_R-\lambda_L},\quad
+ v=\frac{t_i-t_p}{t_q-t_p},\quad H_k=(1-b)Y_{kL}+bY_{kR},\quad k\in\{p,i,q\}.
+\end{equation}
+若 $R-L\le12$、$i-p\le4$、$q-i\le4$，且前后两帧的左右支撑点都有效，计算
+\begin{align}
+P &= (1-v)\!\left(\frac{Y_{pj}}{\max(H_p,1)}-1\right)
+   +v\!\left(\frac{Y_{qj}}{\max(H_q,1)}-1\right),\\
+ \widetilde Z_{ij} &=\clip\!\left(H_i(1+0.75P),\ \min\mathcal V,\ \max\mathcal V\right),
+\qquad \mathcal V=\{Y_{iL},Y_{iR},Y_{pj},Y_{qj}\}.\label{eq:repair}
+\end{align}
+0.75 是经验收缩系数。邻域支持不足时，局部估计退回 $H_i$；同帧只有一侧有锚点时取最近端点。整帧缺失则按时间线性插值。对支持充足的标点，将局部补值 $\widetilde Z_{ij}$ 与同炉六阶谱基的有界估计等权平均，得到最终节点 $Z_{ij}$，详见后文“同炉谱形约束的局部补值”。其余标点沿用局部估计，未标记节点取原读数。
+
+在任一原采样矩形 $[t_i,t_{i+1}]\times[\lambda_j,\lambda_{j+1}]$ 中，令 $u=(t-t_i)/(t_{i+1}-t_i)$、$w=(\lambda-\lambda_j)/(\lambda_{j+1}-\lambda_j)$。所求曲面为
+\begin{align}
+\widehat I_h(t,\lambda)={}&(1-u)[(1-w)Z_{ij}+wZ_{i,j+1}]\notag\\
+ &+u[(1-w)Z_{i+1,j}+wZ_{i+1,j+1}].\label{eq:surface}
+\end{align}
+相邻矩形共边上的表达式相同，故曲面在整炉定义域上连续（$C^0$）。四项权重非负、和为一，重建值在四个角点的最小、最大强度之间。曲面允许节点处斜率改变；查询限定在本炉采样范围内。以附件 1 为例，$t=100.25$ s、$\lambda=765.5$ nm 的插值为 $3193.67$，两坐标均介于采样节点之间。
+
+\begin{center}\includegraphics[width=\linewidth]{figures/examples.pdf}
+\captionof{figure}{原始光谱局部实例。左为十炉绝对改动最大的一点，中为第 1 炉相邻三帧的强带，右为第 5 炉最长的一段连续顶格波段。}\label{fig:detail}\end{center}
+附件 7 在 189.0 s、457.424 nm 记录为 5,485，同帧相邻读数为 1,663 和 1,134，前后帧同通道为 784 和 868，局部估计为 1,348.42，低秩估计 763.07 限至下界 784 后，最终补为 1,066.21。附件 5 在 306.5 s 从 581.122 到 884.308 nm 连续 915 个通道均为 65,535；该段上方的谱形无法由两端可靠恢复。图~\ref{fig:detail}中特意选取最大改动和最长平台以展示两种处理的区别。
+
+\clearpage
+\section{十炉独立窗口检验}
+每炉在全长的 20\%、50\%、80\% 位置各取 33 帧，共 30 个窗口。窗口与附件 1 的预选时段错开。固定随机种子 20261126，方法间共享遮挡位置和注入扰动。遮挡样本的原观测仅用于评分，达到上限的点不作真实峰高参照。以下 MAE 为平均绝对误差，RMSE 为均方根误差，采用题表强度单位。
+
+\subsection{已知位置的读数能补回多少}
+每个窗口分别遮挡 64 个孤立点、12 个 $3$ 帧 $\times\,5$ 通道小块和 1 个完整帧。表~\ref{tab:hide}先检验式~\eqref{eq:repair}的局部补值与基线，误差按遮挡观测数汇总。加入六阶谱基后的结果另表报告。
+\begin{center}
+\captionof{table}{相同遮挡位置上的补值误差}\label{tab:hide}
+\small\renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lrrrrr}\toprule
+留出形状&评分点数&\multicolumn{2}{c}{谱向线性基线}&\multicolumn{2}{c}{局部补值}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+&&MAE&RMSE&MAE&RMSE\\\midrule
+孤立点&1,920&102.33&157.51&95.73&146.86\\
+局部矩形&5,390&146.55&248.15&116.22&175.52\\
+完整帧&61,410&2,965.75&5,021.25&2,965.75&5,021.25\\\bottomrule
+\end{tabular}\end{center}
+相对于同坐标基线，孤立点和小块的 MAE 分别降低 6.45\% 和 20.70\%，分炉比较分别在 7 炉和 8 炉改善。整帧缺失时没有同期宽带亮度可供参考，两法都退回时间线性插值，误差显著上升。十炉本身没有整帧缺失，这个结果刻画的是方法的失效情形。
+
+\subsection{未知位置的脉冲能找回多少}
+在相同窗口的原始数据中注入单通道、单帧正负扰动，幅度取各窗口强度 $Q_{0.95}-Q_{0.05}$ 的 2\% 或 10\%，剔除注入后越出有效量程的位置。持续窄峰代理要求当前帧在局部显著凸起，且相邻两帧在相差至多一个通道处也有显著凸起。整帧变化代理取窗口内光谱中位数相邻差绝对值最大的约 10\% 时刻。
+\begin{center}
+\captionof{table}{固定阈值 6 的脉冲检出与真实光谱结构保护}\label{tab:detect}
+\small\renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{9pt}
+\begin{tabular}{lrrr}\toprule
+指标&参考点数&基线&本模型\\\midrule
+弱脉冲召回率&1,878&30.88\%&24.01\%\\
+强脉冲召回率&1,643&92.15\%&85.76\%\\
+持续窄峰代理中的标记数&904&213&0\\
+整帧变化代理中的标记数&183,510&72&3\\\bottomrule\end{tabular}\end{center}
+强脉冲中本模型检出 1,409 个，弱脉冲检出 451 个。相较基线，第二方向的证据减少了持续窄峰上的修改，也使部分单点扰动漏检。针对弱、强脉冲，注入点原始扰动 MAE 分别为 480.52、2,383.40；采用相同检测规则和局部补值后分别降至 344.10、338.32。相应基线误差为 316.52、235.84。保峰要求决定了这项取舍。
+
+\textbf{阈值敏感性。}在相同的 1,529,250 个窗口内部原始点上，阈值依次取 4.8、6、7.2 时，标记数分别为 59、7、0，强脉冲召回率分别为 91.84\%、85.76\%、78.09\%。因此全量的 98 只能解释为当前规则下优先修补的点数。附件没有自然异常标签，真实漏检率和误报率均未知。
+
+\clearpage
+\section{同炉谱形约束的局部补值}
+十炉在原强度尺度上的前六个奇异值平方和，占原矩阵总平方和的 99.9795\%--99.9926\%。这反映了宽带背景和谱形在不同帧之间的高度重复。它是全矩阵的能量比例，不能作为被隐去的节点能补到多准的验证。采用这一低维结构，只在被标记的点上向局部估计补充同帧其余波长的信息。
+
+各炉分别取未含任何待修点的完整帧，在原始读数尺度上估计谱基；保留带有部分顶格通道的帧，以覆盖明亮工段。谱基拟合的是仪器能够记录的谱形。取训练矩阵前六个右奇异向量，组成 $V_h\in\mathbb R^{2047\times6}$。在遮挡验证中，同炉评估窗口及两侧各 8 帧均从训练中排除。对待修帧，用当帧有效、未顶格且未掩蔽的通道集 $G_i$ 估计系数
+\begin{equation}
+ \hat a_i=\arg\min_{a\in\mathbb R^6}\sum_{k\in G_i}(Y_{ik}-(V_ha)_k)^2,\qquad
+ R_{ij}=(V_h\hat a_i)_j .
+\end{equation}
+将 $R_{ij}$ 限于同帧左右、同波长前后四个有效未顶格支撑点的区间 $[l_{ij},u_{ij}]$。用固定等权组合而不对单炉调权
+\begin{equation}
+ Z_{ij}=\clip\!\left(\tfrac12\widetilde Z_{ij}
+   +\tfrac12\clip(R_{ij},l_{ij},u_{ij}),\,l_{ij},u_{ij}\right).
+\end{equation}
+本次 98 个标点全部满足融合条件，其中 23 个低秩原估计触及包络约束。至少需要 12 个训练帧、本帧 12 个有效通道及数值满秩的六维拟合。两个谱向支撑点相隔至多 12 个通道，前后时间支撑点距中心各不超过 4 帧。条件不足则退回局部补值。这样既可利用同帧整体谱形，又可避免缺少观测支撑的局部估计无限外推。整帧缺失不适用这一融合。
+
+\input{rank_validation_table}
+
+\clearpage
+\section{连续插值的选择与使用范围}
+另取十炉 30\% 和 65\% 位置各 25 帧，共 20 个窗口。沿指定方向每隔一个节点保留一个；对相同的保留节点，比较双线性插值与顺序保形分段三次 Hermite 插值（PCHIP，先波长后时间）。评分使用原工作簿中被留出的未顶格节点。
+\begin{center}
+\captionof{table}{两种连续插值在未参与求值的采样点上的误差}\label{tab:interp}
+\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrrr}\toprule
+抽稀方向&评分点数&\multicolumn{2}{c}{双线性}&\multicolumn{2}{c}{顺序 PCHIP}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+&&MAE&RMSE&MAE&RMSE\\\midrule
+仅波长&511,301&104.14&160.38&105.14&160.79\\
+仅时间&491,257&2,172.28&4,105.45&2,210.36&4,267.96\\
+两轴（全部留出点）&757,049&1,447.02&3,309.08&1,472.08&3,439.99\\\bottomrule
+\end{tabular}\end{center}
+只抽波长时双线性的 MAE 在十炉均较低；两轴同时抽稀时六炉较低。后一情形同时含有一轴已知和两轴均未知的点，若只计两轴均未知的 245,509 个点，双线性与 PCHIP 的 MAE 分别为 2,174.16 和 2,212.20。所有方案在这些评分点上的四角包络越界数均为零。结果支持保留结构简单的双线性模型，也表明保留原始 0.5 s 时间分辨率比加高插值阶数更重要。
+
+\textbf{数值复核。}对全量数据，所有未标记节点与原读数逐一完全相同。每炉随机查询 2,048 个采样矩形内部位置，相对四角范围的最大数值越界约为 $7.3\times10^{-12}$（浮点舍入）；抽检节点与四个角点的回插残差为零。这验证了式~\eqref{eq:surface}的实现。表~\ref{tab:hide}、表~\ref{tab:interp}的隐去观测误差衡量的是另一件事，即利用邻点能多好地估计一个未参与计算的读数。
+
+\textbf{国赛材料的用处。}2020A 炉温项目的 \texttt{src/pipeline.py} 对时间段留出并检查残差，启发了本问把预选与验证分配在相互错开的真实时段。2026A 药材干燥论文“模型分析与检验”一节在相同输出坐标比较不同离散方案，启发了同点抽稀复核。本题的待估量是火焰辐射强度随时间和波长的函数，直接由光谱邻域承担估计；温度场、传热系数和材料扩散参数不进入方程。
+
+\textbf{第三问的接口。}文件 \texttt{data/surfaceNN.npz} 中保存时间、实测波长、修补后强度、异常及上限掩码。跨炉同波长比较应在公共波段 340.535--1023.303 nm 中按实际波长取值。第一问为离线重建，同步使用未来帧；后续实时预测须改用因果窗口或计入处理延迟，并在按炉留出的时段重验。原始通道强度与查询样例、全套复现命令见项目自述。
+
+\textbf{附加质量标志。}每炉另附 \texttt{qualityNN.npz}（位于 \texttt{robustness/Q1/notes\_review/}），用于定位疑似固定异常的波长和过程条件突变后的时段。这两种标志与瞬态尖刺、顶格点分别存储。
+
+\clearpage
+\section{备选方法与连续两帧异常的复核}
+针对时间优先补值、全谱平滑以及连续两帧脉冲等建议，补做同坐标、同遮挡的对照。重新核查全部原簿，没有重复整帧，也没有一段非顶格同通道恒值超过 5 帧。各炉均有连续序号，题定时间间隔可以用于构造相对时间；原表未记录独立时钟时间戳。
+
+\subsection{时间筛查与全谱平滑的代价}
+保持表~\ref{tab:hide}的遮挡位置，先沿每个通道时间序列线性补点，孤立点、小块的 MAE 分别为 2,295.54、3,315.58。局部补值分别为 95.73、116.22，两类试验均在十炉全部占优。单用 7 帧、3 倍稳健尺度的时间 Hampel 规则，在表~\ref{tab:detect}对应的窗口内标记 83,850 个点，包含 57 个持续峰代理；双向判据分别为 7 个和 0 个。因而时间轴适合提供确认信息，单独依靠时间异常会把许多同帧共变也纳入候选。
+
+\begin{center}
+\captionof{table}{双轴抽稀时的曲面比较。十炉 20 个新窗口，同一批 509,339 个未顶格留出点}
+\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrr}\toprule
+候选曲面 & MAE & RMSE & 超出 $[0,65535]$ 的点数\\\midrule
+双线性 & 1,503.55 & 3,678.59 & 0\\
+双向二阶差分惩罚、张量三次 & 1,489.26 & 3,819.66 & 3,274\\
+同一三次曲面加全域量程限幅 & 1,479.50 & 3,811.72 & 0\\\bottomrule
+\end{tabular}\end{center}
+各炉在 35\%、73\% 处各取 25 帧，每次仅用另外九炉的留出误差选择两个方向的罚系数。正则三次插值的汇总 MAE 略低，RMSE 较高；在完整观测中，2,449 个持续峰代理的局部突出度总量降至原来的 84.36\%。另以连续三帧出现、半突出度宽为 3--10 通道的 1,855 个峰节点检验三次 Savitzky--Golay 滤波，即使允许峰位在一个通道内移动，11、21 通道窗口仍分别使 68、351 个峰的读数下降超过 5\%。这些证据支持在主曲面中保留未经判异的采样节点。
+
+\subsection{连续两帧的质量筛查}
+原规则要求同时偏离紧邻前、后帧。若同一通道连续两帧出现同号异常，两帧会彼此掩护。新增复核要求两帧均满足谱向同号极值和 6 倍尺度条件，且各帧的相对对比度都沿异常方向偏离该对外侧的两个时刻，差值分别超过自身时间尺度的 6 倍。单列疑似成对点，保留顶格标志。
+
+在各炉 16\%、56\%、86\% 处共 30 个窗口注入两帧等幅脉冲。对幅度为窗口 $Q_{0.95}-Q_{0.05}$ 的 10\% 的 1,616 对有效事件，原方法在 460 对上至少检出一帧，却没有一对两帧都命中；增加成对判据后，完整命中 1,235 对（76.42\%）。幅度降为 2\% 时，完整检出为 290/1,895（15.30\%）。在十炉原数据上，新增成对筛查命中 0 对，最终修补数仍为 98。成对筛查没有追加修补位置。弱干扰与短时真实谱线仍有不可辨识性，复核结果不作为天然异常标签。
+
+\clearpage
+\section{固定通道、过程断点与谱带保真度}
+对每炉按整谱中位亮度选出最暗的 10\% 帧。在每个内部通道上用左右通道按实测波长插值得到背景，再对该通道减去背景的差值取暗帧中位数。十炉均在同组的同一通道产生最大的中位突出度。表~\ref{tab:channel}给出结果。暗帧仍可能含有火焰发射成分，将这些波长标为疑似固定异常通道，需要独立暗场或标定光源才能确认仪器贡献。
+
+\begin{center}
+\captionof{table}{跨炉反复突出的固定通道。比例为各炉暗帧中高于左右两邻点的占比范围}\label{tab:channel}
+\small\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lrrrr}\toprule
+附件&通道（从 1 起）&波长/nm&中位突出度范围&高于两邻点的比例\\\midrule
+1--4&1,413&835.887&293--308&97.89\%--100\%\\
+5--10&119&383.293&224--1,519&93.59\%--100\%\\\bottomrule
+\end{tabular}\end{center}
+在每炉将相应通道全程用左右线性插值代替的敏感性情形下，个别通道读数至多改变 1,738.36，而全波段梯形积分的逐帧相对改变量不超过 0.124\%。主曲面保留记录值及原有的单点修补，另存固定通道掩码供逐波长分析使用。
+
+\subsection{时间轴与阶段标记}
+对照过程列，附件 5 在序号 $752\to753$ 时累计耗氧跳增 $54.91\,\mathrm{m^3}$，CO$_2$/CO 读数由 13.32/30.37 降至 0.63/0.51；附件 7 在序号 $1435\to1436$ 时跳增 $30.22\,\mathrm{m^3}$，由 12.40/33.09 降至 0.30/0.52。这两处确有过程信号突变，分别在 376.0 s 和 717.5 s 加入标志，覆盖断点起的 23、120 帧。两段均有光谱读数，保留完整时域。
+
+用累计氧差修正采样时间须另知实际流量，因为 $\Delta V=\overline{q}\,\Delta t$ 中流量与时距均可变化。原表缺少独立时钟或用于此目的的已校准流量，不能唯一解释跳变为丢帧，也不能将按假定流量换算的时长当作实测。图册用题定 0.5 s 标尺。
+
+\subsection{98 个修补点改变了哪些谱形量}
+按各炉坐标对带边界线性取值，在各采样区间对修补前后光谱求梯形积分。以全部 13,589 帧为单位核对，760--775 nm 主峰带的积分、峰高和峰位均保持一致。580--600 nm 带只有一帧的积分变化（0.1689\%），最高读数及其位置均保持一致。在每炉完整实测波段上，逐帧相对面积变化最大为 0.0871\%，有 3 帧的全谱峰高变化，其中 2 帧的最高峰换位。例如附件 1 的 14.5 s 在修补后，最高点从 512.659 nm、1,767 变为 835.887 nm、1,403，恰落入疑似固定异常通道。单波长最大值用于物理解释时应结合这一标志。积分表征数值谱面积，单位沿用题表强度单位乘以 nm。
+
+\clearpage
+\section{十炉连续光谱图册}
+每张图左侧为式~\eqref{eq:surface}在本炉时间与波长域内的三维表示，右侧给出同一曲面的俯视图。十炉使用相同的线性高度范围和颜色刻度，单位均为 $10^4\,\unitI$；颜色用 0.60 次幂映射，以便在同图中分辨弱光谱和高强带。各图的时间端点取本炉实际记录长度。
+\heatfig{01}{1}\heatfig{02}{2}
+附件 1 的记录为 739.0 s，全程没有顶格点；附件 2 的 13 个顶格读数出现在同一帧。两炉的中位谱峰位均为 765.628 nm。
+\clearpage
+\section*{十炉连续光谱图册 \quad 附件 3--4}
+\heatfig{03}{3}\heatfig{04}{4}
+两炉时长仅相差 3.5 s，中位谱峰位同为 765.628 nm。附件 3 的最高读数为 61,485，附件 4 有 10 个点达到 65,535。
+\clearpage
+\section*{十炉连续光谱图册 \quad 附件 5--6}
+\heatfig{05}{5}\heatfig{06}{6}
+从附件 5 起切换至第二组波长标定。两炉分别有 4,168、5,805 个顶格点，共占所有顶格点的 67.36\%。第 5 炉时长为 387.0 s，是十炉中最短的一炉。
+\clearpage
+\section*{十炉连续光谱图册 \quad 附件 7--8}
+\heatfig{07}{7}\heatfig{08}{8}
+第 7 炉记录 777.0 s，是十炉中最长的一炉；第 8 炉在相同判据下标记 3 个孤立点。两炉中位谱峰位均为 766.741 nm。
+\clearpage
+\section*{十炉连续光谱图册 \quad 附件 9--10}
+\heatfig{09}{9}\heatfig{10}{10}
+两炉时长分别为 729.0 与 730.0 s；中位谱峰位相同，达到上限的读数分别为 2,110、2,273 个。图册保留这些平台的实测位置。
+
+\clearpage
+\section*{参考与复现}
+第 1 炉用补发中文原簿重算。全部光谱、波长和累计氧相同，22 个修补点及曲面逐点一致。补正的 CO$_2$ 和 CO 两列分别有 1,479 和 1,384 个非零读数。其余九炉来自英文题包的 \texttt{Data.7z}；时间、强度的题面口径见第 2--3 页，第一问见第 3 页。用于建模的文献和手册如下。
+\begingroup\small
+\renewcommand{\refname}{技术文献}\bibliographystyle{unsrt}\bibliography{ref}
+\endgroup
+
+\subsection*{从图表追溯到观测}
+\begin{center}\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{35mm}p{119mm}@{}}\toprule
+核对对象 & 项目内文件或入口\\\midrule
+表~\ref{tab:heats}及每炉实测域 & \texttt{results/audit.csv}, \texttt{reconstruction.csv}, \texttt{heat\_features.csv}（均在 \texttt{results/} 内）\\
+98 个修补点 & \texttt{results/modified\_points.csv} 含原始序号、波长、四邻读数、局部估计、低秩估计与最终补值。\\
+表~\ref{tab:hide}、\ref{tab:detect} & \texttt{scripts/validate.py}；逐窗指标见 \texttt{results/validation\_*.csv}。\\
+表~\ref{tab:interp} & \texttt{scripts/compare\_interpolants.py}，结果表为 \texttt{results/interpolant\_comparison.csv}。\\
+图~\ref{fig:detail}与逐炉曲面 & \texttt{scripts/inspect\_results.py}、\texttt{scripts/plot\_spectra.py}。三维网格在若干时间、波长分段内保留端点、局部显著特征及全局最大点；俯视图对原曲面在均匀物理坐标网格求值。抽稀只用于图形渲染。\\
+任意坐标求值 & \texttt{scripts/reconstruct.py} 中的 \texttt{evaluate\_surface}。全部原始数值和掩码保留在 \texttt{data/}。\\\bottomrule\end{tabular}\end{center}
+\textbf{编制说明。}本件为 OpenAI Codex（GPT-6）在 2026 年 11 月 26 日形成的队内技术参考，AI 参与方法设计、代码、验证、出图与文字整理。编程队友、论文队友的独立复核与采纳情况尚待本人记录。\href{https://m.saikr.com/contest/notice_detail/50212}{当届组委会的 AI 工具使用规定}要求核心建模、算法与求解、结果分析由参赛队独立完成，并说明 AI 的实际使用。
+\end{document}

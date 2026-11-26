@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "question_id": "Q1",
+  "input": "data/heat01.npz",
+  "generated_at": "2026-11-26T02:22:59.274959+00:00",
+  "seed": 29173,
+  "metrics": [
+    {
+      "mode": "baseline",
+      "rows_inclusive": [
+        128,
+        168
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 199,
+      "clean_changes": 39,
+      "proxy_points": 84,
+      "proxy_changes": 22,
+      "hidden": 995,
+      "mae": 41.73319625854492,
+      "rmse": 53.53569793701172,
+      "different_output_values": 2544,
+      "violates_bounds": 0,
+      "runtime_s": 0.0573,
+      "threshold_perturbation": {
+        "5": 98,
+        "7": 19
+      }
+    },
+    {
+      "mode": "main",
+      "rows_inclusive": [
+        128,
+        168
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 199,
+      "clean_changes": 0,
+      "proxy_points": 84,
+      "proxy_changes": 0,
+      "hidden": 995,
+      "mae": 41.5108642578125,
+      "rmse": 54.003143310546875,
+      "different_output_values": 2516,
+      "violates_bounds": 0,
+      "runtime_s": 0.1088,
+      "threshold_perturbation": {
+        "5": 5,
+        "7": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "rows_inclusive": [
+        571,
+        611
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 200,
+      "clean_changes": 13,
+      "proxy_points": 56,
+      "proxy_changes": 0,
+      "hidden": 991,
+      "mae": 74.3264389038086,
+      "rmse": 109.11922454833984,
+      "different_output_values": 7780,
+      "violates_bounds": 0,
+      "runtime_s": 0.0624,
+      "threshold_perturbation": {
+        "5": 38,
+        "7": 4
+      }
+    },
+    {
+      "mode": "main",
+      "rows_inclusive": [
+        571,
+        611
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 200,
+      "clean_changes": 2,
+      "proxy_points": 56,
+      "proxy_changes": 0,
+      "hidden": 991,
+      "mae": 73.19841003417969,
+      "rmse": 106.36321258544922,
+      "different_output_values": 7772,
+      "violates_bounds": 0,
+      "runtime_s": 0.0828,
+      "threshold_perturbation": {
+        "5": 3,
+        "7": 0
+      }
+    },
+    {
+      "mode": "baseline",
+      "rows_inclusive": [
+        1310,
+        1350
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 199,
+      "clean_changes": 8,
+      "proxy_points": 85,
+      "proxy_changes": 1,
+      "hidden": 994,
+      "mae": 91.63330078125,
+      "rmse": 129.09754943847656,
+      "different_output_values": 8931,
+      "violates_bounds": 0,
+      "runtime_s": 0.0529,
+      "threshold_perturbation": {
+        "5": 32,
+        "7": 1
+      }
+    },
+    {
+      "mode": "main",
+      "rows_inclusive": [
+        1310,
+        1350
+      ],
+      "nodes": 83927,
+      "injected": 200,
+      "found": 199,
+      "clean_changes": 1,
+      "proxy_points": 85,
+      "proxy_changes": 0,
+      "hidden": 994,
+      "mae": 86.73908996582031,
+      "rmse": 119.20489501953125,
+      "different_output_values": 8925,
+      "violates_bounds": 0,
+      "runtime_s": 0.0725,
+      "threshold_perturbation": {
+        "5": 4,
+        "7": 0
+      }
+    }
+  ]
+}
