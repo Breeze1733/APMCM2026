@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "question_id": "Q0",
+  "generated_at": "2026-11-26T23:12:00+08:00",
+  "codex_review_incorporated": {
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "high",
+    "conversation_id": "dc43fe5b-fd2a-4054-becc-25ca5e3ecab8",
+    "skills_invoked_by_codex": [
+      "help-me",
+      "method-selector",
+      "model-assumptions-builder"
+    ],
+    "key_revisions": [
+      "Added B0_RowLinear mandatory blind baseline (12.55 / 19.72 / 47.22 s across the 3 masks; 21.25 s on Att 5).",
+      "Added O2_Template_Inv zero-DP full-information comparator (RMSE_rel 1.05 / 1.05 / 1.06 s; F1 0.878 / 0.978 / 0.890).",
+      "Demoted P2b_Multisynchro from unconditional main_candidate to experimental diagnostic / fusion ablation pending corrected held-out benchmark.",
+      "Logged 4 Phase A probe defects to fix in Phase C: pre-deletion optical smoothing leakage, Att 5 fixed-0.25 vs LOO adaptive fusion mismatch, Att 6 row-edge vs PLC-update interval mismatch (191->193: 5.091 vs 5.032 s), and P0 2-tick aliasing silent failure (100 s vs 200 s)."
+    ]
+  },
+  "data_refs": [
+    "src/Q0/hyxQ0/q0_data_audit.md",
+    ".cache/q0-hyx/phaseA_audit_summary.json",
+    ".cache/q0-hyx/phaseA_probe_v2_results.json"
+  ],
+  "representative_selection_rule": "Full leave-one-heat-out (LOO) evaluation across all 9 dense heats (Att 1-4 [6B], Att 6-10 [6C]) under 3 blind-deletion patterns (Att 5 empirical update rhythm, 30s+35s contiguous blackout, 30%/70%/35% stage-uneven sparse sampling) within seg 0, plus Att 5 worked case (N=752 seg 0 rows), Att 6 PLC-update interval check (191->193), and Codex synthetic 2-tick aliasing / constant-signal counterexamples.",
+  "methods": [
+    {
+      "id": "P0_IVS_Clock",
+      "role": "main_operational_clock",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_mean": 0.001,
+          "reuses_readonly": "src/Q2/hyxQ2/scripts/data_io_q2.py::physical_clock()"
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_rows_total": 13446,
+          "att5_seg0_rows": 752
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "single_tick_resolvability_counterexample",
+          "status": "CONDITIONAL",
+          "metric": "two_tick_aliasing_estimated_span_s_for_200s_truth",
+          "value": 100.0,
+          "threshold": 190.0,
+          "note": "Codex counterexample: 101 regularly retained 2-s updates return 100 s with scale_ambiguous=False; constant O2 returns 50 s with scale_ambiguous=False. Requires Q0-side resolvability/aliasing audit wrapper in Phase C."
+        },
+        {
+          "name": "non_circular_cross_modal_independence",
+          "status": "CONDITIONAL",
+          "metric": "non_o2_channels_used",
+          "value": 0,
+          "threshold": 1
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "monotonicity_violations": 0,
+          "rmse_abs_s": {
+            "att5_rhythm": 0.66,
+            "contiguous_blackout": 0.44,
+            "stage_uneven_sparse": 2.00,
+            "stage_uneven_sparse_worst_heat": 6.92
+          },
+          "gap_f1_legacy_scorer": {
+            "att5_rhythm": 0.910,
+            "contiguous_blackout": 1.000,
+            "stage_uneven_sparse": 0.846
+          }
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "3 deletion masks + constant gain (scale-invariant negative control) + 2-tick aliasing stress",
+        "metric": "max_pattern_mean_rmse_abs_s",
+        "value": 2.00
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 1479,
+        "runtime_seconds": 0.001,
+        "peak_memory_mb": 45
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Recommended operational clock for the 10 heats with resolvable O2 ticks; Phase C must add sensor-degraded / aliasing diagnostics and separate dense-P0-reference vs known-time synthetic validation."
+      ],
+      "evidence_refs": [
+        ".cache/q0-hyx/phaseA_probe_v2_results.json"
+      ]
+    },
+    {
+      "id": "P0b_O2_Template_Inv_and_DTW",
+      "role": "diagnostic_reference",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_mean": 0.02
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "loo_folds": 9,
+          "patterns_tested": 3
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "zero_dp_template_inversion_benchmark",
+          "status": "PASS",
+          "metric": "o2_inv_rmse_rel_s_max_across_3_patterns",
+          "value": 1.06,
+          "threshold": 2.0,
+          "note": "Codex exploratory test: simple monotone O2 template interpolation inversion achieves RMSE_rel 1.05/1.05/1.06 s and F1 0.878/0.978/0.890 (vs O2-only DTW 1.19/1.08/1.13 s), setting the decisive bar for what DP or fusion adds."
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "o2_dtw_rmse_abs_s": {
+            "att5_rhythm": 8.23,
+            "contiguous_blackout": 8.07,
+            "stage_uneven_sparse": 7.94
+          },
+          "o2_dtw_rmse_rel_s": {
+            "att5_rhythm": 1.19,
+            "contiguous_blackout": 1.08,
+            "stage_uneven_sparse": 1.13
+          },
+          "att5_o2_dtw_vs_p0_rmse_s": 1.52
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "Template duration spread (oracle endpoint vs median T_ref)",
+        "metric": "empirical_duration_effect_rmse_s",
+        "value": 8.89
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 1479,
+        "runtime_seconds": 0.02,
+        "peak_memory_mb": 55
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Serves as full-information clock-model sensitivity comparator and decisive bar for any multivariate fusion claim."
+      ],
+      "evidence_refs": [
+        ".cache/q0-hyx/phaseA_probe_v2_results.json"
+      ]
+    },
+    {
+      "id": "B0_RowLinear",
+      "role": "usable_baseline",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_mean": 0.0001
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "loo_folds": 9,
+          "patterns_tested": 3
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "uniform_sampling_null_control",
+          "status": "PASS",
+          "metric": "att5_vs_p0_rmse_s",
+          "value": 21.25,
+          "threshold": 30.0,
+          "note": "Codex control: t_hat = T_ref * k / (N-1) achieves 12.55 s (rhythm), 19.72 s (blackout), 47.22 s (stage-uneven sparse), and Att 5 r(t)=0.99808, O_ratio=6.2043. Mandatory baseline every blind elastic method must beat."
+        }
+      ],
+      "output_degeneracy": {
+        "status": "CONDITIONAL",
+        "metrics": {
+          "monotonicity_violations": 0,
+          "rmse_abs_s": {
+            "att5_rhythm": 12.55,
+            "contiguous_blackout": 19.72,
+            "stage_uneven_sparse": 47.22
+          },
+          "cannot_detect_local_density_variation": true
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "CONDITIONAL",
+        "perturbation": "Stage-uneven thinning vs uniform thinning",
+        "metric": "uneven_sparse_rmse_abs_s",
+        "value": 47.22
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 1479,
+        "runtime_seconds": 0.0001,
+        "peak_memory_mb": 20
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Mandatory baseline for all Oxygen-Blind elastic alignment methods."
+      ],
+      "evidence_refs": [
+        ".cache/q0-hyx/phaseA_probe_v2_results.json"
+      ]
+    },
+    {
+      "id": "P2a_COW_Anchored",
+      "role": "main_candidate",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_mean": 0.041
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "loo_folds": 9,
+          "patterns_tested": 3
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "beats_row_linear_on_stage_uneven_sparse",
+          "status": "PASS",
+          "metric": "rmse_reduction_vs_B0_uneven_sparse_pct",
+          "value": 33.4,
+          "threshold": 15.0,
+          "note": "Improves over B0_RowLinear by 15.75 s (31.47 vs 47.22 s, Rate_r=0.536) on stage_uneven_sparse; loses to B0_RowLinear on att5_rhythm (28.59 vs 12.55 s) and blackout (35.47 vs 19.72 s)."
+        },
+        {
+          "name": "segment_resolution_and_pure_corr_ablation_required",
+          "status": "CONDITIONAL",
+          "metric": "legacy_row_event_f1",
+          "value": 0.0,
+          "threshold": 0.0,
+          "note": "Structural positive slope avoids stalls but spreads local holes over segments; Phase C must compare alpha=0 vs anchored COW and add window-level missing-duration scoring."
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "monotonicity_violations": 0,
+          "exact_zero_slope_steps": 0,
+          "rmse_abs_blind_gas_s": {
+            "att5_rhythm": 28.59,
+            "contiguous_blackout": 35.47,
+            "stage_uneven_sparse": 31.47
+          }
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "n_segs 24 vs 30, l2_alpha 2.0 vs 4.0",
+        "metric": "rmse_delta_s",
+        "value": 3.35
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 1479,
+        "runtime_seconds": 0.041,
+        "peak_memory_mb": 65
+      },
+      "verdict": "CONDITIONAL",
+      "conditions": [
+        "Primary Oxygen-Blind candidate specifically for stage-uneven sampling; must pass >=15% gain on >=7/9 heats over B0_RowLinear and window-duration/landmark checks in Phase C."
+      ],
+      "evidence_refs": [
+        ".cache/q0-hyx/phaseA_probe_v2_results.json"
+      ]
+    },
+    {
+      "id": "P2b_Multisynchro_and_P1_SC_WMDTW",
+      "role": "conditional_fallback",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_mean": 0.35
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "loo_folds": 9,
+          "patterns_tested": 3
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "optical_pre_deletion_smoothing_leakage_audit",
+          "status": "FAIL",
+          "metric": "leakage_present_in_phaseA_script",
+          "value": 1,
+          "threshold": 0,
+          "note": "Codex caught smoothing before masking in phaseA_probe_v2.py (changed blind RMSE 29.59->28.06, 57.12->56.86, 50.59->51.90 s when fixed) and Att 5 fixed-0.25 vs LOO adaptive weight mismatch (17.32 vs 18.96 s). Must be completely fixed in Phase C."
+        },
+        {
+          "name": "blind_beats_row_linear_control",
+          "status": "FAIL",
+          "metric": "blind_adaptive_rmse_vs_B0_best_ratio",
+          "value": 1.053,
+          "threshold": 0.85,
+          "note": "Currently loses to B0_RowLinear on all 3 masks (29.82 vs 12.55; 54.93 vs 19.72; 49.74 vs 47.22). Retained as experimental cross-modal diagnostic and full-mode fusion ablation only; cannot be promoted without passing Phase C gates."
+        }
+      ],
+      "output_degeneracy": {
+        "status": "CONDITIONAL",
+        "metrics": {
+          "full_mode_rmse_rel_s": {
+            "att5_rhythm": 1.86,
+            "contiguous_blackout": 2.12,
+            "stage_uneven_sparse": 2.06
+          },
+          "blind_adaptive_rmse_abs_s": {
+            "att5_rhythm": 29.82,
+            "contiguous_blackout": 54.93,
+            "stage_uneven_sparse": 49.74
+          },
+          "att5_blind_adaptive_all9_rmse_s": 18.96,
+          "att5_blind_adaptive_6c_rmse_s": 36.57,
+          "att6_update_interval_191_193_s": 5.091
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "CONDITIONAL",
+        "perturbation": "Template training axis t_phys vs t_nom (Codex check: Att 5 blind RMSE 17.32 -> 45.78 s; rel 17.36 -> 25.28 s)",
+        "metric": "training_axis_rel_rmse_shift_s",
+        "value": 7.92
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 1479,
+        "runtime_seconds": 0.35,
+        "peak_memory_mb": 120
+      },
+      "verdict": "CONDITIONAL",
+      "conditions": [
+        "Demoted to experimental cross-modal corroboration / fusion ablation pending Phase C leakage-free retained-only preprocessing, held-out modality landmark validation, and degraded-O2 stress test."
+      ],
+      "evidence_refs": [
+        ".cache/q0-hyx/phaseA_probe_v2_results.json"
+      ]
+    }
+  ]
+}
