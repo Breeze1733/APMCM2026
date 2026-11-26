@@ -1,0 +1,1091 @@
+{
+  "status": "PASS",
+  "checks": {
+    "provenance": {
+      "status": "PASS",
+      "evidence": {
+        "sha256": {
+          "1": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+          "10": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+          "2": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+          "3": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+          "4": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+          "5": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+          "6": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+          "7": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+          "8": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+          "9": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56"
+        },
+        "segments": 12,
+        "offline_assets": 12,
+        "Q1_and_Q2_manifests": 3,
+        "source_modules": 8
+      }
+    },
+    "curves/1/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1528,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 4.3509802355419243e-07,
+          "co2": 5.521370587176806e-06,
+          "co": 8.73319596732749e-07
+        },
+        "full_raw_relative": {
+          "o2": 9.38638073028944e-16,
+          "co2": 2.743620479416489e-05,
+          "co": 4.409334737986739e-06
+        }
+      }
+    },
+    "curves/2/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1481,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 3.9410852842483613e-07,
+          "co2": 9.313621991491221e-07,
+          "co": 4.524070519526793e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0007100513030004133,
+          "co2": 5.3864230759398106e-05,
+          "co": 4.065751079658835e-05
+        }
+      }
+    },
+    "curves/3/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1502,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 5.378945488909835e-07,
+          "co2": 7.099315311782441e-07,
+          "co": 3.822594325322721e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.000652300479272284,
+          "co2": 4.235631391654407e-05,
+          "co": 5.554712593583239e-05
+        }
+      }
+    },
+    "curves/4/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1541,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 4.2918514602416666e-07,
+          "co2": 8.200887481498265e-07,
+          "co": 5.748610519298993e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0006312064255939092,
+          "co2": 4.150320206894349e-05,
+          "co": 0.00016786453023280706
+        }
+      }
+    },
+    "curves/5/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1528,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 4.072398482321071e-07,
+          "co2": 8.546836517616449e-07,
+          "co": 4.220831729367872e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0006453349579534283,
+          "co2": 0.00020854375020826893,
+          "co": 0.00016578820874455926
+        }
+      }
+    },
+    "curves/5/1": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 67,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 1.3296420403794811e-06,
+          "co2": 8.801330412371883e-05,
+          "co": 2.1305614224201916e-05
+        },
+        "full_raw_relative": {
+          "o2": 1.5621473799276644e-16,
+          "co2": 2.6999916956545237e-07,
+          "co": 9.564760061216022e-06
+        }
+      }
+    },
+    "curves/6/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1505,
+        "masked": 11,
+        "max_prefix_quadrature_relative": {
+          "o2": 8.539914283148895e-07,
+          "co2": 7.227004445583044e-07,
+          "co": 3.3452439776958277e-07
+        },
+        "full_raw_relative": {
+          "o2": 2.7237393513687004e-16,
+          "co2": 0.00017799092921768402,
+          "co": 9.734954789139324e-05
+        }
+      }
+    },
+    "curves/7/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1537,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 2.5934611002767987e-06,
+          "co2": 5.7884111705737e-07,
+          "co": 3.6174681137646045e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0006424513626698852,
+          "co2": 2.0418557644741036e-05,
+          "co": 5.62349056431059e-05
+        }
+      }
+    },
+    "curves/7/1": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 122,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 3.1329507156929995e-05,
+          "co2": 1.5575230756203322e-05,
+          "co": 9.710663346227896e-06
+        },
+        "full_raw_relative": {
+          "o2": 0.0,
+          "co2": 9.678915072503172e-07,
+          "co": 3.273244752209541e-06
+        }
+      }
+    },
+    "curves/8/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1494,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 2.9553016352118357e-06,
+          "co2": 7.626071213868079e-07,
+          "co": 3.5217817190132305e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0006492564965647466,
+          "co2": 4.072436418165206e-05,
+          "co": 1.018224476608167e-05
+        }
+      }
+    },
+    "curves/9/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1535,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 1.2980251966271612e-06,
+          "co2": 8.705689713364271e-07,
+          "co": 4.6243157137107764e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.0006379855065535805,
+          "co2": 1.024472049171799e-05,
+          "co": 0.00011460551143620332
+        }
+      }
+    },
+    "curves/10/0": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 1571,
+        "masked": 0,
+        "max_prefix_quadrature_relative": {
+          "o2": 4.786217133502339e-07,
+          "co2": 6.190615211162349e-07,
+          "co": 4.305405072726341e-07
+        },
+        "full_raw_relative": {
+          "o2": 0.000628754948374867,
+          "co2": 4.795765857532421e-05,
+          "co": 9.26163672153938e-05
+        }
+      }
+    },
+    "stage_B_interventions": {
+      "status": "PASS",
+      "evidence": {
+        "step": {
+          "uniform": {
+            "delta": 0.37474572655639626,
+            "precursor": 1.1276953354557069,
+            "midpoint_s": 716.7373549209385,
+            "rise_10_90_s": 7.0656249999999545
+          },
+          "refined": {
+            "delta": 2.9385844447561276,
+            "precursor": 0.000471273466228439,
+            "midpoint_s": 716.2379799209385,
+            "rise_10_90_s": 0.4356249999999591
+          }
+        },
+        "burst_cases": 120,
+        "injected_updates": 1200,
+        "max_pooled_R1_R2_ratio": 0.11495551473442876,
+        "max_near_floor": 0.03802689032483954,
+        "early_crossings": 0,
+        "att8_floor_retention": 1.0
+      }
+    },
+    "short_series_calibration": {
+      "status": "PASS",
+      "evidence": [
+        {
+          "att": 5,
+          "segment_id": 1,
+          "center_fraction": 0.35,
+          "scale_status": "observed_integer_ticks",
+          "scale_ambiguous": false,
+          "surviving_intervals": 12,
+          "reconstructed_duration_s": 30.036101083032623,
+          "o2_holdout_n": 8,
+          "o2_holdout_rmse_R1": 0.026681128018623892,
+          "o2_holdout_rmse_R2": 0.017321476666074077
+        },
+        {
+          "att": 5,
+          "segment_id": 1,
+          "center_fraction": 0.5,
+          "scale_status": "observed_integer_ticks",
+          "scale_ambiguous": false,
+          "surviving_intervals": 12,
+          "reconstructed_duration_s": 33.136612021858596,
+          "o2_holdout_n": 8,
+          "o2_holdout_rmse_R1": 0.02035769218467507,
+          "o2_holdout_rmse_R2": 0.025637841231367052
+        },
+        {
+          "att": 5,
+          "segment_id": 1,
+          "center_fraction": 0.65,
+          "scale_status": "observed_integer_ticks",
+          "scale_ambiguous": false,
+          "surviving_intervals": 12,
+          "reconstructed_duration_s": 28.120879120879096,
+          "o2_holdout_n": 8,
+          "o2_holdout_rmse_R1": 0.01891775291243102,
+          "o2_holdout_rmse_R2": 0.01504496338251807
+        },
+        {
+          "att": 7,
+          "segment_id": 1,
+          "center_fraction": 0.35,
+          "scale_status": "local_envelope",
+          "scale_ambiguous": false,
+          "surviving_intervals": 45,
+          "reconstructed_duration_s": 60.942173366915405,
+          "o2_holdout_n": 11,
+          "o2_holdout_rmse_R1": 0.03566476943807464,
+          "o2_holdout_rmse_R2": 0.040395841746540866
+        },
+        {
+          "att": 7,
+          "segment_id": 1,
+          "center_fraction": 0.5,
+          "scale_status": "local_envelope",
+          "scale_ambiguous": false,
+          "surviving_intervals": 45,
+          "reconstructed_duration_s": 67.1136859060635,
+          "o2_holdout_n": 11,
+          "o2_holdout_rmse_R1": 0.03656177434677612,
+          "o2_holdout_rmse_R2": 0.010648222441301902
+        },
+        {
+          "att": 7,
+          "segment_id": 1,
+          "center_fraction": 0.65,
+          "scale_status": "local_envelope",
+          "scale_ambiguous": false,
+          "surviving_intervals": 45,
+          "reconstructed_duration_s": 57.63116347139378,
+          "o2_holdout_n": 11,
+          "o2_holdout_rmse_R1": 0.02218386832582632,
+          "o2_holdout_rmse_R2": 0.010140025125089693
+        }
+      ]
+    },
+    "gas_lambda": {
+      "status": "PASS",
+      "evidence": {
+        "by_heat": 40,
+        "pooled": [
+          {
+            "channel": "co",
+            "lam_gas": 0.15,
+            "clean_holdout_rmse": 0.12432930120404735,
+            "spike_3_rmse": 0.08969392697773212,
+            "dropout_3_rmse": 0.0746063616578851
+          },
+          {
+            "channel": "co",
+            "lam_gas": 0.3,
+            "clean_holdout_rmse": 0.12771442632817762,
+            "spike_3_rmse": 0.08262828462666204,
+            "dropout_3_rmse": 0.0672857823998692
+          },
+          {
+            "channel": "co2",
+            "lam_gas": 0.15,
+            "clean_holdout_rmse": 0.05818419170266341,
+            "spike_3_rmse": 0.05119853418024828,
+            "dropout_3_rmse": 0.05022864262678194
+          },
+          {
+            "channel": "co2",
+            "lam_gas": 0.3,
+            "clean_holdout_rmse": 0.05929488482220965,
+            "spike_3_rmse": 0.04619957866634833,
+            "dropout_3_rmse": 0.04568963695584427
+          }
+        ]
+      }
+    },
+    "blind_clock_deletion": {
+      "status": "PASS",
+      "evidence": {
+        "configurations": 126,
+        "minimum_tick_accuracy": 0.9872340425531915
+      }
+    },
+    "dual_clock": {
+      "status": "PASS",
+      "evidence": {
+        "anchored": 344,
+        "sliding": 3260,
+        "matched_clock_summaries": 8
+      }
+    },
+    "delay_lookup": {
+      "status": "PASS",
+      "evidence": {
+        "flows": 9,
+        "extrapolations": 4,
+        "draws": 500,
+        "contrast_CI": [
+          0.0,
+          4.161210533973531
+        ]
+      }
+    },
+    "LOHO": {
+      "status": "PASS",
+      "evidence": {
+        "scores": 320,
+        "equal_heat_means": 32,
+        "frozen_supports": 40,
+        "primary_rmse": {
+          "C2_exp": 2.169854121394177,
+          "D2_lin": 2.168827169740754,
+          "Quantile-PWL": 2.1671551254959893,
+          "D0_const": 2.1688534762360128,
+          "shared_delay_group_gain": 2.0455670351940336,
+          "stage_progress_only": 2.2118825496735632,
+          "D1_plug": 2.170144504615826,
+          "D3_fallback_group": 2.0536365972894974
+        },
+        "D3_heats_reaching_3_percent": 0
+      }
+    },
+    "synthetic_recovery": {
+      "status": "PASS",
+      "evidence": {
+        "trials": 16,
+        "constant_truth": 4,
+        "false_positives": 0
+      }
+    },
+    "Att5_gap_sensitivity": {
+      "status": "PASS",
+      "evidence": {
+        "jumps": 15,
+        "timing_alternatives": 43
+      }
+    },
+    "mechanisms/1/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1409,
+        "identity_samples": 1408,
+        "p99": 1.7698302095681151e-06,
+        "max_error": 0.0008202411395465958
+      }
+    },
+    "spectral/1": {
+      "status": "PASS",
+      "evidence": 37
+    },
+    "channel_delay/1": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/2/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1236,
+        "identity_samples": 1235,
+        "p99": 1.384556466703658e-06,
+        "max_error": 1.593669143318266e-06
+      }
+    },
+    "spectral/2": {
+      "status": "PASS",
+      "evidence": 35
+    },
+    "channel_delay/2": {
+      "status": "PASS",
+      "evidence": 2
+    },
+    "mechanisms/3/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1354,
+        "identity_samples": 1353,
+        "p99": 1.8937028220733512e-06,
+        "max_error": 2.785059736165607e-06
+      }
+    },
+    "spectral/3": {
+      "status": "PASS",
+      "evidence": 36
+    },
+    "channel_delay/3": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/4/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1350,
+        "identity_samples": 1349,
+        "p99": 1.3736276888209887e-06,
+        "max_error": 2.2691815075859267e-06
+      }
+    },
+    "spectral/4": {
+      "status": "PASS",
+      "evidence": 37
+    },
+    "channel_delay/4": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/5/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 706,
+        "identity_samples": 705,
+        "p99": 1.3647721512199956e-06,
+        "max_error": 1.7128472897809388e-06
+      }
+    },
+    "spectral/5": {
+      "status": "PASS",
+      "evidence": 37
+    },
+    "channel_delay/5": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/5/1": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 0,
+        "status": "insufficient_history"
+      }
+    },
+    "mechanisms/6/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1251,
+        "identity_samples": 1247,
+        "p99": 2.62939606788137e-06,
+        "max_error": 3.3830140324653257e-06
+      }
+    },
+    "spectral/6": {
+      "status": "PASS",
+      "evidence": 36
+    },
+    "channel_delay/6": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/7/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1347,
+        "identity_samples": 1346,
+        "p99": 2.0523927652504875e-06,
+        "max_error": 2.557742032394117e-06
+      }
+    },
+    "spectral/7": {
+      "status": "PASS",
+      "evidence": 37
+    },
+    "channel_delay/7": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/7/1": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 0,
+        "status": "insufficient_history"
+      }
+    },
+    "mechanisms/8/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1299,
+        "identity_samples": 1298,
+        "p99": 2.0888230979387836e-06,
+        "max_error": 2.756440229845225e-06
+      }
+    },
+    "spectral/8": {
+      "status": "PASS",
+      "evidence": 36
+    },
+    "channel_delay/8": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/9/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1375,
+        "identity_samples": 1374,
+        "p99": 1.827615724412368e-06,
+        "max_error": 2.7598696306085913e-06
+      }
+    },
+    "spectral/9": {
+      "status": "PASS",
+      "evidence": 37
+    },
+    "channel_delay/9": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "mechanisms/10/0": {
+      "status": "PASS",
+      "evidence": {
+        "forward_rows": 1370,
+        "identity_samples": 1368,
+        "p99": 1.458052991685221e-06,
+        "max_error": 1.801240523846559e-06
+      }
+    },
+    "spectral/10": {
+      "status": "PASS",
+      "evidence": 38
+    },
+    "channel_delay/10": {
+      "status": "PASS",
+      "evidence": 3
+    },
+    "stage_II_negative_slopes": {
+      "status": "PASS",
+      "evidence": {
+        "quadratic": 2,
+        "cubic": 7,
+        "spline": 1
+      }
+    },
+    "causal_multiband": {
+      "status": "PASS",
+      "evidence": {
+        "eligible_heats": 9,
+        "bands": 16,
+        "shifts": 999,
+        "common_issue_counts": {
+          "1": 627,
+          "2": 592,
+          "3": 611,
+          "4": 631,
+          "5": 6,
+          "6": 545,
+          "7": 626,
+          "8": 604,
+          "9": 628,
+          "10": 642
+        }
+      }
+    },
+    "Q3": {
+      "status": "PASS",
+      "evidence": {
+        "folds": 10,
+        "stored_cutoffs": 13589,
+        "live_cutoffs": {
+          "1": 1479,
+          "2": 1311,
+          "3": 1413,
+          "4": 1420,
+          "5": 775,
+          "6": 1343,
+          "7": 1555,
+          "8": 1373,
+          "9": 1459,
+          "10": 1461
+        },
+        "bit_mismatches": 0,
+        "fields": 21
+      }
+    },
+    "nested_timing/primary": {
+      "status": "PASS",
+      "evidence": {
+        "scenario": "primary",
+        "mixing_ceiling_s": 20,
+        "outer_folds": 10,
+        "families": [
+          "D0_const",
+          "D1_plug",
+          "D2_lin",
+          "C2_exp",
+          "group_null",
+          "shared_delay_group_gain",
+          "D3_null",
+          "D3_fallback_group",
+          "center0",
+          "center1",
+          "Quantile-PWL"
+        ]
+      }
+    },
+    "refined_profile_and_bootstrap": {
+      "status": "PASS",
+      "evidence": {
+        "grid_sizes": {
+          "D0_const": 48,
+          "D1_plug": 315,
+          "D2_lin": 144,
+          "C2_exp": 336
+        },
+        "raw_draws": 500,
+        "centered_draws": 500
+      }
+    },
+    "mixing_ceiling_32": {
+      "status": "PASS",
+      "evidence": {
+        "scenario": "primary",
+        "mixing_ceiling_s": 32,
+        "outer_folds": 10,
+        "families": [
+          "D0_const",
+          "D1_plug",
+          "D2_lin",
+          "C2_exp",
+          "Quantile-PWL"
+        ]
+      }
+    },
+    "nested_timing/short_wash": {
+      "status": "PASS",
+      "evidence": {
+        "scenario": "short_wash",
+        "mixing_ceiling_s": 20,
+        "outer_folds": 10,
+        "families": [
+          "D0_const",
+          "D1_plug",
+          "D2_lin",
+          "C2_exp",
+          "group_null",
+          "shared_delay_group_gain",
+          "D3_null",
+          "D3_fallback_group",
+          "Quantile-PWL"
+        ]
+      }
+    },
+    "nested_timing/long_wash": {
+      "status": "PASS",
+      "evidence": {
+        "scenario": "long_wash",
+        "mixing_ceiling_s": 20,
+        "outer_folds": 10,
+        "families": [
+          "D0_const",
+          "D1_plug",
+          "D2_lin",
+          "C2_exp",
+          "group_null",
+          "shared_delay_group_gain",
+          "D3_null",
+          "D3_fallback_group",
+          "Quantile-PWL"
+        ]
+      }
+    },
+    "nested_timing/legacy_t115": {
+      "status": "PASS",
+      "evidence": {
+        "scenario": "legacy_t115",
+        "mixing_ceiling_s": 20,
+        "outer_folds": 10,
+        "families": [
+          "D0_const",
+          "D1_plug",
+          "D2_lin",
+          "C2_exp",
+          "group_null",
+          "shared_delay_group_gain",
+          "D3_null",
+          "D3_fallback_group",
+          "Quantile-PWL"
+        ]
+      }
+    },
+    "figures": {
+      "status": "PASS",
+      "evidence": {
+        "fig_q2_01_all10_oxygen_curves.png": {
+          "size": [
+            5310,
+            2730
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.6445048759571546
+        },
+        "fig_q2_02_all10_flue_gas_curves.png": {
+          "size": [
+            5310,
+            2730
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.717395966661585
+        },
+        "fig_q2_03_outlier_step_and_clock_diagnostics.png": {
+          "size": [
+            4380,
+            2940
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 1.3736580330378305
+        },
+        "fig_q2_04_vo2_gas_relationships.png": {
+          "size": [
+            4740,
+            2700
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.6842483749175643
+        },
+        "fig_q2_05_dynamic_delay_tau_q.png": {
+          "size": [
+            4560,
+            3090
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 1.612574722431736
+        },
+        "fig_q2_06_validation_loho_synthetic_spectral.png": {
+          "size": [
+            4800,
+            2550
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 1.364619248678428
+        },
+        "heats/fig_q2_heat_01_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5934035224682627
+        },
+        "heats/fig_q2_heat_02_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5806035141434835
+        },
+        "heats/fig_q2_heat_03_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5783061823986222
+        },
+        "heats/fig_q2_heat_04_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5895347429080315
+        },
+        "heats/fig_q2_heat_05_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.6002942491329686
+        },
+        "heats/fig_q2_heat_06_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.6308141049522706
+        },
+        "heats/fig_q2_heat_07_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5933676044365989
+        },
+        "heats/fig_q2_heat_08_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5790491587798561
+        },
+        "heats/fig_q2_heat_09_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.565206964183912
+        },
+        "heats/fig_q2_heat_10_6curves.png": {
+          "size": [
+            3240,
+            2280
+          ],
+          "dpi": [
+            299.9994,
+            299.9994
+          ],
+          "entropy": 0.5712978315301617
+        }
+      }
+    },
+    "code_and_README": {
+      "status": "PASS",
+      "evidence": {
+        "parsed_and_imported": [
+          "causal_q3_contract.py",
+          "data_io_q2.py",
+          "delay_q2.py",
+          "mechanisms_q2.py",
+          "plotting_q2.py",
+          "reconstruct_q2.py",
+          "run_q2.py",
+          "validate_q2.py",
+          "verify_q2.py"
+        ],
+        "readme_links": [
+          "q2_handoff_report.md",
+          "results/q2_validation_summary.json",
+          "results/q2_independent_verification.json",
+          "results/q2_reconstruction_metrics.csv",
+          "figures/fig_q2_03_outlier_step_and_clock_diagnostics.png",
+          "results/q2_continuous_curves_all_heats.csv",
+          "figures/heats/",
+          "figures/fig_q2_01_all10_oxygen_curves.png",
+          "figures/fig_q2_02_all10_flue_gas_curves.png",
+          "results/q2_mechanisms_summary.csv",
+          "results/q2_mechanisms_summary.json",
+          "figures/fig_q2_04_vo2_gas_relationships.png",
+          "results/q2_delay_table.csv",
+          "figures/fig_q2_05_dynamic_delay_tau_q.png",
+          "results/q2_delay_models_loho.csv",
+          "results/q2_validation_summary.json",
+          "figures/fig_q2_06_validation_loho_synthetic_spectral.png",
+          "results/q2_q3_handoff.json",
+          "requirements.txt",
+          "../../Q1/hyxQ1/README.md"
+        ],
+        "reviewed_write_destinations": {
+          "causal_q3_contract.py": {
+            "mkdir": [
+              "cache",
+              "dest.parent"
+            ],
+            "replace": [
+              "temp -> dest",
+              "tmp -> path"
+            ],
+            "NamedTemporaryFile": [
+              "cache",
+              "dest.parent"
+            ],
+            "dump": [
+              "stream"
+            ],
+            "savez_compressed": [
+              "stream"
+            ]
+          },
+          "data_io_q2.py": {},
+          "delay_q2.py": {
+            "mkdir": [
+              "path.parent"
+            ],
+            "savez_compressed": [
+              "path"
+            ]
+          },
+          "mechanisms_q2.py": {},
+          "plotting_q2.py": {
+            "mkdir": [
+              "path.parent"
+            ],
+            "save": [
+              "OVERVIEWS[2]",
+              "OVERVIEWS[3]",
+              "OVERVIEWS[4]",
+              "OVERVIEWS[5]",
+              "OVERVIEWS[int(gas)]",
+              "f'heats/fig_q2_heat_{s.att:02d}_6curves.png'"
+            ],
+            "NamedTemporaryFile": [
+              "path.parent"
+            ],
+            "replace": [
+              "temp -> path"
+            ],
+            "unlink": [
+              "temp"
+            ],
+            "savefig": [
+              "temp"
+            ]
+          },
+          "reconstruct_q2.py": {},
+          "run_q2.py": {},
+          "validate_q2.py": {
+            "mkdir": [
+              "path.parent"
+            ],
+            "write_file": [
+              "RESULTS / name",
+              "path"
+            ],
+            "write_json": [
+              "CACHE / 'c2_clock_sliding.json'",
+              "RESULTS / TABLE_NAMES[3]",
+              "RESULTS / TABLE_NAMES[6]",
+              "RESULTS / TABLE_NAMES[7]"
+            ],
+            "write_csv": [
+              "TABLE_NAMES[0]",
+              "TABLE_NAMES[1]",
+              "TABLE_NAMES[2]",
+              "TABLE_NAMES[4]",
+              "TABLE_NAMES[5]"
+            ],
+            "NamedTemporaryFile": [
+              "path.parent"
+            ],
+            "replace": [
+              "temp -> path"
+            ],
+            "unlink": [
+              "temp"
+            ],
+            "dump": [
+              "stream"
+            ],
+            "to_csv": [
+              "stream"
+            ]
+          },
+          "verify_q2.py": {
+            "write_text": [
+              "OUTPUT"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "failures": [],
+  "n_failures": 0,
+  "elapsed_seconds": 110.99143270000059
+}

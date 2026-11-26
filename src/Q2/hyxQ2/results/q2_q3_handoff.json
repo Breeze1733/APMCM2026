@@ -1,0 +1,1507 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "q1_contract": "src\\Q1\\hyxQ1\\results\\q1_q3_handoff.json",
+    "q1_sha256": "a15aeb6da45a59a50500fc684c60a4442545392a51fd38b117d7a9a93e96d8fc",
+    "source_sha256": {
+      "1": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+      "2": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+      "3": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+      "4": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+      "5": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+      "6": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+      "7": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+      "8": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+      "9": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+      "10": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
+    },
+    "module_sha256": {
+      "data_io_q2.py": "4f3086813f02a3da51bbaf63c85602cf905462553911190d2363355e0ee5c2dc",
+      "delay_q2.py": "e0cf77dbde9f75e09771dc9664c03d638710a5eb3720186adf43cd9668ea9816",
+      "mechanisms_q2.py": "27cda818dcfdc7d9cd66d213b281593b2a1ac195b9bc7710f564183c7003fce4",
+      "plotting_q2.py": "af7d8add49caf6ebcea27d6ed74b4977af62736b665ca83e1908d7f6b1555cc4",
+      "reconstruct_q2.py": "e17418d3568b64a4e4567085b36882ffe732791ff11af195da4e04cadeeaa14d",
+      "run_q2.py": "56f01725e8a4729fb27c3312de9b9cf928b3115689a5ad963e0892019d91ed03",
+      "validate_q2.py": "692fc9a2b8ab07d4f568154d509f0cebdfb2e364fcd240a2fab6713b6cfa846c",
+      "causal_q3_contract.py": "46a61664026332c004caaffe58a6a391f76f913b1f878d24574a3d110f7cecc7"
+    },
+    "units": {
+      "time": "s",
+      "volume": "m3",
+      "flow": "m3/s"
+    },
+    "row_id_base": 0
+  },
+  "folds": {
+    "1": {
+      "held_out": 1,
+      "train_ids": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        2,
+        3,
+        4
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 171.80774589478332,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10359,
+      "witness_beta": [
+        [
+          8.035940946035906,
+          3.3048546656223823
+        ],
+        [
+          -17.740058403970256,
+          164.3911070542702
+        ],
+        [
+          2.4107970584429723,
+          -2.6532302750401953
+        ],
+        [
+          -3.521436118060704,
+          -25.55314912887662
+        ],
+        [
+          6.571932372700893,
+          23.132998364011407
+        ],
+        [
+          6.623261774732617,
+          -121.9451939044512
+        ]
+      ]
+    },
+    "2": {
+      "held_out": 2,
+      "train_ids": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        1,
+        3,
+        4
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 179.33698547312872,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10489,
+      "witness_beta": [
+        [
+          10.579107919093063,
+          9.121116203058527
+        ],
+        [
+          -21.852946152564147,
+          167.36559152436294
+        ],
+        [
+          1.986549348958641,
+          -1.7149377335117797
+        ],
+        [
+          0.00012486252633594694,
+          -26.473580130342032
+        ],
+        [
+          3.051880983721891,
+          15.317044382696416
+        ],
+        [
+          11.277865175093611,
+          -129.0149930634233
+        ]
+      ]
+    },
+    "3": {
+      "held_out": 3,
+      "train_ids": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        1,
+        2,
+        4
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 39.18225053201016,
+        "V_eff": 0.0,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10419,
+      "witness_beta": [
+        [
+          -4.0723892632919005,
+          6.3230159054152875
+        ],
+        [
+          -20.191289065313615,
+          171.54116288533186
+        ],
+        [
+          4.618864354425634,
+          -1.3467998960661482
+        ],
+        [
+          -0.424108034465454,
+          -8.418131488907807
+        ],
+        [
+          5.694226611942231,
+          -1.7463101197970101
+        ],
+        [
+          10.329387311521284,
+          -133.2753100452707
+        ]
+      ]
+    },
+    "4": {
+      "held_out": 4,
+      "train_ids": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        1,
+        2,
+        3
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 179.06887137322798,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10384,
+      "witness_beta": [
+        [
+          9.73052760531672,
+          9.095269433676227
+        ],
+        [
+          -21.418896983901018,
+          170.52841333112605
+        ],
+        [
+          2.053149871079301,
+          -1.911143607867128
+        ],
+        [
+          2.075937176028996,
+          -37.44018369725266
+        ],
+        [
+          1.7199407334941565,
+          25.50300500658939
+        ],
+        [
+          10.654444359257104,
+          -131.3585668599657
+        ]
+      ]
+    },
+    "5": {
+      "held_out": 5,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 180.12,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 11206,
+      "witness_beta": [
+        [
+          8.827119497267361,
+          10.527336020876117
+        ],
+        [
+          -23.364717770752346,
+          177.40456025838685
+        ],
+        [
+          2.3308058570861876,
+          -2.8297659592859006
+        ],
+        [
+          5.030111657801015,
+          -29.381564864013004
+        ],
+        [
+          -0.2682098786250976,
+          18.4718056268859
+        ],
+        [
+          11.659147162692674,
+          -135.85693609254093
+        ]
+      ]
+    },
+    "6": {
+      "held_out": 6,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        5,
+        7,
+        8,
+        9,
+        10
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 188.6981295010614,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10422,
+      "witness_beta": [
+        [
+          10.232673940949597,
+          12.512008729377605
+        ],
+        [
+          -22.04225141053205,
+          175.6226819081215
+        ],
+        [
+          2.037963392725285,
+          -2.504173754260282
+        ],
+        [
+          -7.9259873193481525,
+          -24.342455794646405
+        ],
+        [
+          10.725543809367192,
+          11.466315209889094
+        ],
+        [
+          11.45638233914581,
+          -136.10288166418067
+        ]
+      ]
+    },
+    "7": {
+      "held_out": 7,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 188.28821035178606,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10324,
+      "witness_beta": [
+        [
+          10.823625619424392,
+          8.923072054701125
+        ],
+        [
+          -23.50890939761234,
+          175.37458619066987
+        ],
+        [
+          1.9791792207191774,
+          -2.5900145703501063
+        ],
+        [
+          -1.6152368013949527,
+          -26.177011090955613
+        ],
+        [
+          4.816144189979474,
+          17.61385694366035
+        ],
+        [
+          12.816397538245646,
+          -136.60598214277977
+        ]
+      ]
+    },
+    "8": {
+      "held_out": 8,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "q1_group_train_ids": [
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 180.12,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10440,
+      "witness_beta": [
+        [
+          8.91145336106589,
+          10.209346082245599
+        ],
+        [
+          -22.63795977384275,
+          175.26237788234428
+        ],
+        [
+          2.283707176813776,
+          -2.7329096738480287
+        ],
+        [
+          -0.8597621525797897,
+          -31.47977300173085
+        ],
+        [
+          4.746312254950056,
+          20.467872164574967
+        ],
+        [
+          11.466327762911456,
+          -133.94079952893202
+        ]
+      ]
+    },
+    "9": {
+      "held_out": 9,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "q1_group_train_ids": [
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 179.3043545745497,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10360,
+      "witness_beta": [
+        [
+          8.735660351295381,
+          9.88383246200843
+        ],
+        [
+          -24.432844245402503,
+          179.10788291104262
+        ],
+        [
+          2.3741493804870757,
+          -2.7086306120360977
+        ],
+        [
+          -5.872061902481746,
+          -25.246711918075015
+        ],
+        [
+          9.118239925071286,
+          14.963213008999979
+        ],
+        [
+          13.336588063149959,
+          -139.13070622995266
+        ]
+      ]
+    },
+    "10": {
+      "held_out": 10,
+      "train_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "q1_group_train_ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "zero_overlap": true,
+      "tau_parameters": {
+        "tau0": 2.0,
+        "V_eff": 189.60000000000002,
+        "q0": 0.0,
+        "T_lag": 20.0
+      },
+      "training_labels": 10281,
+      "witness_beta": [
+        [
+          11.087306035588977,
+          7.7648368477857685
+        ],
+        [
+          -24.576386502229866,
+          179.80166930251764
+        ],
+        [
+          1.9920703947742409,
+          -2.6749591555001637
+        ],
+        [
+          -3.2732341969297716,
+          -21.522976754081355
+        ],
+        [
+          6.18332353771753,
+          14.613408980054569
+        ],
+        [
+          13.666533381913569,
+          -141.5759671246627
+        ]
+      ]
+    }
+  },
+  "offline_training_assets": {
+    "format": "NumPy NPZ, no pickle; paths relative to repository",
+    "segments": [
+      {
+        "att": 1,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att01_seg0_6ae371db311e5e9d.npz",
+        "sha256": "6ae371db311e5e9ddda5328fa7d6cd45579c652e62ff6753aa9c448975696869",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1479,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 2,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att02_seg0_62f6c0378905202d.npz",
+        "sha256": "62f6c0378905202d8249ea7d65cc23f1dec535006c7c1917b419d09d39e374e0",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1311,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 3,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att03_seg0_f148a73611482b33.npz",
+        "sha256": "f148a73611482b331b8eaac1731ab7c1d641e6127daea6d7b674e50dc685e6ef",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1413,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 4,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att04_seg0_bfb29a4371a9bdbd.npz",
+        "sha256": "bfb29a4371a9bdbd61904c507d0926451951f3ec37416b6fd97108431b2c3e63",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1420,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 5,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att05_seg0_e7dec2a79010f727.npz",
+        "sha256": "e7dec2a79010f727b5bda2cd0e55ade15419ad9d72133f681bd7b3e0d9b2f171",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 752,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 5,
+        "segment_id": 1,
+        "path": ".cache\\q2-hyx\\handoff\\att05_seg1_976ba34956360898.npz",
+        "sha256": "976ba349563608982640038b61246c7f311476c93ce650aa187da8480de38b7f",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 23,
+        "break_increment_m3": 54.909999999999854
+      },
+      {
+        "att": 6,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att06_seg0_0a266f7533c3582d.npz",
+        "sha256": "0a266f7533c3582d53cb39ca59b6f1d281d2249eee3aac75c1a77409ac436f08",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1343,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 7,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att07_seg0_11676e10cd491c01.npz",
+        "sha256": "11676e10cd491c01399a1a794dd417f0c7c55f01b32c0508542cab6542dbb7d4",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1435,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 7,
+        "segment_id": 1,
+        "path": ".cache\\q2-hyx\\handoff\\att07_seg1_44dff7a9be872199.npz",
+        "sha256": "44dff7a9be8721999ae26052a8abf83dd6276980a94009c767d6a14271656781",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 120,
+        "break_increment_m3": 30.2199999999998
+      },
+      {
+        "att": 8,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att08_seg0_18252401849a345a.npz",
+        "sha256": "18252401849a345afefcf1af074741fa8051ea5f40c63de564f5514e25803f29",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1373,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 9,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att09_seg0_d205efb652f67220.npz",
+        "sha256": "d205efb652f6722033630d822d86c3080bb59bcbd1c7fa446a896c3acb5b3891",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1459,
+        "break_increment_m3": 0.0
+      },
+      {
+        "att": 10,
+        "segment_id": 0,
+        "path": ".cache\\q2-hyx\\handoff\\att10_seg0_71e31824075d4b6d.npz",
+        "sha256": "71e31824075d4b6dc5aab8fe7d56e3a9985a8b0806dc857f6c60eb663dea2fb7",
+        "fields": [
+          "row_id",
+          "segment_id",
+          "t_nominal",
+          "t_phys",
+          "t_o2_clock",
+          "cum_o2",
+          "V_reconstructed",
+          "q_o2",
+          "co2_raw",
+          "co_raw",
+          "co2_reconstructed",
+          "co_reconstructed",
+          "Q_co2",
+          "Q_co",
+          "gap_after",
+          "t_src",
+          "q_o2_src",
+          "t_det_forward",
+          "valid",
+          "tau_ss",
+          "realized_lag",
+          "effective_half_response_lag",
+          "flow_support",
+          "update_dt",
+          "dt_lo",
+          "dt_hi",
+          "large_jump",
+          "multi_quantum",
+          "forward_valid"
+        ],
+        "rows": 1461,
+        "break_increment_m3": 0.0
+      }
+    ],
+    "timing": "t_phys and t_o2_clock reset per segment. Detector-time integrals reset at zero.",
+    "dt_definition": "dt_lo/hi are integer bounds on the entire update ending at this row; NaN on holds.",
+    "gap_definition": "gap_after masks the open interval to the following row for event scoring."
+  },
+  "online_causal_assets": {
+    "entry": "causal_q3_contract.causal_rows",
+    "fields": [
+      "row_id",
+      "segment_id",
+      "t_nominal",
+      "clock",
+      "last_update_clock",
+      "single_tick_reference",
+      "window_left_row",
+      "seconds_since_update",
+      "cum_o2",
+      "q_backward",
+      "spectrum_589",
+      "spectrum_766",
+      "reset",
+      "uncertain_window",
+      "valid",
+      "conditional_dead_time",
+      "prediction_horizon",
+      "target_clock",
+      "co2_prediction",
+      "co_prediction",
+      "low_flow_extrapolation"
+    ],
+    "allowlist": [
+      "sequence through issue",
+      "native spectra through issue",
+      "cum_o2 through issue",
+      "observed co2/co through issue for reset only",
+      "fixed wavelength calibration",
+      "frozen fold coefficients"
+    ],
+    "features": [
+      "intercept",
+      "cum_o2/3400",
+      "q_backward",
+      "log1p(spectrum_589)/10",
+      "log1p(spectrum_766)/10",
+      "(cum_o2/3400)^2"
+    ],
+    "backward_estimator": "max(0, (V_now - V_left)/(clock_now - clock_left)); last row at least 6 s ago",
+    "clock": "segment-local receipt clock; held rows advance by nominal increments, updates advance from the previous tick using past single-tick reference",
+    "reset": "At first row, oxygen rollback, or observed dV>20 with gas sum drop >10. Clear window, clock and tick reference.",
+    "stale": "Invalidate until 6 s of history, after 3 nominal seconds without an update, during 6 s after a >15 m3 jump or missing receipt >3 s, and on zero flow.",
+    "forbidden": [
+      "offline clocks or smoothing",
+      "total heat oxygen",
+      "future signals",
+      "future-flow forward horizon selection"
+    ]
+  },
+  "alignment": {
+    "direction": "offline only",
+    "backward": "inverse F(F(t_det-tau0)-V_eff)",
+    "forward": "tau0+inverse F(F(t_src)+V_eff)",
+    "incomplete_history": "NaN and validity masks"
+  },
+  "prediction": {
+    "issue": "online receipt clock s",
+    "targets": [
+      "co2",
+      "co"
+    ],
+    "units": "m3/s",
+    "horizon": "H=tau0+V_eff/(q_backward+q0)+log(2)*T_lag; conditional constant-flow half response",
+    "label": "first detector observation at/after s+H within 1 s in same segment; exclude unavailable labels offline",
+    "prediction_model": "training-only linear ridge replay witness; coefficient rows follow online features",
+    "extrapolation": "q_backward < 4 m3/s receives low_flow_extrapolation"
+  },
+  "causality_checks": [
+    {
+      "held_out": 1,
+      "cutoffs": 1479,
+      "valid_issues": 1468,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 2,
+      "cutoffs": 1311,
+      "valid_issues": 1299,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 3,
+      "cutoffs": 1413,
+      "valid_issues": 1402,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 4,
+      "cutoffs": 1420,
+      "valid_issues": 1410,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 5,
+      "cutoffs": 775,
+      "valid_issues": 665,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 6,
+      "cutoffs": 1343,
+      "valid_issues": 1328,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 7,
+      "cutoffs": 1555,
+      "valid_issues": 1532,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 8,
+      "cutoffs": 1373,
+      "valid_issues": 1360,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 9,
+      "cutoffs": 1459,
+      "valid_issues": 1449,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    },
+    {
+      "held_out": 10,
+      "cutoffs": 1461,
+      "valid_issues": 1448,
+      "compared_columns": [
+        "row_id",
+        "segment_id",
+        "t_nominal",
+        "clock",
+        "last_update_clock",
+        "single_tick_reference",
+        "window_left_row",
+        "seconds_since_update",
+        "cum_o2",
+        "q_backward",
+        "spectrum_589",
+        "spectrum_766",
+        "reset",
+        "uncertain_window",
+        "valid",
+        "conditional_dead_time",
+        "prediction_horizon",
+        "target_clock",
+        "co2_prediction",
+        "co_prediction",
+        "low_flow_extrapolation"
+      ],
+      "mutated_future": [
+        "native_spectrum",
+        "cum_o2",
+        "co2",
+        "co"
+      ],
+      "comparisons": "full prefix bit patterns including NaN",
+      "bit_mismatches": 0,
+      "current_row_positive_control": true,
+      "passed": true
+    }
+  ]
+}

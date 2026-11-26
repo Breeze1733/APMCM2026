@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "generated_by": "main_agent_direct_fallback (problem-parser skill not installed)",
+  "source_document": "2026 APMCM Problem B.pdf (pages 1-4)",
+  "contest": "2026 Asia and Pacific Mathematical Contest in Modeling (APMCM) - Problem B",
+  "title": "Dual-modal Temporal Information Fusion Modeling for Converter Steelmaking Process",
+  "questions": {
+    "Q2": {
+      "pdf_pages": [2, 3, 4],
+      "original_text_excerpt": "Cumulative-oxygen-consumption data and flue-gas data from Attachment 1-10 are discrete time-series data with outliers. Use mathematical methods to remove outliers and reconstruct continuous signals. Plot continuous curves for oxygen-lance flow rate, cumulative oxygen consumption, CO2 concentration, CO concentration, total CO2 emission and total CO emission against time. Study how cumulative oxygen consumption relates to CO2 concentration, CO concentration, total CO2 emission and total CO emission. Requirements: Flue-gas signals lag behind changes of cumulative oxygen consumption and lance flow rate. Higher lance flow rates correspond to smaller time delays for flue-gas signals. Calculate the time delay of flue-gas signals under different oxygen-lance flow rates.",
+      "task_type": [
+        "time_series_outlier_detection_and_reconstruction",
+        "shape_constrained_calculus_consistent_curve_fitting",
+        "process_stoichiometry_and_functional_relationship_analysis",
+        "variable_time_delay_system_identification"
+      ],
+      "objects_and_units": {
+        "time": "t (s), nominal sampling step dt = 0.5 s per p.2; Sequence k = 1..N_t; non-circular physical time axis resolving packet drops without collapsing real flow variations",
+        "cumulative_oxygen_consumption": "V_O2(t) (m^3), column 2049 ('Cumulative oxygen consumption' / 'YQXH' in Att 2 / '累积耗氧量' in updated Att 1)",
+        "oxygen_lance_flow_rate": "q_O2(t) = dV_O2/dt (m^3/s), non-negative derivative of continuous V_O2(t) (directly observable at single 1-s PLC ticks)",
+        "co2_concentration_flow": "q_CO2(t) (m^3/s), column 2050 ('CO2 concentration' / 'CO2浓度', explicitly defined on p.3 as instantaneous volume flow rate in m^3/s)",
+        "co_concentration_flow": "q_CO(t) (m^3/s), column 2051 ('CO concentration' / 'CO浓度', explicitly defined on p.3 as instantaneous volume flow rate in m^3/s)",
+        "total_co2_emission": "Q_CO2(t) = integral_0^t q_CO2(s) ds (m^3), strictly monotone non-decreasing integral",
+        "total_co_emission": "Q_CO(t) = integral_0^t q_CO(s) ds (m^3), strictly monotone non-decreasing integral",
+        "dynamic_time_delay": "tau(q_O2) (s), positive transport+system lag between oxygen-lance/reaction changes and flue-gas analyzer response, strictly decreasing in q_O2 (d tau / d q_O2 < 0)"
+      },
+      "hard_constraints": [
+        "Must process all 10 heats (Attachment 1 to Attachment 10, including updated Att 1 with real CO2/CO; Data/ and src/Q1/ strictly read-only).",
+        "Must explicitly distinguish and handle discrete anomalies, PLC step holds, packet drops, and post-blow breakpoints (Att 5 751|752, Att 7 1434|1435, Att 6 192|193).",
+        "Must avoid A-G1 circular reasoning (naive dV/dt_nom creates fake 9.5 m^3/s spikes from dropped rows; naive constant-quantum t_O2 erases genuine 2.35 -> 4.74 -> 4.35 -> 1.85 m^3/s flow regimes).",
+        "Reconstructed V_O2(t), Q_CO2(t), Q_CO(t) must be strictly monotone non-decreasing within each continuous blowing segment; q_O2(t), q_CO2(t), q_CO(t) must be continuous and strictly non-negative; derivatives and integrals must satisfy exact calculus self-consistency.",
+        "Must plot all 6 continuous curves vs time for all 10 heats, plus pre/post outlier & residual diagnostics.",
+        "Must explicitly display and quantify functional relationships between V_O2 and (q_CO2, q_CO, Q_CO2, Q_CO), comparing unaligned vs dynamically delay-aligned clarity and stage evolution (Stage I/II/III, 6B vs 6C).",
+        "Dynamic delay tau(q_O2) MUST satisfy tau > 0 and d(tau)/d(q_O2) < 0 everywhere over operating flow rates, and output both concrete numerical tables and continuous curve tau(q_O2).",
+        "Must inspect excitation identifiability, CO2 vs CO delay consistency, 6B vs 6C ductwork comparison, and out-of-sample (LOHO / excitation-window) validation."
+      ],
+      "mandatory_deliverables": [
+        "Clean outlier-removed continuous signals (V_O2, q_O2, q_CO2, q_CO, Q_CO2, Q_CO) for all 10 heats.",
+        "Continuous 6-curve time-series plots for all 10 heats + pre/post outlier & residual diagnostic plots.",
+        "Quantitative relationship curves & tables linking V_O2 to q_CO2, q_CO, Q_CO2, Q_CO (before and after dynamic delay alignment, across blow stages and 6B/6C groups).",
+        "Dynamic time-delay model tau(q_O2), concrete numerical delay table across oxygen-lance flow rates, continuous curve tau(q_O2), and identifiability/physical-consistency diagnostics.",
+        "Q2->Q3 handoff contract (results/q2_q3_handoff.json) specifying clean gas targets, lance flow, segment/timing metadata, callable tau(q_O2), and offline-training vs online-causal boundary."
+      ],
+      "downstream_dependencies": {
+        "Q3": {
+          "pdf_page": 4,
+          "interface_requirement": "Use continuous-signal models from Q1 and time-delay results from Q2 to study the complementary real-time / delayed relationship between flame spectra and flue-gas data, and predict flue-gas information in real time across all 10 heats.",
+          "causality_boundary": "Offline Q2 smoothing, future-dependent physical clock reconstruction, global-heat normalization, and realized integral forward arrivals t_det(s) = tau0 + F^{-1}(F(s)+V_eff) may ONLY be used for offline historical training alignment; real-time Q3 deployment at source time s must NOT use future observations > s or realized future oxygen trajectories to pick label horizons."
+        }
+      },
+      "identified_text_vs_data_discrepancies": [
+        {
+          "item": "Flue-gas unit vs numerical magnitude",
+          "pdf_text": "p.3 states 'Concentration values mean instantaneous volume flow rates of CO2 and CO (unit: m^3/s).'",
+          "actual_data": "CO2 ranges [0.00, 24.55] and CO ranges [0.00, 63.79]; CO2+CO peaks around 55-73. Integrating (CO2 + 0.5*CO) dt over ~750 s yields ~19,900-23,400 m^3 O2-equivalent, which is 6.01-7.02x the blown lance O2 (~3,307-3,601 m^3). Physically the raw analyzer values resemble volume percentage (%vol, where total off-gas flow rate is ~5-7x lance O2 flow due to CO doubling moles and hood air ingress), while the problem statement assigns nominal unit m^3/s to make integrals directly computable. Q2 adopts the problem statement's nominal m^3/s unit for q_CO2, q_CO, Q_CO2, Q_CO while transparently accounting for the ~6.0-7.0x empirical O2-recovery scale factor in stoichiometric modeling."
+        },
+        {
+          "item": "PLC 1-s cadence, early soft-blow, mid-blow modulation, and packet drops",
+          "pdf_text": "p.2 states neighboring rows are 0.5 s apart.",
+          "actual_data": "PLC updates cum_o2 every ~1.0 s (mean ~2 rows, with {1,2,3}-row polling jitter) and exhibits multi-stage genuine flow regimes across all 10 heats (~2.35 m^3/s ignition soft blow -> ~20-25 s ramp -> ~4.70 m^3/s -> ~4.35 m^3/s slagging step-down -> ~4.75 m^3/s main blow -> ~4.35 m^3/s late turndown; plus 1.85-2.82 m^3/s post-blow in Att 5/7 seg 1). Att 5 drops ~50% of rows (775 vs ~1400), and all other 9 heats drop ~1-2 rows every ~20-24 rows; Att 6 row 192->193 has a +23.55 m^3 (~5 s) mid-blow gap."
+        },
+        {
+          "item": "Flue-gas analyzer update cadence and Att 8 initial zeros",
+          "pdf_text": "p.2 states flue-gas sampling time step is 0.5 s.",
+          "actual_data": "CO2 and CO exhibit zero-order hold plateaus of typically 2-5 rows (~1-2.5 s) in normal heats (~434-509 distinct CO2 steps, ~428-526 CO steps across ~750 s), and 1-2 rows in Att 5 (409 CO2 / 428 CO steps). Att 8 starts at 0.01 followed by zero runs in CO2 (rows 4-26, 38-40) and CO (rows 4-63, 66-89), and Att 1 has 95 initial zero CO rows (quantization around detection floor, retained with PCR masked near zero). Zero negative values and zero mid-blow dropouts exist in all 10 heats."
+        }
+      ]
+    }
+  }
+}
