@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "generated_by": "main_agent_direct_fallback (problem-parser skill not installed)",
+  "source_document": "2026 APMCM Problem B.pdf (pages 1-4) + Q0 data preprocessing special module requirements",
+  "contest": "2026 Asia and Pacific Mathematical Contest in Modeling (APMCM) - Problem B",
+  "title": "Dual-modal Temporal Information Fusion Modeling for Converter Steelmaking Process",
+  "questions": {
+    "Q0": {
+      "pdf_pages": [1, 2, 3, 4],
+      "engineering_problem_statement": "Raw converter datasets (Attachments 1-10) contain no absolute wall-clock timestamp column—only sequential row indices with nominal 0.5 s spacing—yet suffer from severe unknown packet drops, most notably Attachment 5 (6C02057, only 775 total rows / 752 main-blow rows vs 1311-1479 in the other 9 heats, while covering a complete ~3394 m^3 blowing cycle) plus ~9.1%-9.8% minor multi-tick drops in all other 9 heats and a mid-blow ~5 s burst gap in Attachment 6 (rows 192->194). Q0 solves the general timestamp-free unknown gap localization, multivariate elastic trajectory alignment, and time-base reconstruction problem with authoritative journal-grade methodology (DTW / COW / Multisynchro) and non-circular cross-method corroboration against hyxQ2's single-variable PLC physical clock.",
+      "task_type": [
+        "timestamp_free_gap_localization",
+        "multivariate_elastic_trajectory_alignment",
+        "batch_process_synchronization_preprocessing",
+        "non_circular_cross_modal_timebase_corroboration"
+      ],
+      "objects_and_units": {
+        "row_index": "k in {0, ..., N_h - 1} within continuous main-blow segment seg 0 (strictly excluding post-blow seg 1 in Att 5 rows 752..774 and Att 7 rows 1435..1554)",
+        "nominal_time": "t_k^nom = 0.5 * k (s), biased by unknown packet drops (Att 5 compresses ~764 s into 375.5 s, ratio ~2.03x)",
+        "plc_physical_clock_P0": "t_k^phys (s), single-variable local-envelope PLC clock from src/Q2/scripts/data_io_q2.py::physical_clock() with jump uncertainty brackets [t_k^lo, t_k^hi]",
+        "reference_template": "R_{-h}(tau_m) on uniform reference grid tau_m in [0, T_ref] (1.0 s step), constructed strictly leave-one-heat-out (no test-heat leakage), comparing all-9 dense heats vs same-campaign-group (6C / 6B) templates",
+        "warping_path_and_reconstructed_time": "monotone non-decreasing mapping j(k) in {0, ..., M-1}, reconstructed time axis t_hat_k = tau_{j(k)} (s), and induced local step dt_hat_k = t_hat_{k+1} - t_hat_k (s/row)",
+        "oxygen_blind_time_axis": "t_hat_k^{O2-blind} (s), reconstructed strictly WITHOUT cum_o2 using only flue-gas channels [co2, co, q_C_gas, PCR] (and evaluated with/without macroscopic spectral features) for zero-shared-channel independent corroboration of P0",
+        "suspected_gap_inventory": "localized gap list (row_before, row_after, t_hat_before, t_hat_after, dt_hat, local compression factor, cross-method agreement flag) for Att 5 and all 10 heats"
+      },
+      "hard_constraints": [
+        "Strictly read-only on Data/, src/Q1/, and src/Q2/; reuse src/Q2/scripts/data_io_q2.py with sys.dont_write_bytecode=True so zero __pycache__ or file mutations occur in Q1/Q2.",
+        "All Q0 outputs, scripts, results, figures, and reports must reside under src/Q0/; large temporary caches only under .cache/q0-hyx/.",
+        "Strict segment isolation: perform elastic alignment solely within continuous main-blow seg 0 (via extract_segments()); never stretch post-blow seg 1 (Att 5 752..774, Att 7 1435..1554) into main-blow templates.",
+        "Zero template leakage: when evaluating any dense heat h in {1..4, 6..10}, exclude heat h completely from reference template construction and duration statistics.",
+        "Strict monotonicity of warping path: 0 <= t_hat_0 <= t_hat_1 <= ... <= t_hat_{N-1} (no time reversal).",
+        "Anti-singularity discipline: explicitly control and report warping path singularity / extreme stall rates against unconstrained DTW.",
+        "Non-circular corroboration: include a strictly Oxygen-Blind alignment experiment (zero use of cum_o2) compared independently against hyxQ2's cum_o2-only physical_clock().",
+        "Unified 3-mode blind-deletion benchmark on dense heats: (1) Att 5 empirical drop rhythm (two phases), (2) contiguous communication blackout blocks, (3) stage-wise uneven random sparse sampling."
+      ],
+      "mandatory_deliverables": [
+        "src/Q0/q0_data_audit.md: 10-heat missingness structure audit and verified authoritative literature boundary report.",
+        "src/Q0/planning/model_assumptions.md & methods/Q0/q0_method_card.md & probes/risk_probe_summary.json & q0_decisions.jsonl.",
+        "Modular reproducible scripts under src/Q0/scripts/ including completely decoupled independent verification script.",
+        "Quantitative CSV/JSON outputs under src/Q0/results/: 3-mode blind-deletion benchmark comparison, Att 5 & 10-heat suspected gap inventory, multi-method & oxygen-blind corroboration statistics, independent verification report, and q0_timebase_handoff.json.",
+        "300-DPI publication-grade diagnostic figures under src/Q0/figures/.",
+        "src/Q0/q0_handoff_report.md (paper-out format, directly adaptable into the paper's Data Preprocessing & Time-Base Alignment section) and README.md."
+      ],
+      "downstream_dependencies": {
+        "Q1_Q2_offline_preprocessing": "Provides authoritative journal-grade methodology justification and zero-shared-channel independent corroboration for hyxQ1/hyxQ2's offline physical time axis t_phys on Att 5 and all 10 heats, plus a generalizable timestamp-free alignment framework when no reliable monotonic PLC integrator exists.",
+        "Q3_online_causality_boundary": "Explicitly delineates offline full-batch elastic alignment (requires complete query trajectory and full reference template; valid for historical training alignment and post-hoc missingness diagnosis) vs online causal real-time synchronization (e.g., González-Martínez et al. 2011 RT-DTW relaxed-endpoint prefix alignment, where future samples > k are strictly forbidden)."
+      }
+    }
+  }
+}
