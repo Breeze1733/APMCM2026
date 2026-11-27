@@ -1,7 +1,7 @@
 # Q0 模型假设清单（Model Assumptions — 2026-11-26 阶段 B 已获人工审批确认）
 
-> 遵循 `model-assumptions-builder` 规范编写，立足 [problem_parse.json](parse/problem_parse.json)、[q0_data_audit.md](../q0_data_audit.md)、[risk_probe_summary.json](../methods/Q0/probes/risk_probe_summary.json) 与 Codex（`gpt-6.2-astra`）独立对抗审查意见。
-> **人工审批状态**：全部 8 项假设（`A-Q0-1` 至 `A-Q0-8`）的必要性定级与失效缓释边界已于 **2026-11-26 阶段 B 获人类建模手明确审批确认**，决策日志见 [q0_decisions.jsonl](../methods/Q0/q0_decisions.jsonl)（`D-Q0-001`）。
+> 遵循 `model-assumptions-builder` 规范编写，立足 [problem_parse.json](../../backup/hyxQ0/planning/parse/problem_parse.json)、[q0_data_audit.md](../q0_data_audit.md)、[risk_probe_summary.json](../../backup/hyxQ0/methods/Q0/probes/risk_probe_summary.json) 与 Codex（`gpt-6.2-astra`）独立对抗审查意见。
+> **人工审批状态**：全部 8 项假设（`A-Q0-1` 至 `A-Q0-8`）的必要性定级与失效缓释边界已于 **2026-11-26 阶段 B 获人类建模手明确审批确认**，决策日志见 [q0_decisions.jsonl](../../backup/hyxQ0/methods/Q0/q0_decisions.jsonl)（`D-Q0-001`）。
 
 | 编号 | 假设陈述 | 适用范围 / 对象 | 来源与建模必要性 | 建议定级（待人工确认） | 检验方式与阶段 A 实证证据 | 失效影响（待人工确认） | 缓解与备选衔接 | 决策 ID |
 |---|---|---|---|---|---|---|---|---|

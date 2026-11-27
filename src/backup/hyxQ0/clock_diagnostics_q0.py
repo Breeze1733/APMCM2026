@@ -1,5 +1,11 @@
 """Clock perturbations for deletion, holdout and uncertainty diagnostics."""
+import sys
+from pathlib import Path
+
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/Q0/scripts"))
 
 from timebase_q0 import physical_clock, row_clock
 

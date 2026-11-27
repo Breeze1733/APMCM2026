@@ -1,6 +1,6 @@
 # 模型假设清单（全局及第一问 Q1 v3——阶段 B 人工已确认）
 
-> 生成依据：`model-assumptions-builder` 技能规范，整合 `docs/q1_data_audit.md`、`methods/Q1/probes/risk_probe_summary.json`、Codex 两轮审阅与阶段 B 人工审批决策（`methods/Q1/q1_decisions.jsonl`）。
+> 生成依据：`model-assumptions-builder` 技能规范，整合 `src/Q1/q1_data_audit.md`、`src/backup/hyxQ1/methods/Q1/probes/risk_probe_summary.json`、Codex 两轮审阅与阶段 B 人工审批决策（`src/backup/hyxQ1/methods/Q1/q1_decisions.jsonl`）。
 
 | ID | 假设陈述 | 适用范围 | 来源与建模需求 | 人工确认类型（必要/简化） | 验证方式与证据 | 失效影响（人工已确认） | 缓解与备选机制 | 决策 ID |
 |---|---|---|---|---|---|---|---|---|

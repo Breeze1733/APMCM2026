@@ -4,7 +4,7 @@
 
 ## 复现
 
-使用队伍提交 `8c826cd` 的 `Data/` 和 `src/Q0`、`src/Q1`、`src/Q2`，将本目录放在队伍仓库根目录或 `src/` 下（如 `src/Q3-sjy`）。其他布局可用 `APMCM_UPSTREAM_ROOT` 指定上游仓库根目录。已验证环境为 Windows x64、Python 3.14.6、CPU。以下命令在本目录执行。
+使用队伍提交 `8c826cd` 的 `Data/` 和 `src/Q0`、`src/Q1`、`src/Q2`。从 `src/Q3/sjyQ3` 运行时，脚本沿父目录查找上游仓库。若上游位于单独的检出目录，可用 `APMCM_UPSTREAM_ROOT` 指定其根目录。已验证环境为 Windows x64、Python 3.14.6、CPU。以下命令在本目录执行。
 
 ```bash
 python -m pip install -r requirements.txt

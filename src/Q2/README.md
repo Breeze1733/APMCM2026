@@ -1,8 +1,8 @@
-# Problem B, Question 2 | HYX 半秒节拍融合版（重构、机理与开放边界动态时延）
+# B 题第二问 · 耗氧与烟气重构、机理与动态时延
 
 ## 设计要点与运行方式
 
-本目录为 **Q2 融合版**：以 Q0 统一半秒校正格号为输入时钟（亦支持省略 `--ticks` 直接运行未校准名义行序），融合了以下核心改进：
+Q2 默认以 Q0 半秒校正格号作为输入时钟。可用 `--nominal` 运行未经校准的名义行序对照。
 1. **去除 `6–65 s` 硬边界**：物理活塞流模型 `D1_plug`、对照模型与无约束滑窗均在开放区间（`0..120 s`、$V_{\text{eff}}\in[0,360]\text{ m}^3$）上仅受分段观测历史约束辨识；合成检验覆盖 `0 s` 零时滞与 `72.85 s`（`>65 s`）长时滞真值。
 2. **根治未校准时间轴 `0 s` 时滞塌缩**：采用去耦半参数动态时延目标——在抗丢行不变的累计耗氧轴 $\Delta V_{\text{O}_2}(t)$ 上逐炉投影剥离慢冶金背景，以经中位/MAD 去丢行尖峰并逐炉尺度归一化的氧枪流率 $\tilde{q}_{\text{O}_2}(t_{\text{src}})$ 驱动动态响应。实测在未校准名义时钟下仍稳定辨识出 $\tau(4.74)=40.87\text{ s}$（已校准为 `36.70 s`），彻底避免旧版塌缩至 `0 s` 的缺陷。
 3. **保留全部硬核验证与交接资产**：包含 `R1 vs R2` 留出/突发校验、三阶段冶金机理（`PCR` / 表观氧比 / 雅可比微积分恒等式）与 10 折跨炉 LOHO、500 次整炉 Bootstrap（`V_eff=0` 退化率 `0.0%`）、直接匹配事件与起吹耗氧互证、Q2→Q3 零泄漏前缀因果契约，以及 5 张 **PDF 英文注解图件**（含 **2×3 六曲线总图**）。
@@ -19,7 +19,7 @@ python -B src/Q2/scripts/verify_q2.py
 
 ## 十炉全部校正产出索引（[`results/`](results/) & [`figures/`](figures/)）
 
-完整数值解读与论文写作要点见中文交接报告：[q2_handoff_report.md](q2_handoff_report.md)。
+论文写作可查阅[建模交接报告](q2_handoff_report.md)、[数据审计与文献综述](q2_data_audit.md)、[符号表](planning/symbol_table.md)和[分篇文献笔记](refer_paper/README.md)。
 
 | 类别 | 输出文件 | 说明 |
 |---|---|---|
@@ -30,27 +30,6 @@ python -B src/Q2/scripts/verify_q2.py
 | **验证汇总与 Q3 契约** | [q2_validation_summary.json](results/q2_validation_summary.json)、[q2_q3_handoff.json](results/q2_q3_handoff.json) | 全量校验指标（含双时钟非塌缩对比与 20 组开放边界合成恢复）及 250/250 零比特失配 Q2→Q3 前缀因果契约。 |
 | **5 张英文 PDF 图件** | [fig_q2_01_all10_6curves_2x3.pdf](figures/fig_q2_01_all10_6curves_2x3.pdf)<br>[fig_q2_02_reconstruction_diagnostics.pdf](figures/fig_q2_02_reconstruction_diagnostics.pdf)<br>[fig_q2_03_oxygen_relations_and_mechanisms.pdf](figures/fig_q2_03_oxygen_relations_and_mechanisms.pdf)<br>[fig_q2_04_dynamic_delay_tau_q.pdf](figures/fig_q2_04_dynamic_delay_tau_q.pdf)<br>[fig_q2_05_delay_validation_and_robustness.pdf](figures/fig_q2_05_delay_validation_and_robustness.pdf) | ① **2×3** 十炉六曲线总图（含 10 炉中位线与补吹尾段）；② 重构阶跃/突发/留出诊断图；③ 耗氧关系、LOHO 与三阶段机理图；④ 开放边界动态时延 `τ(q)`、剖面与滑窗分档图；⑤ LOHO、双时钟非塌缩、0 s/&gt;65 s 合成恢复与事件对照图。 |
 
-## 目录结构
+## 归档资料
 
-```text
-src/Q2/
-  README.md
-  q2_handoff_report.md               队内中文建模交接报告（融合版十炉校正结果）
-  q2_data_audit.md                   十炉原始数据审计记录
-  requirements.txt
-  planning/                          赛题解析与符号表
-  scripts/
-    run_q2.py                        命令行入口（默认读取 Q0 校正格号）
-    data_io_q2.py                 原始工作簿读取、停吹分段与可选半秒格号对齐
-    reconstruct_q2.py                非负区间积分样条 R1、PAVA/Hampel 基线 R2 与重构校验
-    delay_q2.py                去 6-65 限制、抗 0 s 塌缩的去耦 D1_plug、LOHO、Bootstrap、滑窗与合成恢复
-    mechanisms_q2.py           跨炉 LOHO、达峰顺序、20 s 增量与 Stage I/II/III 机理分解
-    causal_q3_contract.py             Q2→Q3 在线因果特征契约与前缀零泄漏校验
-    events_q2.py                 起吹与主吹直接同向瞬态事件匹配
-    startup_dose_q2.py                  起吹耗氧量、留一炉条件时滞界与恒定流量对照
-    plotting_q2.py              5 张英文注解 PDF 论文图件（含 2×3 六曲线总图）
-    pipeline_q2.py                端到端融合版调度与原子导出
-    verify_q2.py                5 组单元测试与产出品完整性检验
-  results/                           十炉全部校正结果（15 份 CSV/JSON）
-  figures/                           5 张英文注解 PDF 论文图件
-```
+- [赛题解析](../backup/hyxQ2/planning/parse/problem_parse.json)

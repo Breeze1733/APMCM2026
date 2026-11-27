@@ -28,7 +28,7 @@
 - If no, classification: N/A.
 
 ## Risk-probe summary
-*(5 representative heats: Att 1 `6B03205`, Att 4 `6B03271`, Att 5 `6C02057`, Att 6 `6C02058`, Att 7 `6C02059`; canonical JSON: `methods/Q1/probes/risk_probe_summary.json`, detailed per-heat numbers in `.cache/unified_probe_detail.json`)*
+*(5 representative heats: Att 1 `6B03205`, Att 4 `6B03271`, Att 5 `6C02057`, Att 6 `6C02058`, Att 7 `6C02059`; canonical JSON: [risk_probe_summary.json](probes/risk_probe_summary.json), detailed per-heat numbers in `.cache/unified_probe_detail.json`)*
 
 | ID | Executability | Data/assumptions | Degeneracy | Sensitivity | Scale | Verdict |
 |---|---|---|---|---|---|---|

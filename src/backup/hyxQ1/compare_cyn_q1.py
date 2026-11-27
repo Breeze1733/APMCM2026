@@ -7,9 +7,10 @@ from pathlib import Path
 
 import numpy as np
 from threadpoolctl import threadpool_limits
-from reconstruct import fit_routeB_rflr_bspline
-
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src/Q1/scripts"))
+
+from reconstruct import fit_routeB_rflr_bspline
 CYN = ROOT / "src/backup/cynQ1"
 CACHE = ROOT / ".cache/q1-hyx"
 sys.path.insert(0, str(CYN / "scripts"))

@@ -29,7 +29,7 @@ def upstream_root(parent, override):
         raise ValueError("APMCM_UPSTREAM_ROOT is empty")
     required = ("src/Q0/results", "src/Q1/scripts", "src/Q2/scripts", "src/Q2/results", "Data")
     candidates = ([Path(override).expanduser().resolve()] if override is not None else
-                  [parent, parent.parent, parent / "队伍仓库拉取记录" / "2026-11-27_main_8c826cd"])
+                  [parent, *parent.parents, parent / "队伍仓库拉取记录" / "2026-11-27_main_8c826cd"])
     for candidate in candidates:
         if all((candidate / part).is_dir() for part in required):
             return candidate
@@ -84,7 +84,8 @@ def sha256(path):
 
 def check_files(report):
     source = SNAPSHOT / "Data"
-    original = ROOT / "2026 APMCM Problem B" / "Data"
+    original_dirs = (parent / "2026 APMCM Problem B" / "Data" for parent in Q3.parents)
+    original = next((path for path in original_dirs if path.is_dir()), None)
     manifest = Q3 / "checksums" / "inputs.sha256"
     if manifest.exists():
         lines = manifest.read_text(encoding="utf-8").splitlines()
@@ -94,11 +95,11 @@ def check_files(report):
         reference = {row["filename"]: row["original_sha256"] for row in audit["files"]}
     names = sorted(path.name for path in source.glob("*.xlsb"))
     require(len(names) == 10 and names == sorted(reference), "Expected the ten archived workbook names")
-    if original.is_dir():
+    if original is not None:
         require(names == sorted(p.name for p in original.glob("*.xlsb")), "Original workbook names differ")
     for name in names:
         a = sha256(source / name)
-        b = sha256(original / name) if original.is_dir() else reference[name]
+        b = sha256(original / name) if original is not None else reference[name]
         require(b == reference[name], f"Original workbook hash differs: {name}")
         report["files"].append(dict(filename=name, snapshot_sha256=a, original_sha256=b, equal=a == b))
     require(all(f["equal"] for f in report["files"]), "Workbook SHA-256 mismatch")

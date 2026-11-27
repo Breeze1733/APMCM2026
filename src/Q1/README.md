@@ -1,12 +1,13 @@
-# B 题第一问 · 转炉火焰光谱重建（HYX v2 · 已接入最新 Q0 0.5 s 网格时钟）
+# B 题第一问 · 转炉火焰光谱重建
+
+论文写作可查阅 [Q0–Q1 建模动机与选型依据](q0_q1_method_selection.md)。
 
 | 队友要做什么 | 直接打开 |
 |---|---|
-| 写论文，查看模型、公式和检验 | [第一问建模交接报告](q1_handoff_report.md) · [数据审计与文献报告](q1_data_audit.md) |
+| 写论文，查看模型、公式和检验 | [第一问建模交接报告](q1_handoff_report.md) · [数据审计与文献报告](q1_data_audit.md) · [分篇文献笔记](refer_paper/README.md) |
 | 选图，查看 Q0 0.5 s 网格物理时间轴下的每炉三维曲面与诊断图 | [十炉 2×5 总览图](figures/q1_3d_all10_overview.pdf) · [单炉三维图与 4 张诊断图](figures/) |
-| 核对 HYX 与 CYN 两套第一问方案差异 | [两套方案逐炉核对报告](q1_crosscheck_cyn.md) · [复核脚本](scripts/compare_cyn_q1.py) |
 | 接续第二、三问（含严格因果投影接口与 Q0 血缘） | [Q1→Q3 因果交接契约](results/q1_q3_handoff.json) · [因果投影模块](scripts/causal_q3.py) |
-| 查验假设、方法选型、决策日志与独立校验 | [模型假设清单](planning/model_assumptions.md) · [方法卡](methods/Q1/q1_method_card.md) · [独立校验记录](results/q1_independent_verification.json) |
+| 查验模型假设与独立校验 | [模型假设清单](planning/model_assumptions.md) · [独立校验记录](results/q1_independent_verification.json) |
 
 本方案（**Route B: `RFLR-BSpline` v2**）在不改动核心重构算法的前提下，已将离线连续曲面时间轴统一对接最新上游 Q0 离线半秒校准网格（`src/Q0/results/q0_half_second_row_mapping.csv`，与 Q2 共享同一套 0.5 s 格点，全 10 炉 12 段逐位校验 SHA-256；`seg 1` 停吹尾段保持分段独立 0.5 s 局部网格，Att 5 主吹正确展开至 `763.5 s`，连续时钟包络 `[748.58, 774.58] s`），并完整保留 `t_phys_continuous`、`q0_tick`、`t_nominal` 与 `t_o2_clock` 对照字段；同时严格隔离 `offline_only: true` 边界，**Q3 在线因果投影 `causal_q3.py` 零引入 Q0 离线路径或未来信息**。
 
@@ -23,9 +24,9 @@
 | 完整验证详情（全局 `lam_t` 对比、保留第 3 种子、逐帧饱和亏欠与 6 源码指纹） | [results/q1_validation_metrics.json](results/q1_validation_metrics.json) |
 | Q1→Q3 离线/在线因果边界契约、组间配准残差与 20 折前缀不变性验证 | [results/q1_q3_handoff.json](results/q1_q3_handoff.json) |
 | 完全解耦独立校验报告（`PASS`，0 失败，含 27.78M 中点与源码实盘回放） | [results/q1_independent_verification.json](results/q1_independent_verification.json) |
-| 原始问题解析、符号表、假设清单与选法风险探针/决策日志 | [planning/](planning/) · [methods/Q1/](methods/Q1/) |
+| 模型假设与符号表 | [planning/](planning/) |
 | 全部 15 张 PDF 图形（10 张单炉 3D 图 + 1 张总览 + 4 张诊断图） | [figures/](figures/) |
-| 全部 9 个可执行 Python 脚本（解析、异常、重构、因果投影、验证、绘图、校验、双方案对照） | [scripts/](scripts/) |
+| 解析、异常、重构、因果投影、验证、绘图与校验代码 | [scripts/](scripts/) |
 | 持久化 `.npz` 连续模型与 20 折 Q3 因果投影存档（Git 忽略，运行后自动生成） | 仓库根目录 `.cache/q1-hyx/models/` |
 
 ---
@@ -75,8 +76,6 @@ python scripts/plotting.py
 # 4. 运行完全解耦独立校验（27.78M 连续中点、Bézier 凸包非负、6 源码指纹、Att 5 实盘回放、15 图完整性；~22 s）
 python scripts/verify_artifacts.py
 
-# 5. （可选）与队友 CYN 方案在同炉同窗口同隐藏点上逐项核对
-python scripts/compare_cyn_q1.py
 ```
 
 ---
@@ -84,4 +83,9 @@ python scripts/compare_cyn_q1.py
 ## 参考依据与 AI 使用透明说明
 
 - **文献参考**（完整目录见 [q1_data_audit.md](q1_data_audit.md)）：Han et al. (2020, *IEEE TII*, USB4000 转炉炉口光谱背景)、Eilers & Marx (1996, *Stat. Sci.*, 非均匀 B-样条惩罚平滑)、Eilers (2003, *Anal. Chem.*, 带权稀疏平滑与缺失补值)、Currie et al. (2006, *JRSS-B*, 二维张量积样条数组)、Garcia (2010, *CSDA*, IRLS 鲁棒缺失重构)、Whitaker & Hayes (2018, *Chemom. Intell. Lab. Syst.*, 光谱去尖峰基线对照)。
-- **AI 协作披露**：本目录建模方案评审、核心求解代码、独立校验与文档整理过程使用了 Antigravity 与 OpenAI Codex（`gpt-6.2-astra` / `gpt-6.2-sol`）协同完成，并经人工节点审批（决策日志见 [methods/Q1/q1_decisions.jsonl](methods/Q1/q1_decisions.jsonl)）。正式提交参赛论文时请按 2026 APMCM 组委会要求如实披露 AI 工具使用情况。
+- **AI 协作披露**：本目录建模方案评审、核心求解代码、独立校验与文档整理过程使用了 Antigravity 与 OpenAI Codex（`gpt-6.2-astra` / `gpt-6.2-sol`）协同完成，并经人工节点审批。详见[决策日志](../backup/hyxQ1/methods/Q1/q1_decisions.jsonl)。
+
+## 归档资料
+
+- [历史光谱重构方案逐炉对照](../backup/hyxQ1/q1_crosscheck_cyn.md) · [复核脚本](../backup/hyxQ1/compare_cyn_q1.py)
+- [阶段选型记录](../backup/hyxQ1/methods/Q1/) · [赛题解析](../backup/hyxQ1/planning/parse/problem_parse.json)
