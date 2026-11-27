@@ -96,12 +96,15 @@ def build_feature_preserving_wl_grid(wl: np.ndarray, n_base: int = 190) -> np.nd
     return grid[(grid >= wl[0]) & (grid <= wl[-1])]
 
 
+LONG_GAP_SECONDS = 2.5  # Unified with Q2 data_io_q2.LONG_GAP_SECONDS (dt > 2.5 s, i.e. >= 3.0 s)
+
+
 def build_feature_preserving_time_grid(
-    t_seg: np.ndarray, rec_seg: np.ndarray, n_target: int = 170, gap_thresh_s: float = 2.0
+    t_seg: np.ndarray, rec_seg: np.ndarray, n_target: int = 170, gap_thresh_s: float = LONG_GAP_SECONDS
 ) -> tuple[np.ndarray, list[tuple[float, float]]]:
-    """Sample continuous time coordinates inside one segment, preserving peak flashes and dt>=gap_thresh_s boundaries."""
+    """Sample continuous time coordinates inside one segment, preserving peak flashes and dt>gap_thresh_s boundaries."""
     dt = np.diff(t_seg)
-    gap_idx = np.flatnonzero(dt >= gap_thresh_s)
+    gap_idx = np.flatnonzero(dt > gap_thresh_s)
     gap_spans = [(float(t_seg[k]), float(t_seg[k + 1])) for k in gap_idx]
     gap_bounds = np.concatenate([t_seg[gap_idx], t_seg[gap_idx + 1]]) if len(gap_idx) else np.empty(0, dtype=float)
     n = len(t_seg)
@@ -119,7 +122,7 @@ def build_feature_preserving_time_grid(
 def make_gap_aware_facecolors(
     Z: np.ndarray, t_grid: np.ndarray, gap_spans: list[tuple[float, float]], cmap, norm, scale_div: float = 1e4
 ) -> np.ndarray:
-    """Color observed-support faces with plasma and veil dt>=2s unobserved gap spans in translucent amber."""
+    """Color observed-support faces with plasma and veil dt>2.5s unobserved gap spans in translucent amber."""
     z_cell = 0.25 * (Z[:-1, :-1] + Z[1:, :-1] + Z[:-1, 1:] + Z[1:, 1:])
     fc = cmap(norm(z_cell / scale_div))
     fc[..., 3] = 0.98
@@ -349,7 +352,7 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
     sax.set_yticks([])
     sax.set_xlabel("Q0 0.5 s Grid Observation Support (s)", fontsize=8.0, labelpad=2)
     sax.tick_params(axis="x", labelsize=7.5)
-    gap_txt = f" | dt≥2s gaps: {total_long_gaps} (max {max_gap_s:.1f}s, amber veil)" if total_long_gaps else " | dt≥2s gaps: 0"
+    gap_txt = f" | dt>2.5s gaps: {total_long_gaps} (max {max_gap_s:.1f}s, amber veil)" if total_long_gaps else " | dt>2.5s gaps: 0"
     sax.set_title(
         f"Blue-gray = observed Q0 ticks ({n_obs_ticks:,}) | Amber = Q0 empty slots ({n_empty_ticks:,}, model-interpolated){gap_txt}",
         fontsize=7.6,
@@ -415,7 +418,7 @@ def plot_all10_overview(metrics: dict, df: pd.DataFrame, out_path: Path) -> None
         extra = " [2 segs]" if len(segs) > 1 else ""
         ax.set_title(
             f"Att {att:02d} · {hn}{extra}\n"
-            f"RMSE/σ={row_s['routeB_blind_hold_rmse_over_sigma']:.2f} | sat={n_sat:,} | empty={n_emp} | dt≥2s:{total_long_gaps}",
+            f"RMSE/σ={row_s['routeB_blind_hold_rmse_over_sigma']:.2f} | sat={n_sat:,} | empty={n_emp} | dt>2.5s:{total_long_gaps}",
             fontsize=7.9,
             pad=2,
         )
@@ -429,7 +432,7 @@ def plot_all10_overview(metrics: dict, df: pd.DataFrame, out_path: Path) -> None
         0.5,
         0.915,
         "Top row: 6B (Att 01–04) + 6C Att 05 (seg 0 = 763.5 s, 776 empty ticks, piecewise at 751|752) | "
-        "Bottom row: 6C (Att 06–10; Att 07 piecewise at 1434|1435). Amber veil marks dt ≥ 2.0 s unobserved Q0 spans; zero clamping.",
+        "Bottom row: 6C (Att 06–10; Att 07 piecewise at 1434|1435). Amber veil marks dt > 2.5 s unobserved Q0 spans; zero clamping.",
         ha="center",
         fontsize=8.4,
         color="#333333",

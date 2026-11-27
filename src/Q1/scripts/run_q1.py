@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MODELS = ROOT/".cache/q1-hyx/models"
 REPORTS = PKG_ROOT/"results"
 LAMBDAS = (.0005,.0002,.0001)
+LONG_GAP_SECONDS = 2.5  # Unified with Q2 data_io_q2.LONG_GAP_SECONDS (dt > 2.5 s, i.e. >= 3.0 s on 0.5 s grid)
 
 
 class MemorySampler:
@@ -77,7 +78,8 @@ def build_observation_support(h):
             n_empty=int((~obs_mask).sum()),
             n_grid_ticks=n_ticks,
             duration_s=float(h.t_phys[rows][-1]),
-            n_gaps_ge_2s=int(np.count_nonzero(dt >= 2.0)),
+            long_gap_threshold_s=LONG_GAP_SECONDS,
+            n_long_gaps_gt_2p5s=int(np.count_nonzero(dt > LONG_GAP_SECONDS)),
             max_bracket_s=float(dt.max()) if len(dt) else 0.0,
         ))
     return masks, summary

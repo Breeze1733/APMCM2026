@@ -1,6 +1,6 @@
 # 2026 APMCM B 题第二问（Q2）半秒校正网格融合版建模交接报告
 
-> 版本与数据口径：本报告完全对应 **Q2 融合版**（`src/Q2/scripts/run_q2.py`），以 Q0 统一半秒校正格号表 [`q0_half_second_row_mapping.csv`](../Q0/results/q0_half_second_row_mapping.csv) 对全部 10 炉（12 个连续吹炼分段）重跑产出 [`results/`](results/) 为唯一依据（耗时 `47.5 s`，5 组回归与完整性测试全通过）。全部 5 张论文图件均保留完整英文注解与 300-DPI 分辨率，其中六曲线总图采用 **2×3 排布**。
+> 版本与数据口径：本报告完全对应 **Q2 融合版**（`src/Q2/scripts/run_q2.py`），以 Q0 统一半秒校正格号表 [`q0_half_second_row_mapping.csv`](../Q0/results/q0_half_second_row_mapping.csv) 对全部 10 炉（12 个连续吹炼分段，长空窗无支撑阈值 `dt > 2.5 s` 即 `≥ 3.0 s` 已与 Q1 v2.1 严格统一）重跑产出 [`results/`](results/) 为唯一依据（耗时 `47.5 s`，5 组回归与完整性测试全通过）。全部 5 张论文图件均保留完整英文注解与 300-DPI 分辨率，其中六曲线总图采用 **2×3 排布**。
 
 ---
 
