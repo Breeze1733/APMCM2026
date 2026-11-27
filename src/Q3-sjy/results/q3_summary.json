@@ -1,0 +1,173 @@
+{
+  "validation": "Outer leave-one-heat-out; each reported mean weights the ten heats equally.",
+  "inner_validation": "Inner validation reuses the enclosing fit's frozen projector, pooled labeled-row standardization and delay plug. Each validation heat is excluded from its expert ensemble.",
+  "clip_rule": "Clip each expert at zero before averaging.",
+  "primary_unit": "One issue per matched raw reading; retain repeated matches.",
+  "coverage": "n_pred is primary-scored issues; coverage divides by all segment-0 rows.",
+  "low_conf_frac": "Fraction of all segment-0 frames flagged by the outer projector.",
+  "significance": "Descriptive exact two-sided sign test; omit exact zero differences.",
+  "equal_heat_means": [
+    {
+      "input": "O",
+      "gas": "CO",
+      "MAE": 4.456124796692568,
+      "RMSE": 5.7642010556958825,
+      "MAE_aux": 4.462469076167738
+    },
+    {
+      "input": "O",
+      "gas": "CO2",
+      "MAE": 1.6696817564895596,
+      "RMSE": 2.0811349954455323,
+      "MAE_aux": 1.6645985596292934
+    },
+    {
+      "input": "S",
+      "gas": "CO",
+      "MAE": 12.520836734450926,
+      "RMSE": 15.267841106353893,
+      "MAE_aux": 12.509834606494874
+    },
+    {
+      "input": "S",
+      "gas": "CO2",
+      "MAE": 3.5124265275321327,
+      "RMSE": 4.338220069909165,
+      "MAE_aux": 3.506431140538111
+    },
+    {
+      "input": "SO",
+      "gas": "CO",
+      "MAE": 4.598099645510844,
+      "RMSE": 5.844225247437848,
+      "MAE_aux": 4.61152312925086
+    },
+    {
+      "input": "SO",
+      "gas": "CO2",
+      "MAE": 1.7133168546254887,
+      "RMSE": 2.1225184944203304,
+      "MAE_aux": 1.7128146686480197
+    }
+  ],
+  "worst_primary_MAE": [
+    {
+      "input": "O",
+      "gas": "CO",
+      "att": 1,
+      "MAE": 7.9075917055975085
+    },
+    {
+      "input": "O",
+      "gas": "CO2",
+      "att": 1,
+      "MAE": 2.6454497572502094
+    },
+    {
+      "input": "S",
+      "gas": "CO",
+      "att": 3,
+      "MAE": 18.6852845982422
+    },
+    {
+      "input": "S",
+      "gas": "CO2",
+      "att": 9,
+      "MAE": 5.426367377035218
+    },
+    {
+      "input": "SO",
+      "gas": "CO",
+      "att": 1,
+      "MAE": 8.088229742107075
+    },
+    {
+      "input": "SO",
+      "gas": "CO2",
+      "att": 1,
+      "MAE": 2.5732102825024405
+    }
+  ],
+  "paired_delta_MAE": [
+    {
+      "gas": "CO2",
+      "difference": "MAE(O) - MAE(SO)",
+      "by_att": {
+        "1": 0.07223947474776882,
+        "2": -0.20680781416169225,
+        "3": -0.19844845681354384,
+        "4": -0.24297571827598863,
+        "5": 0.006520527457590575,
+        "6": 0.4922582309832215,
+        "7": -0.15693407865881281,
+        "8": -0.0025688751376657937,
+        "9": -0.1339597376856254,
+        "10": -0.06567453381454191
+      },
+      "mean": -0.043635098135928974,
+      "n_improved": 3,
+      "n_tied": 0,
+      "exact_two_sided_sign_p": 0.34375
+    },
+    {
+      "gas": "CO2",
+      "difference": "MAE(O) - MAE(S)",
+      "by_att": {
+        "1": -0.8694232890107942,
+        "2": -3.1846308949038904,
+        "3": -1.3703805175293553,
+        "4": -2.099291035585602,
+        "5": -0.4433689960139766,
+        "6": -1.9906541155798925,
+        "7": -1.5855035574337593,
+        "8": -1.0087742952393342,
+        "9": -3.6211425292756863,
+        "10": -2.2542784798534408
+      },
+      "mean": -1.842744771042573,
+      "n_improved": 0,
+      "n_tied": 0,
+      "exact_two_sided_sign_p": 0.001953125
+    },
+    {
+      "gas": "CO",
+      "difference": "MAE(O) - MAE(SO)",
+      "by_att": {
+        "1": -0.1806380365095661,
+        "2": -0.0016414361189935889,
+        "3": -0.4490620044753726,
+        "4": -0.19766638015120463,
+        "5": 0.00203479353081093,
+        "6": -0.42504603834460264,
+        "7": -0.514975378262855,
+        "8": 0.20359896438522584,
+        "9": 0.01756357908871653,
+        "10": 0.1260834486750788
+      },
+      "mean": -0.14197484881827624,
+      "n_improved": 4,
+      "n_tied": 0,
+      "exact_two_sided_sign_p": 0.75390625
+    },
+    {
+      "gas": "CO",
+      "difference": "MAE(O) - MAE(S)",
+      "by_att": {
+        "1": -7.980661545807769,
+        "2": -9.337643852285478,
+        "3": -12.966944685276088,
+        "4": -11.538532640404153,
+        "5": -5.041571392028746,
+        "6": -12.397549357692268,
+        "7": -6.383138158109516,
+        "8": -6.795525436415947,
+        "9": -6.156060296087242,
+        "10": -2.049492013476364
+      },
+      "mean": -8.064711937758357,
+      "n_improved": 0,
+      "n_tied": 0,
+      "exact_two_sided_sign_p": 0.001953125
+    }
+  ]
+}

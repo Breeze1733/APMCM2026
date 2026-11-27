@@ -1,0 +1,167 @@
+{
+  "snapshot": "8c826cd",
+  "python": "3.14.6",
+  "imports": {
+    "data_io": "src\\Q1\\scripts\\data_io.py",
+    "causal_q3": "src\\Q1\\scripts\\causal_q3.py",
+    "delay_q2": "src\\Q2\\scripts\\delay_q2.py",
+    "causal_q3_contract": "src\\Q2\\scripts\\causal_q3_contract.py",
+    "data_io_q2": "src\\Q2\\scripts\\data_io_q2.py"
+  },
+  "files": [
+    {
+      "filename": "Attachment 1. Heat No. 6B03205.xlsb",
+      "snapshot_sha256": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+      "original_sha256": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 10. Heat No. 6C02108.xlsb",
+      "snapshot_sha256": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+      "original_sha256": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 2. Heat No. 6B03206.xlsb",
+      "snapshot_sha256": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+      "original_sha256": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 3. Heat No. 6B03270.xlsb",
+      "snapshot_sha256": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+      "original_sha256": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 4. Heat No. 6B03271.xlsb",
+      "snapshot_sha256": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+      "original_sha256": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 5. Heat No. 6C02057.xlsb",
+      "snapshot_sha256": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+      "original_sha256": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 6. Heat No. 6C02058.xlsb",
+      "snapshot_sha256": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+      "original_sha256": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 7. Heat No. 6C02059.xlsb",
+      "snapshot_sha256": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+      "original_sha256": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 8. Heat No. 6C02060.xlsb",
+      "snapshot_sha256": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+      "original_sha256": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+      "equal": true
+    },
+    {
+      "filename": "Attachment 9. Heat No. 6C02107.xlsb",
+      "snapshot_sha256": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+      "original_sha256": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+      "equal": true
+    }
+  ],
+  "heats": [
+    {
+      "att": 1,
+      "heat_no": "6B03205",
+      "n_raw": 1479,
+      "n_segment0": 1479,
+      "n_segment0_mapped_observed": 1479,
+      "n_segment1": 0
+    },
+    {
+      "att": 2,
+      "heat_no": "6B03206",
+      "n_raw": 1311,
+      "n_segment0": 1311,
+      "n_segment0_mapped_observed": 1311,
+      "n_segment1": 0
+    },
+    {
+      "att": 3,
+      "heat_no": "6B03270",
+      "n_raw": 1413,
+      "n_segment0": 1413,
+      "n_segment0_mapped_observed": 1413,
+      "n_segment1": 0
+    },
+    {
+      "att": 4,
+      "heat_no": "6B03271",
+      "n_raw": 1420,
+      "n_segment0": 1420,
+      "n_segment0_mapped_observed": 1420,
+      "n_segment1": 0
+    },
+    {
+      "att": 5,
+      "heat_no": "6C02057",
+      "n_raw": 775,
+      "n_segment0": 752,
+      "n_segment0_mapped_observed": 752,
+      "n_segment1": 23
+    },
+    {
+      "att": 6,
+      "heat_no": "6C02058",
+      "n_raw": 1343,
+      "n_segment0": 1343,
+      "n_segment0_mapped_observed": 1343,
+      "n_segment1": 0
+    },
+    {
+      "att": 7,
+      "heat_no": "6C02059",
+      "n_raw": 1555,
+      "n_segment0": 1435,
+      "n_segment0_mapped_observed": 1435,
+      "n_segment1": 120
+    },
+    {
+      "att": 8,
+      "heat_no": "6C02060",
+      "n_raw": 1373,
+      "n_segment0": 1373,
+      "n_segment0_mapped_observed": 1373,
+      "n_segment1": 0
+    },
+    {
+      "att": 9,
+      "heat_no": "6C02107",
+      "n_raw": 1459,
+      "n_segment0": 1459,
+      "n_segment0_mapped_observed": 1459,
+      "n_segment1": 0
+    },
+    {
+      "att": 10,
+      "heat_no": "6C02108",
+      "n_raw": 1461,
+      "n_segment0": 1461,
+      "n_segment0_mapped_observed": 1461,
+      "n_segment1": 0
+    }
+  ],
+  "clock": "Q0 segment-local grid_seconds (reconstructed receipt time)",
+  "cum_o2_source": "raw workbook via Q1 data_io.load_heat",
+  "primary_truth_source": "raw workbook gas at matched observed sequence",
+  "n_segment0": 13446,
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scipy": "1.18.0",
+    "numba": "0.65.1",
+    "scikit-learn": "1.9.0"
+  },
+  "status": "passed"
+}

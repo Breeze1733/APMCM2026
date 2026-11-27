@@ -1,0 +1,4 @@
+/scratch/
+/checksums/
+__pycache__/
+*.py[cod]
