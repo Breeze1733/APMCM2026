@@ -1,33 +1,32 @@
-"""Regenerate and verify all Stage C2 results and 300-DPI figures."""
-from time import perf_counter
+"""Run the fused half-second Q2 reconstruction, mechanism, open-bound delay and Q3 handoff pipeline."""
+import argparse
+from pathlib import Path
 import sys
 sys.dont_write_bytecode = True
 
+ROOT = Path(__file__).resolve().parents[4]
+DEFAULT_TICKS = ROOT / "src/Q0/hyxQ0/results/q0_half_second_row_mapping.csv"
+
 
 def main():
-    start = perf_counter()
-    from PIL import Image
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--ticks", type=Path, default=None,
+        help="CSV of half-second ticks for complete segments (defaults to Q0 calibrated mapping unless --nominal is set)",
+    )
+    parser.add_argument(
+        "--nominal", action="store_true",
+        help="run on uncalibrated nominal 0.5 s row order instead of Q0 calibrated ticks",
+    )
+    parser.add_argument(
+        "--output", type=Path, default=None,
+        help="optional custom output directory (defaults to src/Q2/hyxQ2/results/ and src/Q2/hyxQ2/figures/)",
+    )
+    args = parser.parse_args()
 
-    from plotting_q2 import FIGURES, FIGURE_NAMES, render_figures
-    from validate_q2 import RESULTS, TABLE_NAMES, run_validation
-
-    run = run_validation()
-    tick = perf_counter()
-    render_figures(run)
-    for name in TABLE_NAMES:
-        path = RESULTS / name
-        if path.stat().st_size == 0:
-            raise ValueError(f"Empty result: {path}")
-    for name in FIGURE_NAMES:
-        path = FIGURES / name
-        with Image.open(path) as png:
-            dpi = png.info.get("dpi", ())
-            if png.format != "PNG" or len(dpi) != 2 or any(abs(value - 300) > .01 for value in dpi):
-                raise ValueError(f"Invalid PNG format or DPI: {path}")
-            png.verify()
-    print(f"Q2: rendered and verified {len(FIGURE_NAMES)} 300-DPI PNGs in {perf_counter() - tick:.2f} s", flush=True)
-    print(f"Q2: complete in {perf_counter() - start:.2f} s | 10 heats | 12 segments | "
-          f"{len(TABLE_NAMES)} result files | {len(FIGURE_NAMES)} figures", flush=True)
+    mapping = None if args.nominal else (args.ticks if args.ticks is not None else DEFAULT_TICKS)
+    from pipeline_q2 import run
+    run(mapping, args.output)
 
 
 if __name__ == "__main__":
