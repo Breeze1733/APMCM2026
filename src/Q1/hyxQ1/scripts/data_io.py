@@ -2,22 +2,25 @@
 
 import hashlib
 import json
+import os
 import struct
 import sys
 from dataclasses import dataclass, fields
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from time import perf_counter
 from zipfile import BadZipFile, ZipFile
 
 import numpy as np
 from numba import njit
+from scipy.ndimage import percentile_filter
 
 
 _PKG_ROOT = Path(__file__).resolve().parents[1]
 _ROOT = Path(__file__).resolve().parents[4]
 DATA_DIR = _ROOT / "Data" if (_ROOT / "Data").exists() else _PKG_ROOT / "data"
+Q0_HANDOFF_PATH = _ROOT / "src" / "Q0" / "hyxQ0" / "results" / "q0_timebase_handoff.json"
 CACHE_RAW_DIR = ".cache/q1-hyx/raw"
+_Q0_HANDOFF_CACHE: tuple[str, dict] | None = None
 COMMON_WL_RANGE = (340.535, 1023.303)
 INTERVAL_FLAG_BITS = {
     "held_plc_step": 1,
@@ -74,12 +77,16 @@ class HeatRecord:
     co: np.ndarray
     t_nominal: np.ndarray
     t_o2_clock: np.ndarray
+    t_phys: np.ndarray
+    t_phys_lo: np.ndarray
+    t_phys_hi: np.ndarray
     segment_id: np.ndarray
     interval_quality_flags: np.ndarray
     flue_gas_all_zero: bool
     breakpoints: list[dict]
     timing_uncertain_jumps: list[dict]
     provenance: dict
+    q0_timebase_meta: dict
 
 
 def list_attachments() -> dict[int, Path]:
@@ -390,6 +397,154 @@ def compute_time_metadata(
     }
 
 
+def _load_q0_handoff() -> tuple[str, dict]:
+    global _Q0_HANDOFF_CACHE
+    if _Q0_HANDOFF_CACHE is None:
+        raw_bytes = Q0_HANDOFF_PATH.read_bytes()
+        digest = hashlib.sha256(raw_bytes).hexdigest()
+        payload = json.loads(raw_bytes.decode("utf-8"))
+        if payload.get("offline_only") is not True:
+            raise ValueError("Q0 timebase handoff must declare offline_only=true")
+        _Q0_HANDOFF_CACHE = (digest, payload)
+    return _Q0_HANDOFF_CACHE
+
+
+def _row_clock(size: int, updates: np.ndarray, dt: np.ndarray) -> np.ndarray:
+    rows = np.arange(size, dtype=np.float64)
+    end = int(updates[-1])
+    return np.interp(rows, updates, np.r_[0.0, np.cumsum(dt)]) + 0.5 * np.maximum(rows - end, 0.0)
+
+
+def _segment_local_physical_clock(volume: np.ndarray, quantile: float = 0.25, window: int = 12) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Segment-local offline PLC clock matching Q2 physical_clock for post-stop seg 1."""
+    volume = np.asarray(volume, dtype=np.float64)
+    if volume.size == 0 or not np.isfinite(volume).all() or np.any(np.diff(volume) < 0):
+        raise ValueError("Expected finite, non-decreasing cumulative oxygen")
+    updates = np.r_[0, 1 + np.flatnonzero(np.diff(volume) > 0)]
+    dv = np.diff(volume[updates])
+    if not len(dv):
+        t = _row_clock(volume.size, updates, np.empty(0, dtype=np.float64))
+        return t, t.copy(), t.copy()
+    reference = percentile_filter(dv, 100.0 * quantile, size=2 * window + 1, mode="nearest")
+    for _ in range(4):
+        single = (dv > 0.67 * reference) & (dv < 1.48 * reference)
+        clean = np.flatnonzero(single)
+        if not len(clean):
+            raise ValueError("No resolvable PLC tick in segment")
+        pos = np.searchsorted(clean, np.arange(len(dv)))
+        neighbor = np.clip(pos[:, None] + np.arange(-window // 2, (window + 1) // 2), 0, len(clean) - 1)
+        updated = np.median(dv[clean[neighbor]], axis=1)
+        if np.array_equal(updated, reference):
+            break
+        reference = updated
+    left = dv[clean[np.maximum(pos - 1, 0)]]
+    right = dv[clean[np.minimum(pos, len(clean) - 1)]]
+    dt = np.where(single, 1.0, dv / reference)
+    if len(dv) <= 25 and np.min(dt) < 0.67:
+        scales = {}
+        for observed in np.unique(dv):
+            flank = np.abs(dv / observed - 1.0) < 0.18
+            if flank.sum() < 2:
+                continue
+            scale_v = float(np.median(dv[flank]))
+            ratio = dv / scale_v
+            ticks = np.rint(ratio).astype(int)
+            if (ticks == 1).sum() >= 2 and ticks.min() >= 1 and float(np.max(np.abs(ratio - ticks))) <= 0.20:
+                scales[tuple(ticks)] = scale_v
+        if len(scales) == 1:
+            ticks, scale_v = next(iter(scales.items()))
+            single = np.asarray(ticks) == 1
+            left = right = np.full_like(dv, scale_v)
+            dt = np.where(single, 1.0, dv / scale_v)
+    candidates = np.stack([dt, dv / left, dv / right])
+    lo = np.where(single, 1.0, np.maximum(1.0, np.floor(candidates.min(axis=0))))
+    hi = np.where(single, 1.0, np.maximum(lo, np.ceil(candidates.max(axis=0))))
+    jump = dv > 15.0
+    dt_lo = np.where(jump, lo, dt)
+    dt_hi = np.where(jump, hi, dt)
+    return (
+        _row_clock(volume.size, updates, dt),
+        _row_clock(volume.size, updates, dt_lo),
+        _row_clock(volume.size, updates, dt_hi),
+    )
+
+
+def load_q0_timebase(
+    att_idx: int,
+    heat_no: str,
+    source_sha256: str,
+    segment_id: np.ndarray,
+    cum_o2: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+    """Read and SHA-verify Q0 P0_IVS_Clock for seg 0; keep seg 1 segment-independent."""
+    q0_sha256, payload = _load_q0_handoff()
+    entry = payload["heats"][str(att_idx)]
+    if entry["heat_no"] != heat_no:
+        raise ValueError(f"Q0 heat_no mismatch for Att {att_idx}: {entry['heat_no']} != {heat_no}")
+    if entry["sha256"] != source_sha256:
+        raise ValueError(f"Q0 source sha256 mismatch for Att {att_idx}")
+    seg0_rows = np.flatnonzero(segment_id == 0)
+    seg0_start, seg0_end = entry["seg0"]
+    if not np.array_equal(seg0_rows, np.arange(seg0_start, seg0_end + 1)):
+        raise ValueError(f"Q0 seg0 bounds {entry['seg0']} mismatch Q1 segment_id for Att {att_idx}")
+    p0 = np.asarray(entry["paths"]["P0_IVS_Clock"], dtype=np.float64)
+    p0_lo = np.asarray(entry["p0_lo"], dtype=np.float64)
+    p0_hi = np.asarray(entry["p0_hi"], dtype=np.float64)
+    if not (p0.shape == p0_lo.shape == p0_hi.shape == (seg0_rows.size,)):
+        raise ValueError(f"Q0 P0_IVS_Clock length mismatch for Att {att_idx}")
+    for arr_name, arr in (("P0_IVS_Clock", p0), ("p0_lo", p0_lo), ("p0_hi", p0_hi)):
+        if not np.all(np.isfinite(arr)) or arr[0] != 0.0 or not np.all(np.diff(arr) > 0.0):
+            raise ValueError(f"Invalid Q0 {arr_name} monotonicity/origin for Att {att_idx}")
+
+    n_rows = segment_id.size
+    t_phys = np.empty(n_rows, dtype=np.float64)
+    t_phys_lo = np.empty(n_rows, dtype=np.float64)
+    t_phys_hi = np.empty(n_rows, dtype=np.float64)
+    t_phys[seg0_rows] = p0
+    t_phys_lo[seg0_rows] = p0_lo
+    t_phys_hi[seg0_rows] = p0_hi
+
+    excluded = entry.get("excluded", [])
+    seg_ids = np.unique(segment_id)
+    seg1_meta = []
+    if len(seg_ids) - 1 != len(excluded):
+        raise ValueError(f"Q0 excluded segments count mismatch for Att {att_idx}")
+    for s in seg_ids:
+        if int(s) == 0:
+            continue
+        rows = np.flatnonzero(segment_id == s)
+        exc = excluded[int(s) - 1]
+        if (exc["segment"], exc["first"], exc["last"]) != (int(s), int(rows[0]), int(rows[-1])):
+            raise ValueError(f"Q0 excluded seg {s} bounds mismatch for Att {att_idx}")
+        t_s, lo_s, hi_s = _segment_local_physical_clock(cum_o2[rows])
+        t_phys[rows] = t_s
+        t_phys_lo[rows] = lo_s
+        t_phys_hi[rows] = hi_s
+        seg1_meta.append(
+            {
+                "segment": int(s),
+                "rows": [int(rows[0]), int(rows[-1])],
+                "duration_s": float(t_s[-1]),
+                "policy": "segment_local_physical_clock",
+            }
+        )
+
+    meta = {
+        "source": "src/Q0/hyxQ0/results/q0_timebase_handoff.json",
+        "q0_handoff_sha256": q0_sha256,
+        "offline_only": bool(payload["offline_only"]),
+        "config": str(entry["config"]),
+        "operational": str(entry["operational"]),
+        "p0_status": str(entry["p0_status"]),
+        "seg0_rows": [int(seg0_start), int(seg0_end)],
+        "seg0_t_phys_end_s": float(p0[-1]),
+        "seg0_t_phys_lo_end_s": float(p0_lo[-1]),
+        "seg0_t_phys_hi_end_s": float(p0_hi[-1]),
+        "post_stop_segments": seg1_meta,
+    }
+    return t_phys, t_phys_lo, t_phys_hi, meta
+
+
 def _heat_record(att_idx, heat_no, raw, provenance):
     header = json.loads(provenance["header_strs_json"])
     if not isinstance(header, list):
@@ -421,7 +576,20 @@ def _heat_record(att_idx, heat_no, raw, provenance):
         raise ValueError(f"Invalid wavelength grid in attachment {att_idx}")
 
     timing = compute_time_metadata(raw["sequence"], raw["cum_o2"], raw["co2"], raw["co"])
-    return HeatRecord(att_idx=att_idx, heat_no=heat_no, **raw, **timing, provenance=provenance)
+    t_phys, t_phys_lo, t_phys_hi, q0_meta = load_q0_timebase(
+        att_idx, heat_no, provenance["source_sha256"], timing["segment_id"], raw["cum_o2"]
+    )
+    return HeatRecord(
+        att_idx=att_idx,
+        heat_no=heat_no,
+        **raw,
+        **timing,
+        t_phys=t_phys,
+        t_phys_lo=t_phys_lo,
+        t_phys_hi=t_phys_hi,
+        provenance=provenance,
+        q0_timebase_meta=q0_meta,
+    )
 
 
 def _cache_path(att_idx, heat_no):
@@ -463,12 +631,11 @@ def _save_cached_heat(heat):
     path = _cache_path(heat.att_idx, heat.heat_no)
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = {name: getattr(heat, name) for name in _RAW_DTYPES}
-    with NamedTemporaryFile(dir=path.parent, suffix=".npz.tmp", delete=False) as stream:
-        temp_path = Path(stream.name)
+    temp_path = path.with_name(f"{path.name}.tmp.{os.getpid()}")
     try:
         with temp_path.open("wb") as stream:
             np.savez(stream, **raw, **heat.provenance)
-        temp_path.replace(path)
+        os.replace(temp_path, path)
     finally:
         temp_path.unlink(missing_ok=True)
 

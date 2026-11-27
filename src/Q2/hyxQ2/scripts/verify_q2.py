@@ -30,7 +30,7 @@ from scipy.ndimage import gaussian_filter1d, median_filter, percentile_filter
 from scipy.optimize import isotonic_regression, least_squares, linprog, lsq_linear, minimize, nnls
 from scipy.signal import lfilter, savgol_filter
 from scipy.special import expit
-from scipy.stats import norm
+from scipy.stats import norm, linregress, spearmanr, wilcoxon, ttest_rel
 from threadpoolctl import threadpool_limits
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -965,6 +965,8 @@ def mechanisms(s, p, report, csv, sensitivity):
         expected = dict(flatten(rows[row["stage"]]))
         if row["stage"] == "all":
             expected["calculus_mask"] = report["calculus"]["mask"]
+            if not s.seg:
+                expected.update(flatten(report["classic"], "classic_"))
         for k in set(csv.columns) - {"att","heat_no","group","segment_id","status","stage"}:
             if k == "hac_null_slopes" and k in expected:
                 close(json.loads(row[k]), expected[k], k)
@@ -1888,13 +1890,562 @@ def causal(heats, q1, hand, summary):
     return dict(folds=10,stored_cutoffs=cutoffs,live_cutoffs=live,bit_mismatches=0,fields=len(fields))
 
 
+def upstream(segments, summary, hand, q1):
+    q0path = ROOT/"src/Q0/hyxQ0/results/q0_timebase_handoff.json"
+    q0 = read_json(q0path)
+    lineage = summary["upstream_lineage"]
+    require(lineage == hand["provenance"]["upstream_lineage"] and all(lineage[k]==v for k,v in
+            q1["timebase_lineage"].items()), "upstream provenance copies")
+    require(q0["offline_only"] is lineage["offline_only"] is True and lineage["q3_causal_isolated"] is True
+            and lineage["q0_handoff_sha256"]==digest(q0path) and lineage["q1_handoff_sha256"]==
+            digest(Q1/"results/q1_q3_handoff.json"),"Q0/Q1 digests and permissions")
+    root = ROOT/".cache/q1-hyx/models"
+    expected = {q1["fold_file"]}
+    for i in IDS:
+        s = segments[i,0]
+        row = q0["heats"][str(i)]
+        require(row["config"]==lineage["q0_config"] and row["operational"]=="P0_IVS_Clock"
+                and row["sha256"]==summary["source_sha256"][str(i)],"Q0 per-heat provenance")
+        axis = row["paths"]["P0_IVS_Clock"]
+        same(axis,s.t,"Q0 workbook clock")
+        for route in "AB":
+            name = f"att{i:02}_{s.h.heat_no}_route{route}.npz"
+            expected.add(name)
+            with np.load(root/name,allow_pickle=False) as z:
+                mask = z["segment_id"]==0
+                same(mask,s.h.segment_id==0,"Q1 model segment membership")
+                same(z["sequence"],s.h.sequence,"Q1 model row order")
+                same(z["t_phys"][mask],axis,"Q1 Q0 model axis")
+                if (~mask).any():
+                    same(z["t_phys"][~mask],segments[i,1].t,"local post-break clock")
+                require(z["source_sha256"].item()==row["sha256"] and z["q0_config"].item()==row["config"]
+                        and z["q0_handoff_sha256"].item()==digest(q0path),"Q1 archive lineage")
+    names = sorted(p.name for p in root.glob("*.npz"))
+    hashes = {n:digest(root/n) for n in names}
+    require(set(names)==expected and hashes==lineage["model_sha256"],"Q1 models inventory")
+    for suffix,key in [(".npz","model_inventory_sha256"),("_routeA.npz","route_a_sha256"),("_routeB.npz","route_b_sha256")]:
+        payload = "".join(n+" "+hashes[n]+"\n" for n in names if n.endswith(suffix)).encode()
+        require(hashlib.sha256(payload).hexdigest()==lineage[key],key)
+    require(lineage["causal_fold_sha256"]==hashes[q1["fold_file"]],"Q1 causal archive")
+    require(all(hand["offline_training_assets"]["validation"][k]==summary[k] for k in
+                ("relations","onset","unconstrained_lag","optical_delay","frozen_alignment")),"offline report copies")
+    require(set(hand["online_causal_assets"]).isdisjoint({"upstream_lineage","validation","model_sha256"}),
+            "offline asset exposure")
+    return dict(verified_npz=len(expected),q0_sha256=digest(q0path),exact_physical_axes=10)
+
+
+def transfer_checks(grid, summary):
+    fields = ["q_CO2","q_CO","Q_CO2","Q_CO"]
+    arrays = {}
+    for i in sorted(IDS):
+        g = grid[(grid.att==i)&(grid.segment_id==0)]
+        arrays[i] = (g.V_O2.to_numpy()-g.V_O2.iloc[0],g.t_phys.to_numpy(),g[fields].to_numpy(),g.observed_mask.to_numpy())
+    scores = indexed(table("relations_loho_summary").to_dict("records"),"dx","model","target")
+    folds = indexed(summary["relations"]["folds"],"dx","att","model","target")
+    require(len(scores)==48 and len(folds)==480,"relation row inventory")
+    for dx,dt in ((50,10),(100,20),(200,40)):
+        for i,(x,t,y,obs) in arrays.items():
+            train = sorted(IDS-{i})
+            curves = []
+            for axis,step in enumerate((dx,dt)):
+                buckets = defaultdict(list)
+                for j in train:
+                    u,values,seen = arrays[j][axis],arrays[j][2],arrays[j][3]
+                    for center in np.arange(0,u[-1]+1e-9,step):
+                        valid = seen & (np.abs(u-center)<=step/2)
+                        if valid.any():
+                            buckets[center].append(np.median(values[valid],axis=0) if center else values[0])
+                knots = sorted(k for k,v in buckets.items() if len(v)>=3)
+                med = np.stack([np.median(buckets[k],axis=0) for k in knots])
+                med[:,2:] = np.maximum.accumulate(med[:,2:],axis=0)
+                curves.append(np.stack([np.interp((x,t)[axis],knots,col,left=np.nan,right=np.nan)
+                                        for col in med.T],axis=1))
+            px,pt = curves
+            gram = np.zeros((2,2))
+            rhs = np.zeros((2,4))
+            for j in train:
+                xx,_,yy,seen = arrays[j]
+                sel = seen & (xx<=3300)
+                basis = np.stack([np.ones(sel.sum()),xx[sel]],axis=1)
+                gram += basis.T@basis/sel.sum()
+                rhs += basis.T@yy[sel]/sel.sum()
+            beta = np.linalg.solve(gram,rhs)
+            beta[0,2:] = 0.
+            beta[1,2:] = rhs[1,2:]/gram[1,1]
+            models = dict(time_curve=pt,oxygen_curve=px,oxygen_affine=np.maximum(0,beta[0]+x[:,None]*beta[1]),
+                integrated_oxygen_curve=np.c_[px[:,:2],cumulative_trapezoid(px[:,:2],t,initial=0,axis=0)])
+            mask = obs & (x<=3300)
+            for name,pred in models.items():
+                require(np.isfinite(pred[mask]).all(),"relation interpolation support")
+                for k,target in enumerate(fields):
+                    r = folds[dx,i,name,target]
+                    require(r["train_ids"]==train and r["dt"]==dt,"relation training complement")
+                    truth = y[mask,k]
+                    err = pred[mask,k]-truth
+                    check_fields(r, dict(n_scored=len(err),n_x_range=(x<=3300).sum(),mae=np.abs(err).mean(),
+                        rmse=rms(err),r2=1-(err@err)/np.sum((truth-truth.mean())**2)), "relation held-out")
+    for (dx,name,k),r in scores.items():
+        rr = [folds[dx,i,name,k] for i in sorted(IDS)]
+        mae = np.array([h["mae"] for h in rr])
+        all_y = np.concatenate([y[seen&(x<=3300),fields.index(k)] for x,_,y,seen in arrays.values()])
+        sse = sum(h["rmse"]**2*h["n_scored"] for h in rr)
+        expected = dict(macro_mae=mae.mean(),worst_heat_mae=mae.max(),median_heat_mae=np.median(mae),
+            macro_rmse=np.mean([h["rmse"] for h in rr]),macro_r2=np.mean([h["r2"] for h in rr]),
+            pooled_r2=1-sse/np.sum((all_y-all_y.mean())**2),n_scored=14835,n_x_range=sum(h["n_x_range"] for h in rr))
+        check_fields(r,expected,"relation CSV summary")
+        copies = indexed(summary["relations"]["summary"],"dx","model","target")
+        check_fields(copies[dx,name,k],expected,"relation JSON summary")
+    return dict(rows=48,folds=480,common_observed_rows=14835)
+
+
+def classic_checks(segments, summary):
+    records = read_json(RESULTS/"q2_mechanisms_summary.json")
+    per = indexed(records["segments"],"att","segment_id")
+    csv = table("mechanisms_summary").query("segment_id==0 and stage=='all'").set_index("att")
+    values = defaultdict(list)
+    for i in sorted(IDS):
+        s = segments[i,0]
+        t = np.arange(0,s.t[-1]+1e-10,.5)
+        vo = s.fits["o2"].antiderivative()(t)
+        x = vo-vo[0]
+        seen = observed(s,t)
+        select = seen & (x<=3300)
+        end = np.array([j for j in range(40,len(x),40) if select[j] and all(seen[j-40:j+1])])
+        for gas in ("co2","co"):
+            f = s.fits[gas]
+            for letter,y in (("q",f(t)),("Q",f.antiderivative()(t)-f.antiderivative()(0.))):
+                k = letter+"_"+gas.upper()
+                checks = dict(level_rho=spearmanr(x[select],y[select]).statistic,
+                    increment_20s_rho=spearmanr(x[end]-x[end-40],y[end]-y[end-40]).statistic)
+                if letter=="Q":
+                    line = linregress(x[select],y[select])
+                    checks.update(slope=line.slope,r2=line.rvalue**2)
+                else:
+                    j = np.flatnonzero(seen)[np.argmax(y[seen])]
+                    checks.update(V_peak_over_V_tot=(x[j]+s.v[0])/(x[-1]+s.v[0]),x_peak_over_x_end=x[j]/x[-1])
+                for key,v in checks.items():
+                    # Machine-level differences in the independently fitted spline can split ties.
+                    tol = 1e-4 if "rho" in key else 1e-8
+                    close(per[i,0]["classic"][k][key],v,"classic "+key,atol=tol)
+                    close(csv.loc[i,"classic_"+k+"_"+key],per[i,0]["classic"][k][key],"classic CSV")
+                    values[k,key].append(per[i,0]["classic"][k][key])
+    for (k,key),v in values.items():
+        for output in (records["classic_summary"], summary["relations"]["classic"]):
+            check_fields(output[k][key],dict(mean=np.mean(v),median=np.median(v)),"classic heat summary")
+    return dict(heats=10,co2_peak_before_co=sum(a<b for a,b in zip(values["q_CO2","V_peak_over_V_tot"],
+                                                                    values["q_CO","V_peak_over_V_tot"])))
+
+
+def window_lag_checks(segments, summary):
+    fields = ("width_s","channel","subset")
+    bins = indexed(table("delay_unconstrained_bins").to_dict("records"),*fields,"flow_bin")
+    evidence = summary["unconstrained_lag"]
+    copies = indexed(evidence["bins"],*fields,"flow_bin")
+    trends = indexed(evidence["trends"],*fields)
+    require(len(bins)==len(copies)==90 and len(trends)==18,"window inventories")
+    labels = ("<4.0","4.0-4.5","4.5-5.0","5.0-5.5",">=5.5")
+    edges = [-np.inf,4,4.5,5,5.5,np.inf]
+    skipped = {}
+    for width,expected in ((150,174),(120,184),(90,194)):
+        length = 2*width+1
+        centered = np.arange(length)-(length-1)/2
+        unit = centered/np.linalg.norm(centered)
+        records = defaultdict(list)
+        skipped[width] = 0
+        for i in sorted(IDS):
+            s = segments[i,0]
+            t = np.arange(0,s.t[-1]+1e-10,.5)
+            oxygen = s.fits["o2"](t)
+            co2,co = s.fits["co2"](t),s.fits["co"](t)
+            for j in range(0,len(t)-length-180+1,60):
+                if any(t[j] < b and t[j+length+179] > a for a,b in s.gaps):
+                    skipped[width] += 1
+                    continue
+                q = oxygen[j:j+length]
+                x = q-q.mean()
+                x -= (x@unit)*unit
+                for gas,y in (("co2",co2),("co",co),("combined",co2+.5*co)):
+                    windows = np.lib.stride_tricks.sliding_window_view(y[j:j+length+180],length)
+                    z = windows-windows.mean(axis=1,keepdims=True)
+                    z -= (z@unit)[:,None]*unit
+                    denom = np.linalg.norm(z,axis=1)*np.linalg.norm(x)
+                    r = np.divide(z@x,denom,out=np.full(181,np.nan),where=denom>1e-9)
+                    if np.isfinite(r).any():
+                        peak = np.nanargmax(r)
+                        records[gas].append((i,q.mean(),peak/2,r[peak]))
+        require(skipped[width]>0,"missing gap rejection")
+        for gas, rows in records.items():
+            require(len(rows)==expected,"all-window count")
+            all_rows = pd.DataFrame(rows,columns=["att","flow","lag","r"])
+            for subset,g in (("all",all_rows),("interior_peak",all_rows.query("0 < lag < 90"))):
+                fits,rank,shorter = [],[],[]
+                for _,v in g.groupby("att"):
+                    fits.append(linregress(v.flow,v.lag).slope)
+                    rank.append(spearmanr(v.flow,v.lag).statistic)
+                    lo,hi = v.loc[v.flow<4,"lag"],v.loc[v.flow>=4.5,"lag"]
+                    if len(hi) and len(lo):
+                        shorter.append(hi.median()<lo.median())
+                signs = np.array(list(product([1,-1],repeat=len(fits))))
+                def flip(values):
+                    return np.mean(abs(signs@values/len(values))>=abs(np.mean(values))-1e-11)
+                rho,p = spearmanr(g.flow,g.lag)
+                fit = linregress(g.flow,g.lag)
+                stats = dict(rho=rho,rho_p=p,ols_slope=fit.slope,ols_p=fit.pvalue,
+                    mean_within_heat_slope=np.mean(fits),slope_signflip_p=flip(fits),
+                    rho_signflip_p=flip(rank),high_shorter_n=sum(shorter),paired_heats=len(shorter),
+                    high_shorter_fraction=np.mean(shorter))
+                key = width,gas,subset
+                check_fields(trends[key],dict(**stats,n_windows=len(g),n_heats=g.att.nunique(),
+                    boundary_rate=g.lag.isin([0,90]).mean()),"free lag trend")
+                for k,label in enumerate(labels):
+                    w = g[(g.flow>=edges[k])&(g.flow<edges[k+1])]
+                    med = w.groupby("att")[["flow","lag","r"]].median()
+                    vals = dict(typical_q=None,lag_median=None,lag_p25=None,lag_p75=None,
+                                typical_r=None,boundary_rate=None)
+                    if len(med):
+                        low,mid,high = np.percentile(med.lag,[25,50,75])
+                        vals.update(typical_q=med.flow.median(),lag_median=mid,lag_p25=low,lag_p75=high,
+                                    typical_r=med.r.median(),boundary_rate=w.lag.isin([0,90]).mean())
+                    if k>=3:
+                        require(w.empty,"unsupported upper flow bin")
+                    for source in (bins,copies):
+                        check_fields(source[(*key,label)],dict(**stats,**vals,n_windows=len(w),
+                                    n_heats=len(med)),"unconstrained lag bin")
+    return dict(bin_rows=len(bins),windows_per_channel={"150":174,"120":184,"90":194},
+                rejected_gap_spans=skipped,free_fits=len(trends))
+
+
+def onset_checks(segments, summary):
+    csv = table("onset_response")
+    key = ("clock","gas","threshold","persistence")
+    def select(kind, fields):
+        return indexed(csv[csv.record_type==kind].to_dict("records"),*fields)
+    markers = select("marker",(*key,"att"))
+    folds = select("fold",(*key,"cohort","att"))
+    scores = select("summary",(*key,"cohort"))
+    jfold = indexed(summary["onset"]["folds"],*key,"cohort","att")
+    jscore = indexed(summary["onset"]["summary"],*key,"cohort")
+    require(set(folds)==set(jfold) and set(scores)==set(jscore),"onset JSON inventory")
+    require((len(markers),len(folds),len(scores))==(200,720,80) and len(csv)==1000,"onset CSV inventory")
+    events_by_key, curves = defaultdict(dict), {}
+    for i in sorted(IDS):
+        s = segments[i,0]
+        for clock in ("t_phys","t_nominal"):
+            axis = s.t if clock=="t_phys" else s.z["t_nominal"]-s.z["t_nominal"][0]
+            t = np.arange(0.,min(180.,axis[-1])+1e-9,.5)
+            if clock=="t_phys":
+                fits = s.fits
+            else:
+                dv = np.diff(s.v[s.u])
+                fits = {"o2":fit_o2(axis,s.u,dv,np.ones(len(dv),bool))}
+                for gas in ("co2","co"):
+                    fits[gas] = fit_gas(axis,plateaus(axis,s.z[gas+"_raw"]))
+            primitive = fits["o2"].antiderivative()
+            x = primitive(t)-primitive(0.)
+            curves[clock,i] = t,x
+            gaps = np.flatnonzero(s.z["gap_after"])
+            for gas in ("CO2","CO"):
+                y = fits[gas.lower()](t)
+                base = np.median(y[:10])
+                for level,secs in ((1.,3),(.5,3),(2.,3),(1.,1),(1.,5)):
+                    above = y>=base+level
+                    starts = np.flatnonzero(above & ~np.r_[False,above[:-1]])
+                    crossing = next(k for k in starts if k+2*secs<len(y) and above[k:k+2*secs+1].all())
+                    left = max(0,crossing-1)
+                    tau = t[left] if left==crossing else t[left]+.5*(base+level-y[left])/(y[crossing]-y[left])
+                    dose = np.interp(tau,t,x)
+                    oxygen = fits["o2"](tau).item()
+                    gap = any(t[left]<axis[g+1] and t[crossing]+secs>axis[g] for g in gaps)
+                    group = clock,gas,level,secs
+                    expected = dict(baseline=base,onset_s=tau,dose_m3=dose,q_early_10s=x[20]/10,
+                        q_early_20s=x[40]/20,avg_q_to_marker=dose/tau,inst_q_at_crossing=oxygen,
+                        below_4_m3s=bool(oxygen<4),in_marked_gap=gap)
+                    check_fields(markers[(*group,i)],expected,"onset marker")
+                    events_by_key[group][i] = expected
+    primary = events_by_key["t_phys","CO",1.,3]
+    require(primary[6]["in_marked_gap"] and [i for i in primary if primary[i]["below_4_m3s"]]==[5],
+            "physical CO marker support")
+    require(all(r["below_4_m3s"] for r in events_by_key["t_phys","CO2",1.,3].values()),"physical CO2 support")
+    for group,events_by_id in events_by_key.items():
+        for cohort,omit in (("all10",set()),("without_heat5",{5}),("without_heat6",{6}),("without_heat5_6",{5,6})):
+            ids = sorted(IDS-omit)
+            def median(field, use):
+                return np.median([events_by_id[i][field] for i in use])
+            errors = []
+            for i in ids:
+                train = sorted(set(ids)-{i})
+                dose, constant = median("dose_m3",train),median("onset_s",train)
+                e = events_by_id[i]
+                t,x = curves[group[0],i]
+                right = np.searchsorted(x,dose,side="left")
+                require(0<right<len(x),"dose outside counter")
+                pred = t[right-1]+(t[right]-t[right-1])*(dose-x[right-1])/(x[right]-x[right-1])
+                early10,early20 = dose/e["q_early_10s"],dose/e["q_early_20s"]
+                for record in (folds[(*group,cohort,i)],jfold[(*group,cohort,i)]):
+                    require(list(map(int,record["train_ids"].split(",")))==train,"onset training fold")
+                    check_fields(record,dict(training_dose=dose,dose_prediction=pred,constant_prediction=constant,
+                        onset_s=e["onset_s"],early10_prediction=early10,early20_prediction=early20),"onset LOHO")
+                errors.append(np.array([pred,constant,early10,early20])-e["onset_s"])
+            stats = dict(n_heats=len(ids),median_dose=median("dose_m3",ids),median_onset=median("onset_s",ids))
+            for name,err in zip(("dose","constant","early10","early20"),np.array(errors).T,strict=True):
+                stats["mae_"+name] = np.mean(abs(err))
+                stats["rmse_"+name] = rms(err)
+            for record in (scores[(*group,cohort)],jscore[(*group,cohort)]):
+                check_fields(record,stats,"onset cohort")
+    return dict(markers=len(markers),folds=len(folds),summaries=len(scores),att6_CO_gap=True,
+                physical_low_flow_CO2=10,physical_low_flow_CO=1)
+
+
+def audit_detrend(values, indices):
+    residual = np.empty_like(values)
+    decay = np.exp(-2/30)
+    for j, value in enumerate(values):
+        if j==0 or indices[j]!=indices[j-1]+1:
+            baseline = value
+        else:
+            baseline += (1-decay)*(value-baseline)
+        residual[j] = value-baseline
+    return residual
+
+
+def audit_paired(a,b):
+    a,b = np.asarray(a),np.asarray(b)
+    if np.array_equal(a,b):
+        return dict(mean_delta=0.,wilcoxon_p=1.,paired_t_p=1.)
+    return dict(mean_delta=np.mean(a-b),wilcoxon_p=wilcoxon(a,b).pvalue,paired_t_p=ttest_rel(a,b).pvalue)
+
+
+def optical_blocks(segments, indices, configs):
+    """Independently build counter first passages, prefix-aligned spectral features and scoring blocks."""
+    blocks = {}
+    for i in sorted(IDS):
+        s = segments[i,0]
+        h = s.h
+        t = s.t
+        lattice = np.arange(0,t[-1]+1e-10,.5)
+        def bands(values):
+            columns = []
+            for j,(lo,hi) in enumerate(((400,700),(600,800),(400,700),(588,590),(766,770),(450,500),(650,680))):
+                region = values[:,(h.wavelengths>=lo)&(h.wavelengths<=hi)].astype(float).clip(0)
+                columns.append(np.log1p(np.median(region,axis=1)) if j==2 else region.mean(axis=1)/10000)
+            return np.array(columns).T
+        root = ROOT/".cache/q1-hyx/models"
+        with np.load(root/f"att{i:02}_{h.heat_no}_routeB.npz",allow_pickle=False) as z:
+            route = bands(z["reconstructed"][s.rows])
+        raw = bands(h.intensity[s.rows])
+        times,_,rates,_ = receipt_state(h)
+        when = indices[i]*2.
+        select = t.searchsorted(when,side="right")-1
+        y2,y1 = s.fits["co2"](when),s.fits["co"](when)
+        labels = np.c_[y2,y1,y2+.5*y1]
+        primitive = s.fits["o2"].antiderivative()
+        vphys = np.interp(t,lattice,s.v[0]+primitive(lattice)-primitive(0.))
+        qphys = np.interp(t,lattice,s.fits["o2"](lattice))
+        for kind,clock,v,q,intensity in (
+            ("offline",t,vphys,qphys,route),
+            ("receipt_model",times[s.rows],s.v,np.nan_to_num(rates[s.rows]),route),
+            ("receipt_native",times[s.rows],s.v,np.nan_to_num(rates[s.rows]),raw)):
+            design = []
+            for anchor,law,fraction,mix in configs:
+                if law=="plug":
+                    end = np.searchsorted(clock,clock-anchor*(1-fraction),side="right")-1
+                    displacement = anchor*4.74*fraction
+                    src = np.minimum(end,v.searchsorted(v[np.maximum(end,0)]-displacement,side="right")-1)
+                else:
+                    scale = 1.
+                    if law=="optical_inverse":
+                        scale = .75+.5*np.clip(np.log1p(10000*intensity[:,1])/np.log(65536),0,1)
+                    delay = anchor*((1-fraction)+fraction*4.74*scale/np.maximum(q,.75))
+                    fifo = np.maximum.accumulate(clock+delay.clip(2,90))
+                    src = np.searchsorted(fifo,clock,side="right")-1
+                require((src<=np.arange(len(v))).all() and (src[select]>=0).all(),"optical time ordering")
+                output = intensity[np.maximum(src,0)].copy()
+                if mix:
+                    weight = -np.expm1(-np.diff(clock)/mix)
+                    for pos,w in enumerate(weight,1):
+                        output[pos] = output[pos-1]+w*(output[pos]-output[pos-1])
+                stage = v[select]/3400
+                design.append(np.c_[np.ones(len(select)),stage,stage*stage,output[select],labels])
+            blocks[kind,i] = np.stack(design)
+    return blocks
+
+
+def audit_optical_fit(moment,j):
+    """Fit each one-component optical regression from the inner training covariance."""
+    mean = moment[:,0,3:10]
+    covariance = moment[:,3:10,3:10] - mean[:,:,None]*mean[:,None,:]
+    sd = np.maximum(np.diagonal(covariance,axis1=1,axis2=2),1e-12)**.5
+    corr = covariance/(sd[:,:,None]*sd[:,None,:])
+    pc = np.linalg.svd(corr,hermitian=True)[2][:,0,:]/sd
+    cross = (moment[:,3:10,10+j]-mean*moment[:,0,10+j,None])/sd
+    pls = cross/np.maximum(1e-12,np.linalg.norm(cross,axis=1,keepdims=True))/sd
+    directions = np.zeros((len(mean),7,7))
+    directions[:,:5,:5] = np.eye(5)
+    directions[:,5,:],directions[:,6,:] = pc,pls
+    n = len(mean)
+    gram = np.zeros((n,7,4,4))
+    gram[:,:,:3,:3] = moment[:,None,:3,:3]
+    gram[:,:,:3,3] = np.einsum("nij,nkj->nki",moment[:,:3,3:10],directions)
+    gram[:,:,3,:3] = gram[:,:,:3,3]
+    gram[:,:,3,3] = np.einsum("nki,nij,nkj->nk",directions,moment[:,3:10,3:10],directions)
+    rhs = np.zeros((n,7,4))
+    rhs[:,:,:3] = moment[:,None,:3,10+j]
+    rhs[:,:,3] = np.einsum("nki,ni->nk",directions,moment[:,3:10,10+j])
+    beta = np.linalg.solve(gram+np.diag([1e-10,1e-5,1e-5,1e-5]),rhs[...,None])[...,0]
+    return np.concatenate((beta[:,:,:3],beta[:,:,3,None]*directions),axis=2)
+
+
+def optical_refit(segments,indices,report):
+    features = ["visible","red","log_median","Na","K","PCA1","PLS1"]
+    configs = [(a,law,f,T) for a in (10,25,40,55)
+        for law,fracs in (("constant",[0]),("plug",[.5,1]),("inverse",[.5,1]),("optical_inverse",[.5,1]))
+        for f in fracs for T in (0,12)]
+    require([tuple(p) for p in report["configs"]]==configs and report["features"]==features,"optical search grid")
+    blocks = optical_blocks(segments,indices,configs)
+    moments = {key:z.transpose(0,2,1)@z/z.shape[1] for key,z in blocks.items()}
+    folds = indexed(report["folds"],"arm","cohort","channel","att","model")
+    aggregates = indexed(report["summary"],"arm","cohort","channel")
+    require(len(folds)==228 and len(aggregates)==12,"optical fold inventory")
+    @lru_cache(maxsize=256)
+    def fit(kind, train, channel):
+        return audit_optical_fit(np.mean([moments[kind,i] for i in train],axis=0),channel)
+    for arm,training,testing in (("strict","receipt_model","receipt_native"),("offline","offline","offline")):
+        for cohort,ids in (("all10",IDS),("without_heat5",IDS-{5})):
+            for j,channel in enumerate(("CO2","CO","Combined")):
+                pairs = []
+                for hold in sorted(ids):
+                    train = tuple(sorted(ids-{hold}))
+                    inner_loss = []
+                    for val in train:
+                        inner_train = tuple(i for i in train if i!=val)
+                        beta = fit(training,inner_train,j)
+                        m = moments[testing,val]
+                        residual = np.concatenate((beta,-np.ones((*beta.shape[:2],1))),axis=2)
+                        use = [*range(10),10+j]
+                        m = m[:,use,:][:,:,use]
+                        inner_loss.append(np.einsum("nki,nij,nkj->nk",residual,m,residual))
+                    mse = np.mean(inner_loss,axis=0)
+                    scores = []
+                    for model in ("fixed","dynamic"):
+                        outer = folds[arm,cohort,channel,hold,model]
+                        require(tuple(outer["train_ids"])==train,"optical training complement")
+                        candidates = [k for k,c in enumerate(configs) if (c[1]=="constant")==(model=="fixed")]
+                        k,feature = np.unravel_index(np.argmin(mse[candidates]),(len(candidates),len(features)))
+                        k = candidates[k]
+                        require(configs[k]==tuple(outer["config"]) and features[feature]==outer["feature"],
+                                f"optical inner selection {arm}/{hold}/{channel}/{model}")
+                        beta = fit(training,train,j)[k,feature]
+                        close(outer["beta"],beta,"fold-only optical coefficients",atol=2e-6,rtol=2e-7)
+                        block = blocks[testing,hold][k]
+                        y,pred = block[:,10+j],block[:,:10]@beta
+                        err = rms(pred-y)
+                        r = np.corrcoef(audit_detrend(pred,indices[hold]),audit_detrend(y,indices[hold]))[0,1]
+                        check_fields(outer,dict(n=len(y),inner_mse=mse[k,feature],rmse=err,r=r),"held-out optics")
+                        scores.extend([err,r])
+                    pairs.append(scores)
+                fixed_rmse,fixed_r,dynamic_rmse,dynamic_r = np.array(pairs).T
+                check_fields(aggregates[arm,cohort,channel],dict(fixed_rmse=fixed_rmse.mean(),fixed_r=fixed_r.mean(),
+                    dynamic_rmse=dynamic_rmse.mean(),dynamic_r=dynamic_r.mean(),
+                    rmse_test=audit_paired(dynamic_rmse,fixed_rmse),r_test=audit_paired(dynamic_r,fixed_r)),"optical pairs")
+    return len(folds)
+
+
+def optical_poison_replay(segments, grid, indices):
+    """Exercise the producer as a system under test, comparing complete prediction vectors."""
+    from contextlib import nullcontext
+    from unittest.mock import patch
+    import delay_q2 as producer
+
+    mains,frames,folds,heats = {},{},{},[]
+    for i in sorted(IDS):
+        s = segments[i,0]
+        heats.append(s.h)
+        mains[i] = SimpleNamespace(t_phys=s.t,row_id=s.rows,cum_o2=s.v,co2=s.z["co2_raw"],co=s.z["co_raw"])
+        frames[i] = grid[(grid.att==i)&(grid.segment_id==0)]
+        folds[i] = dict(detector_grid_indices=indices[i])
+    original_load = np.load
+    original_filter = producer.detrended
+    def replay(poison):
+        inputs = []
+        def observe(series,idx):
+            inputs.append(np.array(series,copy=True))
+            return original_filter(series,idx)
+        def archive(path,*args,**kwargs):
+            obj = original_load(path,*args,**kwargs)
+            if poison is None or Path(path).name!=f"att{poison:02}_{segments[poison,0].h.heat_no}_routeB.npz":
+                return obj
+            with obj:
+                reconstruction = obj["reconstructed"]
+            # Reverse spectral and temporal order and change brightness, entirely in memory.
+            return nullcontext({"reconstructed":100.+.37*reconstruction[::-1,::-1]})
+        with patch.object(np,"load",archive),patch.object(producer,"detrended",observe):
+            result = producer.optical_validation(heats,mains,frames,folds)
+        require(len(inputs)==2*len(result["folds"]),"optical predictions observed")
+        return {(r["arm"],r["cohort"],r["channel"],r["att"],r["model"]):inputs[2*j]
+                for j,r in enumerate(result["folds"])}
+    clean = replay(None)
+    checked = 0
+    for i in sorted(IDS):
+        poisoned = replay(i)
+        hold = [k for k in clean if k[3]==i]
+        for k in hold:
+            if k[0]=="strict":
+                same(clean[k].view(np.uint64),poisoned[k].view(np.uint64),"strict optical poison replay")
+                checked += 1
+        require(any(not np.array_equal(clean[k],poisoned[k]) for k in hold if k[0]=="offline"),
+                "poison did not affect offline control")
+    return checked
+
+
+def alignment_and_optical_checks(segments, grid, summary, data):
+    report = summary["frozen_alignment"]
+    indices = {i:np.flatnonzero(d.masks["primary"]) for i,d in data.items()}
+    sizes = [len(indices[i]) for i in sorted(IDS)]
+    same(sizes,[291,280,284,295,291,283,293,283,292,302],"frozen support per heat")
+    require(sum(sizes)==2894,"primary common rows")
+    fits = indexed(table("delay_models_loho").query("scenario=='primary'").to_dict("records"),"att","model")
+    folds = indexed(report["folds"],"att","channel","model")
+    out = indexed(report["summary"],"channel","model")
+    require((len(folds),len(out))==(120,12),"alignment inventory")
+    check_fields(report, dict(filter_time_s=30,step_s=2),"detrending definition")
+    alignments = ("Unaligned","D0_const","D1_plug","Quantile-PWL")
+    values = defaultdict(list)
+    for i,d in data.items():
+        ix = indices[i]
+        same(ix,summary["loho_support"]["primary"][str(i)]["detector_grid_indices"],"frozen row indices")
+        gas2,gas1 = d.s.fits["co2"](d.t[ix]),d.s.fits["co"](d.t[ix])
+        for name in alignments:
+            src = d.t
+            if name!="Unaligned":
+                fit = json.loads(fits[i,name]["fit_json"])
+                if name=="D0_const":
+                    src = d.t-fit["parameters"][0]
+                elif name=="D1_plug":
+                    src = transport(d.s,d.t,fit["parameters"],False)
+                else:
+                    src = empirical_source(d.t,np.interp(d.q,fit["knots"],fit["curves"][1]))
+            x = audit_detrend(d.s.fits["o2"](src[ix]),ix)
+            for gas,y in (("CO2",gas2),("CO",gas1),("Combined",gas2+.5*gas1)):
+                r = np.corrcoef(x,audit_detrend(y,ix))[0,1]
+                check_fields(folds[i,gas,name],dict(n=len(ix),r=r),"aligned correlation")
+                values[gas,name].append(r)
+    for (gas,name),v in values.items():
+        check_fields(out[gas,name],dict(mean=np.mean(v),median=np.median(v),
+            vs_fixed=audit_paired(v,values[gas,"D0_const"]),
+            vs_unaligned=audit_paired(v,values[gas,"Unaligned"])),"paired timing alignment")
+    optical_folds = optical_refit(segments,indices,summary["optical_delay"])
+    poison_count = optical_poison_replay(segments,grid,indices)
+    return dict(detector_rows=sum(sizes),alignments=len(folds),nested_optical_folds=optical_folds,
+                poisoned_holdouts=10,strict_prediction_vectors_bit_identical=poison_count)
+
+
 def figures():
     folder = PACKAGE / "figures"
-    names = ["01_all10_oxygen_curves","02_all10_flue_gas_curves","03_outlier_step_and_clock_diagnostics",
-             "04_vo2_gas_relationships","05_dynamic_delay_tau_q","06_validation_loho_synthetic_spectral"]
-    sizes = [(5310,2730),(5310,2730),(4380,2940),(4740,2700),(4560,3090),(4800,2550)]
+    names = ["01_all10_6curves_overlay","02_outlier_step_and_clock_diagnostics",
+             "03_vo2_gas_relationships","04_dynamic_delay_tau_q",
+             "05_validation_loho_synthetic_spectral","06_onset_and_alignment_validation"]
+    sizes = [(4080,2880),(4380,2940),(4740,3450),(4560,3840),(4800,2550),(4740,2640)]
     expected = {f"fig_q2_{n}.png":size for n,size in zip(names,sizes,strict=True)}
-    expected.update({f"heats/fig_q2_heat_{i:02}_6curves.png":(3240,2280) for i in IDS})
     require(set(expected)=={p.relative_to(folder).as_posix() for p in folder.rglob("*.png")},"PNG inventory")
     out = {}
     signatures = set()
@@ -1913,7 +2464,7 @@ def figures():
             require(entropy>.25 and gray.getextrema()[0]<80, "blank figure " + name)
             signatures.add(hashlib.sha256(gray.tobytes()).hexdigest())
             out[name] = dict(size=list(size),dpi=list(dpi),entropy=entropy)
-    require(len(signatures)==16,"duplicate figure pixels")
+    require(len(signatures)==6,"duplicate figure pixels")
     return out
 
 
@@ -1927,25 +2478,26 @@ def static_checks():
     # Review a changed sink before accepting a new output path in this audit.
     permitted = {
         "causal_q3_contract": {"mkdir":{"cache","dest.parent"}, "replace":{"tmp -> path","temp -> dest"},
-            "NamedTemporaryFile":{"cache","dest.parent"}, "savez_compressed":{"stream"}, "dump":{"stream"}},
+            "open":{"tmp wb","temp w"}, "unlink":{"tmp","temp"}, "savez_compressed":{"stream"}, "dump":{"stream"}},
         "delay_q2": {"mkdir":{"path.parent"}, "savez_compressed":{"path"}},
-        "plotting_q2": {"mkdir":{"path.parent"},"NamedTemporaryFile":{"path.parent"},"savefig":{"temp"},
+        "plotting_q2": {"mkdir":{"path.parent"},"open":{"temp wb"},"savefig":{"stream"},
             "replace":{"temp -> path"}, "unlink":{"temp"},
-            "save":{"OVERVIEWS[int(gas)]",*(f"OVERVIEWS[{i}]" for i in range(2,6)),
-                    "f'heats/fig_q2_heat_{s.att:02d}_6curves.png'"}},
-        "validate_q2": {"mkdir":{"path.parent"},"NamedTemporaryFile":{"path.parent"},"unlink":{"temp"},
+            "save":{f"OVERVIEWS[{i}]" for i in range(6)}},
+        "validate_q2": {"mkdir":{"path.parent"},"open":{"temp w"},"unlink":{"temp"},
             "replace":{"temp -> path"},"dump":{"stream"},"to_csv":{"stream"},"write_file":{"path","RESULTS / name"},
             "write_json":{"RESULTS / TABLE_NAMES[3]","RESULTS / TABLE_NAMES[6]","RESULTS / TABLE_NAMES[7]",
                           "CACHE / 'c2_clock_sliding.json'"},
-            "write_csv":{f"TABLE_NAMES[{i}]" for i in (0,1,2,4,5)}},
+            "write_csv":{f"TABLE_NAMES[{i}]" for i in (0,1,2,4,5,8,9,10)}},
         "verify_q2":{"write_text":{"OUTPUT"}},
     }
     bindings = {
         "delay_q2":{"path":"CACHE / 'delay_bootstrap.npz'"},
-        "plotting_q2":{"path":"FIGURES / name","temp":"Path(stream.name)"},
-        "validate_q2":{"temp":"Path(stream.name)"},
+        "plotting_q2":{"path":"FIGURES / name","temp":"path.with_name(f'{path.name}.tmp.{os.getpid()}')"},
+        "validate_q2":{"temp":"path.with_name(f'{path.name}.tmp.{os.getpid()}')"},
         "causal_q3_contract":{"dest":"PACKAGE / 'results/q2_q3_handoff.json'","cache":"CACHE / 'handoff'",
-                              "tmp":"Path(stream.name)","temp":"Path(stream.name)",
+                              "stem":"cache / f'att{i:02}_seg{s.segment_id}.npz'",
+                              "tmp":"stem.with_name(f'{stem.name}.tmp.{os.getpid()}')",
+                              "temp":"dest.with_name(f'{dest.name}.tmp.{os.getpid()}')",
                               "path":"cache / f'att{i:02}_seg{s.segment_id}_{digest[:16]}.npz'"},
     }
     calls = {}
@@ -1979,15 +2531,17 @@ def static_checks():
                 dest = owner
             elif name=="replace" and owner and len(node.args)==1:
                 dest = owner+" -> "+ast.unparse(node.args[0])
-            elif name=="NamedTemporaryFile":
-                dest = ast.unparse(next(k.value for k in node.keywords if k.arg=="dir"))
+            elif name=="open" and func=="open":
+                require(len(node.args)==2 and isinstance(node.args[1],ast.Constant)
+                        and node.args[1].value in ("w","wb"),"unreviewed file mode")
+                dest = ast.unparse(node.args[0])+" "+node.args[1].value
             elif name in {"savefig","savez_compressed","to_csv","write_file","write_json","write_csv","dump","save"}:
                 dest = ast.unparse(node.args[1 if name in {"save","dump"} else 0])
             elif name=="open" and func!="Image.open":
                 require(len(node.args)==1 and ast.literal_eval(node.args[0])=="rb","unreviewed open: "+func)
                 continue
             else:
-                require(name not in {"remove","rename","rmtree","move","copyfile","copytree","system","Popen","tofile"},
+                require(name not in {"NamedTemporaryFile","remove","rename","rmtree","move","copyfile","copytree","system","Popen","tofile"},
                         "unreviewed filesystem/process call: "+func)
                 continue
             sinks[name].add(dest)
@@ -2052,6 +2606,11 @@ def main():
                   summary["reconstruction"]["maximum_quadrature_relative"], "quadrature summary")
             for key,s in segments.items():
                 run(f"curves/{key[0]}/{key[1]}",curves,s,groups.get_group(key),metrics.loc[key])
+            run("Q0_Q1_offline_lineage",upstream,segments,summary,hand,q1)
+            run("relations_LOHO",transfer_checks,grid,summary)
+            run("classic_response_statistics",classic_checks,segments,summary)
+            run("unconstrained_window_lags",window_lag_checks,segments,summary)
+            run("startup_onset_LOHO",onset_checks,segments,summary)
             run("stage_B_interventions",interventions,segments,metrics,summary)
             sensitivity = summary["optimization_sensitivities"]
             run("short_series_calibration",tail_blocks,segments,sensitivity)
@@ -2082,6 +2641,7 @@ def main():
             run("causal_multiband",causal_spectrum,segments,summary)
             run("Q3",causal,heats,q1,hand,summary)
             data = {i:frozen_support(segments[i,0]) for i in sorted(IDS)}
+            run("frozen_alignment_and_nested_optical",alignment_and_optical_checks,segments,grid,summary,data)
             D = np.diff(np.eye(10),n=2,axis=0)
             ridge = .0003*(D.T@D)+1e-7*np.eye(10)
             for scenario in WASH:

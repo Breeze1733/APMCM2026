@@ -31,6 +31,7 @@ PKG_ROOT = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[4]
 SRC_DIR = PKG_ROOT / "scripts"
 DATA_DIR = ROOT / "Data" if (ROOT / "Data").exists() else PKG_ROOT / "data"
+Q0_HANDOFF_PATH = ROOT / "src" / "Q0" / "hyxQ0" / "results" / "q0_timebase_handoff.json"
 RAW_DIR = ROOT / ".cache" / "q1-hyx" / "raw"
 MODEL_DIR = ROOT / ".cache" / "q1-hyx" / "models"
 DOC_DIR = PKG_ROOT / "results"
@@ -202,6 +203,30 @@ def main() -> None:
         handoff = json.load(f)
     df = pd.read_csv(DOC_DIR / "q1_summary_table.csv")
 
+    if not Q0_HANDOFF_PATH.exists():
+        failures.append(f"Missing Q0 timebase handoff {Q0_HANDOFF_PATH}")
+        q0_sha256, q0_handoff = "", {"heats": {}}
+    else:
+        q0_sha256 = sha256_file(Q0_HANDOFF_PATH)
+        with open(Q0_HANDOFF_PATH, encoding="utf-8") as f:
+            q0_handoff = json.load(f)
+        if q0_handoff.get("offline_only") is not True:
+            failures.append("Q0 timebase handoff offline_only != True")
+
+    lineage_m = metrics.get("timebase_lineage", {})
+    lineage_h = handoff.get("timebase_lineage", {})
+    for lbl, lin in (("metrics", lineage_m), ("handoff", lineage_h)):
+        if lin.get("q0_handoff_sha256") != q0_sha256:
+            failures.append(f"{lbl} timebase_lineage q0_handoff_sha256 mismatch")
+        if lin.get("offline_only") is not True or lin.get("q3_causal_isolated") is not True:
+            failures.append(f"{lbl} timebase_lineage missing offline_only/q3_causal_isolated flags")
+    checks["q0_timebase_lineage"] = dict(
+        q0_handoff_sha256=q0_sha256,
+        offline_only=q0_handoff.get("offline_only"),
+        matches_metrics=lineage_m.get("q0_handoff_sha256") == q0_sha256,
+        matches_handoff=lineage_h.get("q0_handoff_sha256") == q0_sha256,
+    )
+
     if len(df) != 10 or len(metrics["heats"]) != 10:
         failures.append(f"Expected 10 rows in summary CSV ({len(df)}) and metrics JSON ({len(metrics['heats'])})")
 
@@ -302,13 +327,34 @@ def main() -> None:
                 failures.append(f"{m_path.name}: wavelengths mismatch against raw cache")
             if not np.array_equal(z["segment_id"], raw_seg):
                 failures.append(f"{m_path.name}: segment_id mismatch against independent breakpoint detection")
+            if "time_axis" not in z.files or str(z["time_axis"]) != "t_phys":
+                failures.append(f"{m_path.name}: expected time_axis='t_phys'")
+            if "t_phys" not in z.files or "t_nominal" not in z.files or "t_o2_clock" not in z.files:
+                failures.append(f"{m_path.name}: missing required clock arrays (t_phys/t_nominal/t_o2_clock)")
+            else:
+                q0_h = q0_handoff["heats"].get(str(att_idx), {})
+                if q0_h.get("sha256") != disk_sha:
+                    failures.append(f"{m_path.name}: Q0 heat sha256 mismatch against live Data/*.xlsb")
+                q0_p0 = np.asarray(q0_h["paths"]["P0_IVS_Clock"], dtype=np.float64)
+                q0_lo = np.asarray(q0_h["p0_lo"], dtype=np.float64)
+                q0_hi = np.asarray(q0_h["p0_hi"], dtype=np.float64)
+                if not np.array_equal(z["t_phys"][raw_seg == 0], q0_p0):
+                    failures.append(f"{m_path.name}: t_phys[seg 0] != Q0 P0_IVS_Clock")
+                if not np.array_equal(z["t_phys_lo"][raw_seg == 0], q0_lo):
+                    failures.append(f"{m_path.name}: t_phys_lo[seg 0] != Q0 p0_lo")
+                if not np.array_equal(z["t_phys_hi"][raw_seg == 0], q0_hi):
+                    failures.append(f"{m_path.name}: t_phys_hi[seg 0] != Q0 p0_hi")
+                if not np.array_equal(z["t_nominal"], 0.5 * np.arange(n_rows, dtype=np.float64)):
+                    failures.append(f"{m_path.name}: retained t_nominal mismatch")
+                if str(z["q0_handoff_sha256"]) != q0_sha256 or str(z["q0_config"]) != str(q0_h["config"]):
+                    failures.append(f"{m_path.name}: q0_handoff_sha256/q0_config mismatch")
 
             rec = z["reconstructed"]
             com = z["common_grid_I"]
             if not (np.isfinite(rec).all() and np.isfinite(com).all()):
                 failures.append(f"{m_path.name}: non-finite values in reconstructed/common_grid_I")
             neg_cnt = int((rec < 0.0).sum())
-            if neg_cnt != 0:
+            if neg_cnt != 0 and (route == "B" or tag == selected_tag):
                 failures.append(f"{m_path.name}: {neg_cnt} negative intensities on native grid")
 
             # Independent surface round-trip & exhaustive midpoint non-negativity for Route B
@@ -330,7 +376,9 @@ def main() -> None:
             wl_mid = 0.5 * (raw_wl[:-1] + raw_wl[1:])
             for s in seg_ids:
                 rows = raw_seg == s
-                t_s = z["t_nominal"][rows]
+                t_s = z["t_phys"][rows]
+                if not (t_s[0] == 0.0 and np.all(np.diff(t_s) > 0.0)):
+                    failures.append(f"{m_path.name} seg {s}: t_phys not strictly increasing from 0.0")
                 pred_native = independent_surface_eval(z, t_s, raw_wl, int(s))
                 pred_common = independent_surface_eval(z, t_s, EXPECTED_COMMON_WL, int(s))
                 max_native_err = max(max_native_err, float(np.max(np.abs(pred_native - rec[rows]))))

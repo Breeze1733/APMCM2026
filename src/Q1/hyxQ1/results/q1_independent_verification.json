@@ -6,7 +6,7 @@
   "checks": {
     "source_fingerprints": {
       "data_io.py": {
-        "live_sha256": "ece46071214393105f63fb2144d54dc5081133c51a9d6750b0864cb465e3a830",
+        "live_sha256": "cc6735e944b9fac90155b252184e9ffb474c84f6e245c13d1956caf8918081d0",
         "matches_metrics": true,
         "matches_handoff": true
       },
@@ -16,7 +16,7 @@
         "matches_handoff": true
       },
       "reconstruct.py": {
-        "live_sha256": "3e08d78446898472dc9d70b0da865511d229c43294b10ed14d4f0d31d5c0619d",
+        "live_sha256": "5b097e1a393483d209b63111f5f0580cc405170f16e93e68354c8c01f7a06538",
         "matches_metrics": true,
         "matches_handoff": true
       },
@@ -26,12 +26,12 @@
         "matches_handoff": true
       },
       "validate.py": {
-        "live_sha256": "42c2d1d222c3a4554b8480d2e699c056dc225bf49a18ced0ae505f9b26de4a99",
+        "live_sha256": "5c1cfad5cfaacd83aba5aa8ad01b57d00619d614399a1f666a69ef7b7dcac38d",
         "matches_metrics": true,
         "matches_handoff": true
       },
       "run_q1.py": {
-        "live_sha256": "6401928977f1e0eb4a33e2068a58898ccee68361eca7e2cd689e480707fcb845",
+        "live_sha256": "36a065681546c68f9bda4c0a085b76e66ed8157f324cc2fddb180b6abefe037f",
         "matches_metrics": true,
         "matches_handoff": true
       }
@@ -50,7 +50,7 @@
             "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 3023988,
-            "midpoint_min": 308.4934,
+            "midpoint_min": 311.8149,
             "bezier_control_min": 0.0,
             "sat_max": null,
             "hot118_reduction_pct": null
@@ -80,9 +80,9 @@
             "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 2680260,
-            "midpoint_min": 296.0502,
+            "midpoint_min": 296.2942,
             "bezier_control_min": 0.0,
-            "sat_max": 80457.80031649065,
+            "sat_max": 80487.59022530144,
             "hot118_reduction_pct": null
           },
           "routeA": {
@@ -92,7 +92,7 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 64838.67402439782,
+            "sat_max": 64953.683795932724,
             "hot118_reduction_pct": null
           }
         }
@@ -106,11 +106,11 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.1827872842550278e-11,
+            "max_native_err": 1.4551915228366852e-11,
+            "max_common_err": 1.4551915228366852e-11,
             "negative_count": 0,
             "midpoint_count": 2888952,
-            "midpoint_min": 306.0077,
+            "midpoint_min": 306.8655,
             "bezier_control_min": 0.0,
             "sat_max": null,
             "hot118_reduction_pct": null
@@ -136,13 +136,13 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 1.0913936421275139e-11,
+            "max_native_err": 1.4551915228366852e-11,
             "max_common_err": 1.4551915228366852e-11,
             "negative_count": 0,
             "midpoint_count": 2903274,
-            "midpoint_min": 332.8847,
+            "midpoint_min": 332.7017,
             "bezier_control_min": 0.0,
-            "sat_max": 78506.74089103003,
+            "sat_max": 78506.9495335694,
             "hot118_reduction_pct": null
           },
           "routeA": {
@@ -152,7 +152,7 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 64950.58734490971,
+            "sat_max": 64961.174039989884,
             "hot118_reduction_pct": null
           }
         }
@@ -171,20 +171,20 @@
             "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 1581558,
-            "midpoint_min": 54.044,
+            "midpoint_min": 46.3357,
             "bezier_control_min": 0.0,
-            "sat_max": 130733.73026639223,
-            "hot118_reduction_pct": 91.52880828452697
+            "sat_max": 130747.51699675558,
+            "hot118_reduction_pct": 91.56084556676724
           },
           "routeA": {
             "max_native_err": 0.0,
             "max_common_err": 0.0,
-            "negative_count": 0,
+            "negative_count": 484,
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 65176.55470974735,
-            "hot118_reduction_pct": 93.85282354374436
+            "sat_max": 65300.264901701536,
+            "hot118_reduction_pct": 93.90868705760073
           }
         }
       },
@@ -201,20 +201,20 @@
             "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 2745732,
-            "midpoint_min": 170.6172,
+            "midpoint_min": 149.7415,
             "bezier_control_min": 0.0,
-            "sat_max": 155764.85202247585,
-            "hot118_reduction_pct": 90.91677780612753
+            "sat_max": 156135.1955239845,
+            "hot118_reduction_pct": 90.92090844108095
           },
           "routeA": {
             "max_native_err": 0.0,
             "max_common_err": 0.0,
-            "negative_count": 0,
+            "negative_count": 212,
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 65549.46752551907,
-            "hot118_reduction_pct": 95.3788380000525
+            "sat_max": 65498.33027785445,
+            "hot118_reduction_pct": 95.38019614603355
           }
         }
       },
@@ -228,14 +228,14 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 1.4551915228366852e-11,
+            "max_native_err": 1.0913936421275139e-11,
             "max_common_err": 1.4551915228366852e-11,
             "negative_count": 0,
             "midpoint_count": 3177438,
-            "midpoint_min": 185.2717,
+            "midpoint_min": 150.8904,
             "bezier_control_min": 0.0,
-            "sat_max": 96514.53955831926,
-            "hot118_reduction_pct": 90.95484465643489
+            "sat_max": 96522.50878127682,
+            "hot118_reduction_pct": 90.95472348302667
           },
           "routeA": {
             "max_native_err": 0.0,
@@ -244,8 +244,8 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 65151.788267373646,
-            "hot118_reduction_pct": 93.9377282369556
+            "sat_max": 65253.98260260295,
+            "hot118_reduction_pct": 93.94050154172862
           }
         }
       },
@@ -259,13 +259,13 @@
         "routes": {
           "routeB": {
             "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.9103830456733704e-11,
+            "max_common_err": 2.1827872842550278e-11,
             "negative_count": 0,
             "midpoint_count": 2807112,
-            "midpoint_min": 171.265,
+            "midpoint_min": 164.9751,
             "bezier_control_min": 0.0,
-            "sat_max": 81966.19750365257,
-            "hot118_reduction_pct": 91.68382141288964
+            "sat_max": 81936.25742035711,
+            "hot118_reduction_pct": 91.67649965407952
           },
           "routeA": {
             "max_native_err": 0.0,
@@ -274,8 +274,8 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 52143.62474460201,
-            "hot118_reduction_pct": 94.2425992348576
+            "sat_max": 51536.59324441654,
+            "hot118_reduction_pct": 94.2453505082852
           }
         }
       },
@@ -292,10 +292,10 @@
             "max_common_err": 2.9103830456733704e-11,
             "negative_count": 0,
             "midpoint_count": 2983068,
-            "midpoint_min": 201.7633,
+            "midpoint_min": 175.7768,
             "bezier_control_min": 0.0,
-            "sat_max": 124365.84688534166,
-            "hot118_reduction_pct": 90.9386695647488
+            "sat_max": 124379.07492824135,
+            "hot118_reduction_pct": 90.93866693877906
           },
           "routeA": {
             "max_native_err": 0.0,
@@ -304,8 +304,8 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 64991.67307844171,
-            "hot118_reduction_pct": 93.83566835926796
+            "sat_max": 64863.84030601704,
+            "hot118_reduction_pct": 93.83242697661494
           }
         }
       },
@@ -319,13 +319,13 @@
         "routes": {
           "routeB": {
             "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.9103830456733704e-11,
+            "max_common_err": 2.1827872842550278e-11,
             "negative_count": 0,
             "midpoint_count": 2987160,
-            "midpoint_min": 157.285,
+            "midpoint_min": 157.9721,
             "bezier_control_min": 0.0,
-            "sat_max": 121969.33440989614,
-            "hot118_reduction_pct": 91.55004953860323
+            "sat_max": 121791.28519963587,
+            "hot118_reduction_pct": 91.54957464222363
           },
           "routeA": {
             "max_native_err": 0.0,
@@ -334,8 +334,8 @@
             "midpoint_count": null,
             "midpoint_min": null,
             "bezier_control_min": null,
-            "sat_max": 65375.546525295096,
-            "hot118_reduction_pct": 93.46806802002953
+            "sat_max": 65634.94227949268,
+            "hot118_reduction_pct": 93.46629160356214
           }
         }
       }
@@ -345,106 +345,106 @@
         "filename": "q1_3d_att01_6B03205.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 676758,
-        "pixel_std": 0.2251
+        "bytes": 725086,
+        "pixel_std": 0.2269
       },
       {
         "filename": "q1_3d_att02_6B03206.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 727292,
-        "pixel_std": 0.2248
+        "bytes": 736551,
+        "pixel_std": 0.2252
       },
       {
         "filename": "q1_3d_att03_6B03270.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 702859,
+        "bytes": 693256,
         "pixel_std": 0.2257
       },
       {
         "filename": "q1_3d_att04_6B03271.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 723157,
+        "bytes": 735546,
         "pixel_std": 0.2257
       },
       {
         "filename": "q1_3d_att05_6C02057.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 663785,
-        "pixel_std": 0.2172
+        "bytes": 670806,
+        "pixel_std": 0.2174
       },
       {
         "filename": "q1_3d_att06_6C02058.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 640883,
-        "pixel_std": 0.2181
+        "bytes": 660974,
+        "pixel_std": 0.2198
       },
       {
         "filename": "q1_3d_att07_6C02059.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 643405,
-        "pixel_std": 0.214
+        "bytes": 672764,
+        "pixel_std": 0.2145
       },
       {
         "filename": "q1_3d_att08_6C02060.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 655209,
-        "pixel_std": 0.2181
+        "bytes": 640294,
+        "pixel_std": 0.216
       },
       {
         "filename": "q1_3d_att09_6C02107.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 656312,
-        "pixel_std": 0.2203
+        "bytes": 664583,
+        "pixel_std": 0.2211
       },
       {
         "filename": "q1_3d_att10_6C02108.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 621867,
-        "pixel_std": 0.219
+        "bytes": 646228,
+        "pixel_std": 0.2191
       },
       {
         "filename": "q1_3d_all10_overview.png",
         "width": 5520,
         "height": 2340,
-        "bytes": 1670134,
-        "pixel_std": 0.2441
+        "bytes": 1697388,
+        "pixel_std": 0.2438
       },
       {
         "filename": "q1_diag_pre_post_anomalies.png",
         "width": 3960,
         "height": 2640,
-        "bytes": 850810,
-        "pixel_std": 0.153
+        "bytes": 852493,
+        "pixel_std": 0.1531
       },
       {
         "filename": "q1_diag_wavelength_slices.png",
         "width": 4560,
         "height": 2580,
-        "bytes": 1041582,
-        "pixel_std": 0.1473
+        "bytes": 1045138,
+        "pixel_std": 0.149
       },
       {
         "filename": "q1_diag_time_slices.png",
         "width": 4050,
         "height": 3060,
-        "bytes": 1648318,
-        "pixel_std": 0.2046
+        "bytes": 1673075,
+        "pixel_std": 0.2048
       },
       {
         "filename": "q1_diag_residuals_and_masks.png",
         "width": 4200,
         "height": 2760,
-        "bytes": 551709,
-        "pixel_std": 0.1681
+        "bytes": 558756,
+        "pixel_std": 0.1702
       }
     ],
     "q3_folds": {
@@ -533,30 +533,36 @@
       "att_idx": 5,
       "lam_t": 0.0001,
       "replay": {
-        "hold_rms": 1.153072094682526,
-        "hold_medre": 0.9815036572193122,
-        "block_rms": 1.6021119972262603,
-        "plateau_rel_l2": 0.049152320897024586
+        "hold_rms": 1.4678193129979222,
+        "hold_medre": 1.052379377786351,
+        "block_rms": 3.182108459759802,
+        "plateau_rel_l2": 0.04776704887028675
       },
       "diffs": {
         "hold_rms_diff": 0.0,
         "hold_medre_diff": 0.0,
         "block_rms_diff": 0.0,
-        "plateau_rel_l2_diff": 8.326672684688674e-17
+        "plateau_rel_l2_diff": 4.85722573273506e-17
       }
     },
     "cross_table": {
       "csv_shape": [
         10,
-        207
+        211
       ],
       "selected_lam_t": 0.0001,
       "selected_routes_recomputed_all_pass": true,
       "total_routeB_midpoints_checked": 27778542,
-      "global_routeB_midpoint_min": 54.044,
+      "global_routeB_midpoint_min": 46.3357,
       "global_routeB_bezier_control_min": 0.0,
       "template_figures_intact": true,
-      "verification_seconds": 21.411
+      "verification_seconds": 20.561
+    },
+    "q0_timebase_lineage": {
+      "q0_handoff_sha256": "f4f7108bd4c15b7135db333ee71131213844c03f6deb52b5cb81eaa50286ad1c",
+      "offline_only": true,
+      "matches_metrics": true,
+      "matches_handoff": true
     }
   }
 }

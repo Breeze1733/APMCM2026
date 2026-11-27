@@ -26,7 +26,7 @@ def fixture(h, varied=False, seed_base=None):
     start = min(len(h.sequence)//3,int(np.sum(h.segment_id==0))-240)
     sl = slice(start,start+240)
     truth = h.intensity[sl].astype(float)
-    t = h.t_nominal[sl]
+    t = h.t_phys[sl]
     seg = h.segment_id[sl]
     eligible = (truth<65535)
     eligible[:,[0,1]] = False
@@ -271,11 +271,11 @@ def saturation_sensitivity(h,m,meta,state):
             pred = m["reconstructed"][clipped_rows]
         else:
             alt = dict(m)
-            temporal(alt,scores,h.t_nominal,h.segment_id,m["lam_t"],"B")
+            temporal(alt,scores,h.t_phys,h.segment_id,m["lam_t"],"B")
             pred = np.empty((len(clipped_rows),len(h.wavelengths)))
             for s in np.unique(h.segment_id[clipped_rows]):
                 use = h.segment_id[clipped_rows]==s
-                pred[use] = evaluate_routeB(alt,h.t_nominal[clipped_rows[use]],h.wavelengths,s)
+                pred[use] = evaluate_routeB(alt,h.t_phys[clipped_rows[use]],h.wavelengths,s)
         if strength != "unconditioned":
             prior_spectra.append(pred[row_position[worst_frame]].copy())
         rows = []
@@ -303,7 +303,7 @@ def ablations(h,m,meta,state,prepared):
         # negative control is close in wavelength, clear of the flagged pixel.
         reference = h.intensity.astype(float)
         for j,tag in ((1150,"secondary1150"),(1143,"healthy1143")):
-            alt,_,_ = fit_routeB_rflr_bspline(h.intensity,h.wavelengths,h.t_nominal,h.segment_id,
+            alt,_,_ = fit_routeB_rflr_bspline(h.intensity,h.wavelengths,h.t_phys,h.segment_id,
                                                prepared=prepared,mask_secondary=j==1150,
                                                exclude_cols=() if j==1150 else (j,),common=False,
                                                lam_t=m["lam_t"],nodal_only=True)
@@ -319,12 +319,26 @@ def ablations(h,m,meta,state,prepared):
         out["spill119_median_counts"] = meta["sensor"]["spill119_median_counts"]
     if h.att_idx==5:
         use = h.segment_id==0
-        alt = dict(m)
-        temporal(alt,state["scores"][use],h.t_o2_clock[use],h.segment_id[use],m["lam_t"],"B")
-        y = evaluate_routeB(alt,h.t_o2_clock[use],h.wavelengths,0)
         ref = m["reconstructed"][use]
-        out["clock"] = dict(n=int(use.sum()),o2_seconds=float(h.t_o2_clock[use][-1]),
-                            nominal_seconds=float(h.t_nominal[use][-1]),relative_l2=float(np.linalg.norm(y-ref)/np.linalg.norm(ref)))
+        alt_nom = dict(m)
+        temporal(alt_nom,state["scores"][use],h.t_nominal[use],h.segment_id[use],m["lam_t"],"B")
+        y_nom = evaluate_routeB(alt_nom,h.t_nominal[use],h.wavelengths,0)
+        alt_o2 = dict(m)
+        temporal(alt_o2,state["scores"][use],h.t_o2_clock[use],h.segment_id[use],m["lam_t"],"B")
+        y_o2 = evaluate_routeB(alt_o2,h.t_o2_clock[use],h.wavelengths,0)
+        rel_nom = float(np.linalg.norm(y_nom-ref)/np.linalg.norm(ref))
+        rel_o2 = float(np.linalg.norm(y_o2-ref)/np.linalg.norm(ref))
+        out["clock"] = dict(
+            n=int(use.sum()),
+            phys_seconds=float(h.t_phys[use][-1]),
+            phys_lo_seconds=float(h.t_phys_lo[use][-1]),
+            phys_hi_seconds=float(h.t_phys_hi[use][-1]),
+            o2_seconds=float(h.t_o2_clock[use][-1]),
+            nominal_seconds=float(h.t_nominal[use][-1]),
+            relative_l2=rel_nom,
+            relative_l2_vs_nominal=rel_nom,
+            relative_l2_vs_o2_clock=rel_o2,
+        )
     return out
 
 

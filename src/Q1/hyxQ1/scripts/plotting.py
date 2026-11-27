@@ -117,12 +117,32 @@ def load_heat_artifacts(att_idx: int, heat_no: str, selected_tag: str = "routeB"
     return raw, z_sel, zA
 
 
+def display_time_offsets(t_phys: np.ndarray, seg: np.ndarray, gap_s: float = 35.0) -> tuple[np.ndarray, dict[int, float], float | None]:
+    """Place independent post-stop seg 1 after seg 0 with a visible break gap."""
+    t_disp = np.empty_like(t_phys, dtype=float)
+    offsets: dict[int, float] = {}
+    t_break = None
+    cursor = 0.0
+    for idx_s, s in enumerate(np.unique(seg)):
+        rows = seg == s
+        if idx_s == 0:
+            offset = 0.0
+        else:
+            t_break = cursor + 0.5 * gap_s
+            offset = cursor + gap_s
+        offsets[int(s)] = offset
+        t_disp[rows] = t_phys[rows] + offset
+        cursor = float(t_disp[rows][-1])
+    return t_disp, offsets, t_break
+
+
 def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) -> None:
     att = int(h_info["att_idx"])
     hn = h_info["heat_no"]
     selected_tag = str(h_info["fallback"]["selected"])
     raw, z_sel, _ = load_heat_artifacts(att, hn, selected_tag)
     wl = z_sel["wavelengths"]
+    t_phys = z_sel["t_phys"]
     t_nom = z_sel["t_nominal"]
     seg = z_sel["segment_id"]
     rec = z_sel["reconstructed"]
@@ -130,19 +150,21 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
 
     wl_grid = build_feature_preserving_wl_grid(wl)
     segs = np.unique(seg)
+    t_disp, seg_offsets, t_break = display_time_offsets(t_phys, seg)
 
     # Evaluate true continuous surface per segment WITHOUT any silent clamping floor
     seg_meshes = []
     z_max = 0.0
     for s in segs:
         rows = seg == s
-        t_seg = t_nom[rows]
+        t_seg = t_phys[rows]
         t_grid = build_feature_preserving_time_grid(t_seg, rec[rows], n_target=175 if s == 0 else max(23, len(t_seg)))
         Z = eval_persisted_surface(z_sel, t_grid, wl_grid, int(s))
         if float(Z.min()) < -1e-9:
             raise ValueError(f"Negative continuous surface in Att {att:02d} seg {s}: {Z.min():.4f}")
-        W_mesh, T_mesh = np.meshgrid(wl_grid, t_grid)
-        seg_meshes.append((int(s), W_mesh, T_mesh, Z, float(t_seg[0]), float(t_seg[-1])))
+        off = seg_offsets[int(s)]
+        W_mesh, T_mesh = np.meshgrid(wl_grid, t_grid + off)
+        seg_meshes.append((int(s), W_mesh, T_mesh, Z, float(t_seg[0] + off), float(t_seg[-1] + off)))
         z_max = max(z_max, float(Z.max()))
 
     scale_div = 1e4
@@ -169,15 +191,15 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
             alpha=0.98,
         )
 
-    if len(segs) > 1:
-        t_break = 0.5 * (seg_meshes[0][5] + seg_meshes[1][4])
+    if len(segs) > 1 and t_break is not None:
+        seg0_end = float(t_phys[seg == 0][-1])
         ax.plot([wl[0], wl[-1]], [t_break, t_break], [0.0, 0.0], color=PALETTE["break"], ls="--", lw=1.8, zorder=20)
         ax.plot([wl[-1], wl[-1]], [t_break, t_break], [0.0, z_top * 0.92], color=PALETTE["break"], ls="--", lw=1.5, zorder=20)
         ax.text(
             wl[-1] + 8.0,
             t_break,
             z_top * 0.80,
-            f"Stop-blow break\nt = {t_break:.1f} s",
+            f"Stop-blow break\nseg 0 end = {seg0_end:.1f} s",
             color=PALETTE["break"],
             fontsize=8.3,
             fontweight="bold",
@@ -187,12 +209,12 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
 
     ax.view_init(elev=27, azim=-126)
     ax.set_xlim(float(wl[0]), float(wl[-1]))
-    ax.set_ylim(float(t_nom[0]), float(t_nom[-1]))
+    ax.set_ylim(float(t_disp[0]), float(t_disp[-1]))
     ax.set_zlim(0.0, z_top)
     ax.set_box_aspect((1.30, 1.15, 0.68))
 
     ax.set_xlabel("Wavelength λ (nm)", labelpad=9)
-    ax.set_ylabel("Nominal Time t (s)", labelpad=10)
+    ax.set_ylabel("Offline Physical Time t_phys (s)", labelpad=10)
     ax.set_zlabel(r"Intensity $\hat{I}$ ($\times 10^4$ ADC counts)", labelpad=8)
     ax.xaxis.pane.set_facecolor((0.97, 0.97, 0.985, 1.0))
     ax.yaxis.pane.set_facecolor((0.96, 0.965, 0.98, 1.0))
@@ -231,9 +253,15 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
     seg_note = (
         f"2 segments (piecewise across row {h_info['breakpoints'][0]['row_before']}|{h_info['breakpoints'][0]['row_after']})"
         if len(segs) > 1
-        else f"1 continuous segment ({len(t_nom)} frames)"
+        else f"1 continuous segment ({len(t_phys)} frames)"
     )
-    clock_extra = f" | O₂-clock main blow ≈ {z_sel['t_o2_clock'][seg == 0][-1]:.1f} s" if att == 5 else ""
+    seg0_phys_end = float(t_phys[seg == 0][-1])
+    seg0_nom_end = float(t_nom[seg == 0][-1])
+    clock_extra = (
+        f" | Q0 P0_IVS_Clock seg 0 = {seg0_phys_end:.1f} s (vs nominal {seg0_nom_end:.1f} s)"
+        if att == 5
+        else f" | Q0 seg 0 = {seg0_phys_end:.1f} s"
+    )
     clean_rms = float(summary_row["routeB_blind_hold_rmse_over_sigma"])
     clean_medre = float(summary_row["routeB_blind_hold_medre_pct"])
     route_lbl = "Route B (C¹×C² Positivity-Certified)" if selected_tag == "routeB" else selected_tag
@@ -271,37 +299,38 @@ def plot_all10_overview(metrics: dict, df: pd.DataFrame, out_path: Path) -> None
         selected_tag = str(h_info["fallback"]["selected"])
         raw, z_sel, _ = load_heat_artifacts(att, hn, selected_tag)
         wl = z_sel["wavelengths"]
-        t_nom = z_sel["t_nominal"]
+        t_phys = z_sel["t_phys"]
         seg = z_sel["segment_id"]
         rec = z_sel["reconstructed"]
         wl_grid = build_feature_preserving_wl_grid(wl, n_base=90)
         segs = np.unique(seg)
+        _, seg_offsets, t_break = display_time_offsets(t_phys, seg)
 
         ax = fig.add_subplot(2, 5, idx + 1, projection="3d")
         z_max = float(max(rec.max(), 1.0))
         norm = colors.Normalize(vmin=0.0, vmax=z_max / 1e4)
         for s in segs:
             rows = seg == s
-            t_seg = t_nom[rows]
+            t_seg = t_phys[rows]
             t_grid = build_feature_preserving_time_grid(t_seg, rec[rows], n_target=75 if s == 0 else 18)
             Z = eval_persisted_surface(z_sel, t_grid, wl_grid, int(s))
             if float(Z.min()) < -1e-9:
                 raise ValueError(f"Overview negative surface in Att {att:02d} seg {s}: {Z.min():.4f}")
-            W_m, T_m = np.meshgrid(wl_grid, t_grid)
+            off = seg_offsets[int(s)]
+            W_m, T_m = np.meshgrid(wl_grid, t_grid + off)
             ax.plot_surface(
                 W_m, T_m, Z / 1e4,
                 cmap=cmap, norm=norm,
                 rstride=1, cstride=1, linewidth=0.0, antialiased=False, shade=False,
             )
-        if len(segs) > 1:
-            t_b = 0.5 * (t_nom[seg == 0][-1] + t_nom[seg == 1][0])
-            ax.plot([wl[0], wl[-1]], [t_b, t_b], [0, 0], color=PALETTE["break"], ls="--", lw=1.2)
+        if len(segs) > 1 and t_break is not None:
+            ax.plot([wl[0], wl[-1]], [t_break, t_break], [0, 0], color=PALETTE["break"], ls="--", lw=1.2)
         ax.view_init(elev=27, azim=-126)
         ax.set_box_aspect((1.25, 1.10, 0.65))
         ax.set_xticks([400, 700, 1000])
         ax.tick_params(labelsize=6.5, pad=1)
         ax.set_xlabel("λ (nm)", fontsize=7.0, labelpad=1)
-        ax.set_ylabel("t (s)", fontsize=7.0, labelpad=1)
+        ax.set_ylabel("t_phys (s)", fontsize=7.0, labelpad=1)
         ax.set_zlabel("Î (×10⁴)", fontsize=7.0, labelpad=1)
         n_sat = int(np.count_nonzero(raw["intensity"] == 65535))
         row_s = df.loc[df["attachment"] == att].iloc[0]
@@ -314,15 +343,15 @@ def plot_all10_overview(metrics: dict, df: pd.DataFrame, out_path: Path) -> None
         )
 
     fig.suptitle(
-        "Q1 Continuous 3D Spectral Surfaces Across All 10 BOF Heats (Route B: Positivity-Certified C¹×C² Spline)",
+        "Q1 Continuous 3D Spectral Surfaces Across All 10 BOF Heats (Route B on Q0 Physical Clock t_phys)",
         y=0.965,
         fontsize=13.0,
     )
     fig.text(
         0.5,
         0.915,
-        "Top row: 6B group (Att 01–04) + 6C Att 05 (piecewise at stop-blow break 751|752) | "
-        "Bottom row: 6C group (Att 06–10; Att 07 piecewise at 1434|1435). Zero clamping applied; non-negativity certified everywhere.",
+        "Top row: 6B group (Att 01–04) + 6C Att 05 (Q0 seg 0 = 763.5 s, piecewise at 751|752) | "
+        "Bottom row: 6C group (Att 06–10; Att 07 piecewise at 1434|1435). Zero clamping; non-negativity certified everywhere.",
         ha="center",
         fontsize=8.6,
         color="#333333",
@@ -388,7 +417,7 @@ def plot_diag_pre_post_anomalies(metrics: dict, out_path: Path) -> None:
     b_sp_val = float(zB7["reconstructed"][fr_sp, 320])
     a_sp_bump = float(np.max(zA7["reconstructed"][fr_sp, 319:322]) - b_sp_val)
     ax.axvspan(wl7[319] - 0.18, wl7[321] + 0.18, color="#FDEBD0", alpha=0.85, label="Route B Tier-2 flagged (3 px, bit 16)")
-    ax.plot(w_sp, raw7["intensity"][fr_sp, m_sp], color=PALETTE["raw"], lw=1.5, marker="o", ms=3.2, label=f"Raw (frame {fr_sp}, t = {zB7['t_nominal'][fr_sp]:.1f} s)")
+    ax.plot(w_sp, raw7["intensity"][fr_sp, m_sp], color=PALETTE["raw"], lw=1.5, marker="o", ms=3.2, label=f"Raw (frame {fr_sp}, t_phys = {zB7['t_phys'][fr_sp]:.1f} s)")
     ax.plot(w_sp, zB7["reconstructed"][fr_sp, m_sp], color=PALETTE["routeB"], lw=2.1, label=f"Route B (clean continuum ~{b_sp_val:.0f})")
     ax.plot(w_sp, zA7["reconstructed"][fr_sp, m_sp], color=PALETTE["routeA"], lw=1.5, ls="--", label=f"Route A (residual +{a_sp_bump:.0f} bump)")
     ax.annotate(
@@ -502,7 +531,7 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
         sel = str(metrics["heats"][att - 1]["fallback"]["selected"])
         raw, zB, zA = load_heat_artifacts(att, hn, sel)
         wl = zB["wavelengths"]
-        t_nom = zB["t_nominal"]
+        t_phys = zB["t_phys"]
         for col_i, (fr, stage) in enumerate(frames):
             ax = axes[row_i, col_i]
             y_raw = raw["intensity"][fr].astype(float)
@@ -515,7 +544,7 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
             ax.set_xlim(float(wl[0]), float(wl[-1]))
             ymax = float(max(y_raw.max(), y_B.max())) / 1e3
             ax.set_ylim(0, ymax * 1.24)
-            ax.set_title(f"Att {att:02d} ({hn}) — {stage} (t = {t_nom[fr]:.1f} s)", fontsize=9.8)
+            ax.set_title(f"Att {att:02d} ({hn}) — {stage} (t_phys = {t_phys[fr]:.1f} s)", fontsize=9.8)
             ax.set_xlabel("Wavelength λ (nm)")
             if col_i == 0:
                 ax.set_ylabel(r"Intensity ($\times 10^3$ ADC counts)")
@@ -562,10 +591,12 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
         sel = str(metrics["heats"][att - 1]["fallback"]["selected"])
         raw, zB, _ = load_heat_artifacts(att, hn, sel)
         wl = zB["wavelengths"]
+        t_phys = zB["t_phys"]
         t_nom = zB["t_nominal"]
         seg = zB["segment_id"]
         raw_I = raw["intensity"].astype(float)
         recB = zB["reconstructed"]
+        t_disp, _, t_b = display_time_offsets(t_phys, seg)
 
         na_idx = int(np.argmin(np.abs(wl - (588.6 if hn.startswith("6B") else 589.6))))
         k_idx = int(np.argmin(np.abs(wl - (765.9 if hn.startswith("6B") else 766.8))))
@@ -581,23 +612,23 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
         for ch_idx, lbl, col in channels:
             for s in segs:
                 rows = seg == s
-                ax.plot(t_nom[rows], raw_I[rows, ch_idx] / 1e4, color=col, lw=0.75, alpha=0.35)
+                ax.plot(t_disp[rows], raw_I[rows, ch_idx] / 1e4, color=col, lw=0.75, alpha=0.35)
                 ax.plot(
-                    t_nom[rows],
+                    t_disp[rows],
                     recB[rows, ch_idx] / 1e4,
                     color=col,
                     lw=1.65,
                     label=lbl if s == 0 else None,
                 )
 
-        if len(segs) > 1:
-            t_b = 0.5 * (t_nom[seg == 0][-1] + t_nom[seg == 1][0])
+        if len(segs) > 1 and t_b is not None:
+            seg0_end = float(t_phys[seg == 0][-1])
             ax.axvline(t_b, color=PALETTE["break"], ls="--", lw=1.7)
-            ax.axvspan(t_b, t_nom[-1], color="#FADBD8", alpha=0.25)
+            ax.axvspan(t_b, t_disp[-1], color="#FADBD8", alpha=0.25)
             ax.text(
-                t_b - (t_nom[-1] - t_nom[0]) * 0.015,
+                t_b - (t_disp[-1] - t_disp[0]) * 0.015,
                 ax.get_ylim()[1] * 0.90,
-                f"Stop-blow breakpoint\nt = {t_b:.1f} s (no bridge)",
+                f"Stop-blow breakpoint\nseg 0 end = {seg0_end:.1f} s (no bridge)",
                 color=PALETTE["break"],
                 fontsize=8.2,
                 fontweight="bold",
@@ -608,7 +639,7 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
         if raw_I.max() >= 65535.0:
             ax.axhline(6.5535, color="#333333", ls=":", lw=1.0, alpha=0.8)
 
-        ax.set_xlim(float(t_nom[0]), float(t_nom[-1]))
+        ax.set_xlim(float(t_disp[0]), float(t_disp[-1]))
         ax.set_ylabel(r"Intensity ($\times 10^4$ counts)")
         ax.set_title(title_prefix, fontsize=10.2)
         ax.grid(True, ls=":", alpha=0.45)
@@ -616,23 +647,27 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
 
         if show_o2_inset:
             ax.set_ylim(0, 16.2)
-            t_o2 = zB["t_o2_clock"]
+            t_lo = zB["t_phys_lo"]
+            t_hi = zB["t_phys_hi"]
             rows0 = seg == 0
-            ins = ax.inset_axes([0.39, 0.57, 0.24, 0.36])
-            ins.plot(t_nom[rows0], t_o2[rows0], color=PALETTE["o2"], lw=1.7, label="Offline O₂-clock")
+            ins = ax.inset_axes([0.39, 0.57, 0.25, 0.36])
+            ins.fill_between(t_nom[rows0], t_lo[rows0], t_hi[rows0], color=PALETTE["prior_band"], alpha=0.35, label="Jump bracket")
+            ins.plot(t_nom[rows0], t_phys[rows0], color=PALETTE["o2"], lw=1.7, label="Q0 P0_IVS_Clock")
             ins.plot([0, float(t_nom[rows0][-1])], [0, float(t_nom[rows0][-1])], color="#777777", ls="--", lw=1.0, label="Nominal 1:1")
-            ins.set_title("Att 05 O₂-Clock (Offline Only)", fontsize=7.3, pad=2)
+            ins.set_title("Att 05 Q0 Clock (Offline Only)", fontsize=7.3, pad=2)
             ins.set_xlabel("t_nominal (s)", fontsize=6.5, labelpad=1)
-            ins.set_ylabel("t_O2 (s)", fontsize=6.5, labelpad=1)
+            ins.set_ylabel("t_phys (s)", fontsize=6.5, labelpad=1)
             ins.tick_params(labelsize=6.3, pad=1)
             ins.grid(True, ls=":", alpha=0.45)
             ins.patch.set_facecolor("#FAFBFC")
             ins.patch.set_alpha(0.97)
-            ins.legend(loc="upper left", fontsize=6.1, frameon=True, framealpha=0.92)
+            ins.legend(loc="upper left", fontsize=5.8, frameon=True, framealpha=0.92)
             clk = metrics["heats"][4]["ablations"]["clock"]
             ins.text(
-                0.96, 0.08, f"{clk['nominal_seconds']:.1f} → {clk['o2_seconds']:.1f} s\nSpline Δ = {clk['relative_l2']*100:.2f}%",
-                transform=ins.transAxes, ha="right", va="bottom", fontsize=6.1,
+                0.96, 0.08,
+                f"{clk['nominal_seconds']:.1f} → {clk['phys_seconds']:.1f} s\n"
+                f"[{clk['phys_lo_seconds']:.1f}, {clk['phys_hi_seconds']:.1f}] | Δ={clk['relative_l2']*100:.2f}%",
+                transform=ins.transAxes, ha="right", va="bottom", fontsize=5.9,
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#CCCCCC", alpha=0.92),
             )
 
@@ -642,14 +677,14 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
     )
     plot_heat_channels(
         axes[1], 5, "6C02057",
-        "(b) 6C Dropped-Row Blow + Stop-Blow Breakpoint (751|752) — Att 05 (6C02057): Piecewise Spline & Tobit Peaks > 65,535",
+        "(b) 6C Dropped-Row Blow + Stop-Blow Breakpoint (751|752) — Att 05 (6C02057): Q0 t_phys Expansion & Tobit Peaks > 65,535",
         show_o2_inset=True,
     )
     plot_heat_channels(
         axes[2], 7, "6C02059",
         "(c) 6C Extended Post-Stop Tail + Breakpoint (1434|1435) — Att 07 (6C02059): Clean Discontinuity Across Stop-Blow",
     )
-    axes[2].set_xlabel("Nominal Time t (s)")
+    axes[2].set_xlabel("Offline Physical Time t_phys (s; post-stop seg 1 offset after break)")
 
     fig.suptitle("Q1 Diagnostic III: Characteristic Wavelength Time-Series Cross-Sections & Breakpoint Behavior", y=0.965)
     fig.savefig(out_path, dpi=300)
@@ -666,7 +701,7 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
     _, zB6, _ = load_heat_artifacts(6, "6C02058", str(metrics["heats"][5]["fallback"]["selected"]))
     fl6 = zB6["flags"]
     wl6 = zB6["wavelengths"]
-    t6 = zB6["t_nominal"]
+    t6 = zB6["t_phys"]
     cat = np.zeros_like(fl6, dtype=np.uint8)
     cat[(fl6 & 32) != 0] = 1
     cat[(fl6 & 8) != 0] = 2
@@ -702,7 +737,7 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
     ax.legend(handles=legend_handles, loc="lower right", ncol=2, fontsize=6.9, frameon=True, framealpha=0.93)
     ax.set_title("(a) Independent Outlier Bitmask Map — Att 06 (6C02058)")
     ax.set_xlabel("Wavelength λ (nm)")
-    ax.set_ylabel("Nominal Time t (s)")
+    ax.set_ylabel("Offline Physical Time t_phys (s)")
 
     # (b) Standardized Residual Distribution on Unclipped Valid Pixels (Att 1 6B & Att 7 6C)
     ax = axes[0, 1]

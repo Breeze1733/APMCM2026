@@ -1,5 +1,7 @@
 """Regenerate and verify all Stage C2 results and 300-DPI figures."""
 from time import perf_counter
+import sys
+sys.dont_write_bytecode = True
 
 
 def main():

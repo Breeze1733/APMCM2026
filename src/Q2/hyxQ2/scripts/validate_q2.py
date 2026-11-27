@@ -4,7 +4,7 @@ from itertools import combinations
 from dataclasses import asdict, dataclass, replace
 import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+import os
 from time import perf_counter
 
 import numpy as np
@@ -13,7 +13,11 @@ from scipy.integrate import cumulative_trapezoid
 from scipy.signal import lfilter
 from threadpoolctl import threadpool_limits
 
+import sys
+sys.dont_write_bytecode = True
 import delay_q2 as delay
+from data_io_q2 import offline_lineage
+from mechanisms_q2 import oxygen_relations, classic_relations, onset_response
 from causal_q3_contract import INDEX, build_handoff, causal_rows
 from data_io_q2 import CACHE, PACKAGE, ROOT, blind_deletion, extract_segments, load_heats, physical_clock, row_clock
 from mechanisms_q2 import _stage, analyze_heats, gas_quantities
@@ -33,6 +37,7 @@ TABLE_NAMES = (
     "q2_reconstruction_metrics.csv", "q2_continuous_curves_all_heats.csv",
     "q2_mechanisms_summary.csv", "q2_mechanisms_summary.json", "q2_delay_table.csv",
     "q2_delay_models_loho.csv", "q2_validation_summary.json", "q2_q3_handoff.json",
+    "q2_relations_loho_summary.csv", "q2_delay_unconstrained_bins.csv", "q2_onset_response.csv",
 )
 
 
@@ -65,16 +70,13 @@ def json_ready(value):
 
 def write_file(path, writer):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8",
-                            newline="", delete=False) as stream:
-        temp = Path(stream.name)
-        try:
+    temp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        with open(temp, "w", encoding="utf-8", newline="") as stream:
             writer(stream)
-            stream.close()
-            temp.replace(path)
-        finally:
-            stream.close()
-            temp.unlink(missing_ok=True)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def write_json(path, value):
@@ -563,6 +565,7 @@ def run_validation():
     segments = [s for h in heats for s in extract_segments(h)]
     mains = {s.att: s for s in segments if s.segment_id == 0}
     assert set(mains) == set(range(1, 11)) and len(segments) == 12
+    lineage = offline_lineage(mains)
     phases["ingestion"] = perf_counter() - start
     print("Q2: verified 10 source workbooks and 12 segments", flush=True)
 
@@ -625,7 +628,30 @@ def run_validation():
     print("Q2: completed clock, channel, spectral, synthetic and mechanism diagnostics", flush=True)
 
     tick = perf_counter()
-    contract = build_handoff(heats, segments, fits, folds)
+    frames = {i: trajectories[i,0] for i in mains}
+    with threadpool_limits(limits=1):
+        relations, relation_folds, curve = oxygen_relations(frames)
+        classic, classic_summary = classic_relations(frames)
+        onset, onset_scores = onset_response(mains, fits, refinement)
+        bins, trends = delay.unconstrained_windows(frames)
+        alignment = delay.frozen_alignment(data, fits, folds)
+        optical = delay.optical_validation(heats, mains, frames, folds)
+    extra_columns = []
+    for report in mech_json:
+        if report["segment_id"] == 0:
+            i = report["att"]
+            report["classic"] = classic[i]
+            extra_columns.append(dict(att=i, segment_id=0, stage="all", **flatten(classic[i],"classic_")))
+    mech_csv = mech_csv.merge(pd.DataFrame(extra_columns),on=["att","segment_id","stage"],how="left",
+                              validate="many_to_one")
+    evidence = dict(relations=dict(summary=relations.to_dict("records"), folds=relation_folds,
+                                   primary_curve=curve, classic=classic_summary),
+                    unconstrained_lag=dict(bins=bins.to_dict("records"), trends=trends),
+                    frozen_alignment=alignment, optical_delay=optical, onset=dict(summary=onset_scores,
+                        folds=onset.loc[onset.record_type=="fold"].dropna(axis=1,how="all").to_dict("records")))
+    print("Q2: completed transfer, onset, window, alignment and nested optical validation", flush=True)
+    contract = build_handoff(heats, segments, fits, folds, lineage)
+    contract["offline_training_assets"]["validation"] = json_ready(evidence)
     replay = contract["causality_checks"]
     cutoffs = sum(r["cutoffs"] for r in replay)
     mismatches = sum(r["bit_mismatches"] for r in replay)
@@ -638,7 +664,8 @@ def run_validation():
     print(f"Q2: replayed {cutoffs:,} causal cutoffs with {mismatches} mismatches", flush=True)
 
     summary = dict(
-        schema_version=1, heats=10, segments=len(segments), grid_step_s=.5, curve_rows=len(all_curves),
+        schema_version=2, upstream_lineage=lineage, **evidence,
+        heats=10, segments=len(segments), grid_step_s=.5, curve_rows=len(all_curves),
         source_sha256=contract["provenance"]["source_sha256"], elapsed_seconds=phases,
         reconstruction=dict(refinement=refinement, holdout_diagnostics=c1,
                             all_heat_bursts=burst_summary(burst_cases),
@@ -672,9 +699,13 @@ def run_validation():
     write_csv(TABLE_NAMES[0], reconstruction)
     write_csv(TABLE_NAMES[1], all_curves)
     write_csv(TABLE_NAMES[2], mech_csv)
-    write_json(RESULTS / TABLE_NAMES[3], dict(schema_version=1, segments=mech_json))
+    write_json(RESULTS / TABLE_NAMES[3], dict(schema_version=2, segments=mech_json,
+        classic_summary=classic_summary, relations=relations.to_dict("records")))
     write_csv(TABLE_NAMES[4], lookup)
     write_csv(TABLE_NAMES[5], loho)
+    write_csv(TABLE_NAMES[8], relations)
+    write_csv(TABLE_NAMES[9], bins)
+    write_csv(TABLE_NAMES[10], onset)
     write_json(RESULTS / TABLE_NAMES[6], summary)
     return ValidationRun(segments, fits, trajectories, c1, mechanisms, calculus, fit, bootstrap,
                          loho, summary, ncc)

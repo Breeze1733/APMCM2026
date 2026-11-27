@@ -5,6 +5,8 @@ same stage basis, frozen detector samples and equal heat weight. Delay-law
 parameters and response gains are estimated separately.
 """
 from dataclasses import dataclass, asdict
+import pandas as pd
+from scipy.stats import linregress, spearmanr, wilcoxon, ttest_1samp
 from itertools import product
 from functools import lru_cache
 import numpy as np
@@ -871,6 +873,240 @@ def delay_validation(data, B=500, seed=2026, sensitivity=True):
                     memory_fixed_transport=best["D1_plug"], first_row_filter_memory=memory)
             results["optimization_sensitivities"] = diagnostics
     return results
+
+
+GAS_CHANNELS = {"CO2":"q_CO2", "CO":"q_CO", "Combined":"q_O_gas"}
+FLOW_BINS = ("<4.0","4.0-4.5","4.5-5.0","5.0-5.5",">=5.5")
+
+
+def unconstrained_windows(frames):
+    events = []
+    for width in (150, 90, 120):
+        n = 2*width+1
+        axis = np.arange(n) - (n-1)/2
+        ss = axis @ axis
+        for i, frame in frames.items():
+            q = frame.q_O2.to_numpy()
+            valid = frame.observed_mask.to_numpy()
+            for j in range(0,len(q)-n-180+1,60):
+                if not valid[j:j+n+180].all():
+                    continue
+                source = q[j:j+n]
+                residual = source-source.mean()-(source@axis)/ss*axis
+                for gas, field in GAS_CHANNELS.items():
+                    block = frame[field].to_numpy()[j:j+n+180]
+                    sums = np.correlate(block,np.ones(n))
+                    power = np.correlate(block**2,np.ones(n))-sums**2/n-np.correlate(block,axis)**2/ss
+                    denom = np.sqrt(np.maximum(0,power)*(residual@residual))
+                    corr = np.divide(np.correlate(block,residual),denom,out=np.full(181,np.nan),where=denom>1e-9)
+                    if not np.isfinite(corr).any():
+                        continue
+                    peak = np.nanargmax(corr)
+                    events.append(dict(att=i, width_s=width, channel=gas.lower(), start_s=j/2,
+                        q=source.mean(), lag=peak/2, r=corr[peak], boundary=bool(peak in (0,180))))
+    records = pd.DataFrame(events)
+    records["bin"] = np.digitize(records.q,[4.,4.5,5.,5.5])
+    bins, trends = [], []
+    for (width,gas), group in records.groupby(["width_s","channel"]):
+        for subset, g in (("all",group),("interior_peak",group[~group.boundary])):
+            slopes, ranks, shorter = [], [], []
+            for _, heat in g.groupby("att"):
+                slopes.append(linregress(heat.q,heat.lag).slope)
+                ranks.append(spearmanr(heat.q,heat.lag).statistic)
+                lo, hi = heat[heat.q<4], heat[heat.q>=4.5]
+                if len(lo) and len(hi):
+                    shorter.append(hi.lag.median() < lo.lag.median())
+            signs = np.array(list(product((-1,1), repeat=len(slopes))))
+            rho, rp = spearmanr(g.q,g.lag)
+            lr = linregress(g.q,g.lag)
+            trend = dict(width_s=width,channel=gas,subset=subset, rho=rho,rho_p=rp,
+                ols_slope=lr.slope,ols_p=lr.pvalue,mean_within_heat_slope=np.mean(slopes),
+                slope_signflip_p=np.mean(abs(signs@slopes)>=abs(np.sum(slopes))-1e-10),
+                rho_signflip_p=np.mean(abs(signs@ranks)>=abs(np.sum(ranks))-1e-10),
+                high_shorter_n=sum(shorter),paired_heats=len(shorter),high_shorter_fraction=np.mean(shorter))
+            trends.append(dict(**trend,n_windows=len(g),n_heats=g.att.nunique(), boundary_rate=g.boundary.mean()))
+            for b,label in enumerate(FLOW_BINS):
+                part = g[g.bin==b]
+                by_heat = part.groupby("att")[["q","lag","r"]].median()
+                bins.append(dict(**trend, flow_bin=label, n_windows=len(part), n_heats=len(by_heat),
+                    typical_q=by_heat.q.median(), lag_median=by_heat.lag.median(),lag_p25=by_heat.lag.quantile(.25),
+                    lag_p75=by_heat.lag.quantile(.75),typical_r=by_heat.r.median(),boundary_rate=part.boundary.mean()))
+    return pd.DataFrame(bins), trends
+
+
+def detrended(values, indices):
+    decay = np.exp(-2/30)
+    residuals = []
+    for run in np.split(np.asarray(values), np.flatnonzero(np.diff(indices)!=1)+1):
+        slow = lfilter([1-decay],[1,-decay],run,zi=[decay*run[0]])[0]
+        residuals.append(run-slow)
+    return np.concatenate(residuals)
+
+
+def paired_difference(values, reference):
+    delta = np.asarray(values)-reference
+    if not np.any(delta):
+        return dict(mean_delta=0.,wilcoxon_p=1.,paired_t_p=1.)
+    return dict(mean_delta=delta.mean(),wilcoxon_p=wilcoxon(delta).pvalue,
+                paired_t_p=ttest_1samp(delta,0).pvalue)
+
+
+def frozen_alignment(data, fits, folds):
+    rows = []
+    for d in data:
+        fold, fit = folds[d.att], fits[d.att,0]
+        idx = np.array(fold["detector_grid_indices"])
+        gas = [fit.co2(d.t[idx]),fit.co(d.t[idx]),d.y[idx]]
+        for model in ("Unaligned","D0_const","D1_plug","Quantile-PWL"):
+            if model=="Unaligned":
+                source = d.t
+            else:
+                spec = fold["models"][model]
+                if model=="Quantile-PWL":
+                    params = spec["curves"][1],spec["T_lag"]
+                else:
+                    params = spec["parameters"]
+                    if model=="D1_plug":
+                        params = Plug(**params)
+                source = _source(d,model,params)[0]
+            x = detrended(fit.o2(source[idx]),idx)
+            for channel, y in zip(GAS_CHANNELS,gas,strict=True):
+                rows.append(dict(att=d.att, model=model, channel=channel, n=len(idx),
+                    r=np.corrcoef(x,detrended(y,idx))[0,1]))
+    summary = []
+    for channel, group in pd.DataFrame(rows).groupby("channel"):
+        scores = group.pivot(index="att",columns="model",values="r")
+        for model in scores:
+            summary.append(dict(channel=channel, model=model,mean=scores[model].mean(),median=scores[model].median(),
+                vs_unaligned=paired_difference(scores[model],scores.Unaligned),
+                vs_fixed=paired_difference(scores[model],scores.D0_const)))
+    return dict(folds=rows,summary=summary,filter_time_s=30,step_s=2,reset="first row of contiguous frozen run")
+
+
+OPTICAL_FEATURES = ("visible","red","log_median","Na","K","PCA1","PLS1")
+OPTICAL_GRID = [(anchor,law,fraction,mix) for anchor in (10,25,40,55)
+    for law,fraction in (("constant",0.),("plug",.5),("plug",1.),("inverse",.5),("inverse",1.),
+                         ("optical_inverse",.5),("optical_inverse",1.)) for mix in (0,12)]
+
+
+def spectral_bands(intensity, wavelengths):
+    values = np.maximum(intensity.astype(float),0.)
+    def band(low,high):
+        return values[:,(wavelengths>=low)&(wavelengths<=high)]
+    return np.column_stack([band(400,700).mean(axis=1)/1e4,band(600,800).mean(axis=1)/1e4,
+        np.log1p(np.median(band(400,700),axis=1)),band(588,590).mean(axis=1)/1e4,
+        band(766,770).mean(axis=1)/1e4,band(450,500).mean(axis=1)/1e4,band(650,680).mean(axis=1)/1e4])
+
+
+def optical_design(t, volume, rate, bands, config):
+    """Receipt-row predictors. Frozen detector row selection is external to this function."""
+    anchor, law, fraction, mixing = config
+    if law=="plug":
+        end = t.searchsorted(t-(1-fraction)*anchor,side="right")-1
+        source = volume.searchsorted(volume[end.clip(0)]-fraction*anchor*4.74,side="right")-1
+        source = np.minimum(source,end)
+    else:
+        multiplier = 1.
+        if law=="optical_inverse":
+            multiplier = .75+.5*np.clip(np.log1p(1e4*bands[:,1])/np.log1p(65535),0,1)
+        tau = np.clip(anchor*(1-fraction+fraction*4.74/np.maximum(rate,.75)*multiplier),2,90)
+        arrival = np.maximum.accumulate(t+tau)
+        source = arrival.searchsorted(t,side="right")-1
+    if np.any(source>np.arange(len(t))):
+        raise ValueError("Optical source after detector receipt")
+    signal = bands[source.clip(0)].copy()
+    if mixing:
+        for j, decay in enumerate(np.exp(-np.diff(t)/mixing),1):
+            signal[j] = decay*signal[j-1]+(1-decay)*signal[j]
+    stage = volume/3400
+    return np.column_stack([np.ones(len(t)),stage,stage**2,signal])
+
+
+def optical_gains(moment, target):
+    """Standardize and estimate PCA/PLS directions using only the supplied training moments."""
+    cov = moment-moment[:,:,0,None]*moment[:,None,0,:]
+    spectral = cov[:,3:10,3:10]
+    scale = np.sqrt(np.maximum(1e-12,np.diagonal(spectral,axis1=1,axis2=2)))
+    pc = np.linalg.eigh(spectral/(scale[:,:,None]*scale[:,None,:]))[1][:,:,-1]
+    pls = cov[:,3:10,10+target]/scale
+    pls /= np.maximum(1e-12,np.linalg.norm(pls,axis=1)[:,None])
+    projection = np.zeros((len(moment),7,10,4))
+    projection[:,:,:3,:3] = np.eye(3)
+    projection[:,:5,3:8,3] = np.eye(5)
+    projection[:,5,3:,3] = pc/scale
+    projection[:,6,3:,3] = pls/scale
+    transpose = projection.swapaxes(-1,-2)
+    gram = transpose@moment[:,None,:10,:10]@projection
+    rhs = transpose@moment[:,None,:10,10+target,None]
+    return (projection@np.linalg.solve(gram+np.diag([1e-10,1e-5,1e-5,1e-5]),rhs))[...,0]
+
+
+def optical_validation(heats, mains, frames, folds):
+    from causal_q3_contract import causal_rows
+    from data_io_q2 import MODEL_DIR
+    blocks, moments = {}, {}
+    for h in heats:
+        i = h.att_idx
+        s, frame = mains[i], frames[i]
+        idx = np.array(folds[i]["detector_grid_indices"])
+        rows = s.row_id
+        native = s.t_phys
+        samples = native.searchsorted(idx*2.,side="right")-1
+        y = frame[list(GAS_CHANNELS.values())].to_numpy()[idx*4]
+        with np.load(MODEL_DIR/f"att{i:02}_{h.heat_no}_routeB.npz",allow_pickle=False) as z:
+            route = spectral_bands(z["reconstructed"][rows],h.wavelengths)
+        raw = spectral_bands(h.intensity[rows],h.wavelengths)
+        receipt = causal_rows(h.sequence[rows],h.intensity[rows],h.wavelengths,s.cum_o2,s.co2,s.co,
+                              Plug(2,0,0,4),np.zeros((6,2)))
+        flow = np.nan_to_num(receipt[:,9],nan=0.)
+        for arm,t,v,q,bands in (
+            ("offline",native,np.interp(native,frame.t_phys,frame.V_O2),np.interp(native,frame.t_phys,frame.q_O2),route),
+            ("train_receipt",receipt[:,3],s.cum_o2,flow,route),
+            ("test_receipt",receipt[:,3],s.cum_o2,flow,raw)):
+            design = np.stack([np.column_stack([optical_design(t,v,q,bands,params)[samples],y])
+                               for params in OPTICAL_GRID])
+            blocks[arm,i] = design
+            moments[arm,i] = design.swapaxes(1,2)@design/len(y)
+    results, summaries = [], []
+    fixed = np.array([law=="constant" for _,law,_,_ in OPTICAL_GRID])
+    for arm,train_arm,test_arm in (("strict","train_receipt","test_receipt"),("offline","offline","offline")):
+        for cohort, ids in (("all10",sorted(mains)),("without_heat5",sorted(mains.keys()-{5}))):
+            for j, channel in enumerate(GAS_CHANNELS):
+                key = dict(arm=arm,cohort=cohort,channel=channel)
+                paired = []
+                for test in ids:
+                    train = [i for i in ids if i!=test]
+                    validation = []
+                    for inner in train:
+                        inner_train = [moments[train_arm,i] for i in train if i!=inner]
+                        gains = optical_gains(np.mean(inner_train,axis=0),j)
+                        m = moments[test_arm,inner]
+                        errors = (np.einsum("kpi,kij,kpj->kp",gains,m[:,:10,:10],gains)
+                            -2*np.einsum("kpi,ki->kp",gains,m[:,:10,10+j])+m[:,10+j,10+j,None])
+                        validation.append(np.maximum(errors,0.))
+                    objective = np.mean(validation,axis=0)
+                    gains = optical_gains(np.mean([moments[train_arm,i] for i in train],axis=0),j)
+                    idx = np.array(folds[test]["detector_grid_indices"])
+                    scores = []
+                    for model, valid in (("fixed",fixed),("dynamic",~fixed)):
+                        k, feature = np.unravel_index(np.argmin(np.where(valid[:,None],objective,np.inf)),objective.shape)
+                        sample = blocks[test_arm,test][k]
+                        beta = gains[k,feature]
+                        pred, y = sample[:,:10]@beta, sample[:,10+j]
+                        rmse = np.mean((pred-y)**2)**.5
+                        r = np.corrcoef(detrended(pred,idx),detrended(y,idx))[0,1]
+                        results.append(dict(**key,att=test,train_ids=train,model=model,config=OPTICAL_GRID[k],
+                            feature=OPTICAL_FEATURES[feature],beta=beta.tolist(),inner_mse=objective[k,feature],
+                            n=len(y),rmse=rmse,r=r))
+                        scores.extend([rmse,r])
+                    paired.append(scores)
+                p = np.array(paired)
+                summaries.append(dict(**key,fixed_rmse=p[:,0].mean(),fixed_r=p[:,1].mean(),
+                    dynamic_rmse=p[:,2].mean(),dynamic_r=p[:,3].mean(),
+                    rmse_test=paired_difference(p[:,2],p[:,0]),r_test=paired_difference(p[:,3],p[:,1])))
+    return dict(folds=results,summary=summaries,configs=OPTICAL_GRID,features=OPTICAL_FEATURES,
+                selection="minimum inner equal-heat MSE",decision="constant comparator; dynamic sensitivity",
+                strict_held_out="raw native frame bands and receipt state; offline detector indices for scoring only")
 
 
 def synthetic_recovery(seeds=(17,31,53,79)):

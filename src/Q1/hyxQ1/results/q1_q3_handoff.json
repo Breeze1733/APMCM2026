@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "offline": "Evaluate each segment independently. No interpolation across gaps.",
-  "online": "CausalSpectralProjector.transform_frame accepts only the current native spectrum, wavelength grid and group.",
+  "offline": "Evaluate each segment independently on Q0 t_phys (seg 0) or segment-local physical_clock (seg 1). No interpolation across gaps.",
+  "online": "CausalSpectralProjector.transform_frame accepts only the current native spectrum, wavelength grid and group (zero Q0/t_phys dependency).",
   "fold_file": "q3_causal_demo_folds.npz",
   "fold_keys": "attNN_{group|shared}_{field}",
   "common_wl_range_nm": [
@@ -9,16 +9,28 @@
     1023.303
   ],
   "exported_arrays": "knots, coeff (mean then mode columns), score_sd, noise, native_wl_GROUP, bad_GROUP, train_ids, common_wl",
-  "timing": "Nominal seconds for Q1. Segment-relative O2 clock uses future PLC updates and is offline-only.",
+  "timing": "Offline Q1 surfaces use Q0 P0_IVS_Clock (seg 0) and segment-local physical_clock (seg 1); t_nominal and legacy t_o2_clock are retained for reference. Q0 timebase is strictly offline_only and excluded from Q3 online projection.",
+  "timebase_lineage": {
+    "source": "src/Q0/hyxQ0/results/q0_timebase_handoff.json",
+    "q0_handoff_sha256": "f4f7108bd4c15b7135db333ee71131213844c03f6deb52b5cb81eaa50286ad1c",
+    "q0_config": "q0c1-primitive2-band90-jump42-cow24-opt25",
+    "operational": "P0_IVS_Clock",
+    "offline_only": true,
+    "seg0_policy": "Q0 P0_IVS_Clock (exact SHA-verified read from q0_timebase_handoff.json)",
+    "seg1_policy": "segment-local physical_clock (independent after stop-blow breakpoint)",
+    "t_nominal_retained": true,
+    "t_o2_clock_retained": true,
+    "q3_causal_isolated": true
+  },
   "labels": "Observed gas series are eligible for supervised scoring. Retain valid zero measurements.",
   "score_units": "Native modal scores z * score_sd, with z the prior-whitened coordinates.",
   "source_fingerprints": {
-    "data_io.py": "ece46071214393105f63fb2144d54dc5081133c51a9d6750b0864cb465e3a830",
+    "data_io.py": "cc6735e944b9fac90155b252184e9ffb474c84f6e245c13d1956caf8918081d0",
     "anomalies.py": "bd43b21f73b6e6e0f66cab73f073ddc29297272eba662e204fbb76ca17d08563",
-    "reconstruct.py": "3e08d78446898472dc9d70b0da865511d229c43294b10ed14d4f0d31d5c0619d",
+    "reconstruct.py": "5b097e1a393483d209b63111f5f0580cc405170f16e93e68354c8c01f7a06538",
     "causal_q3.py": "246f6842db835a6db1cceb4b776f1714aaa3552beffa01cd6e7b8a6ca23349f1",
-    "validate.py": "42c2d1d222c3a4554b8480d2e699c056dc225bf49a18ced0ae505f9b26de4a99",
-    "run_q1.py": "6401928977f1e0eb4a33e2068a58898ccee68361eca7e2cd689e480707fcb845"
+    "validate.py": "5c1cfad5cfaacd83aba5aa8ad01b57d00619d614399a1f666a69ef7b7dcac38d",
+    "run_q1.py": "36a065681546c68f9bda4c0a085b76e66ed8157f324cc2fddb180b6abefe037f"
   },
   "targets": [
     {
@@ -27,6 +39,8 @@
       "group": "6B",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 763.7868924117485,
+      "seg0_t_nominal_s": 739.0,
       "source_sha256": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c"
     },
     {
@@ -35,6 +49,8 @@
       "group": "6B",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 740.3604776954068,
+      "seg0_t_nominal_s": 655.0,
       "source_sha256": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46"
     },
     {
@@ -43,6 +59,8 @@
       "group": "6B",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 750.6830278946346,
+      "seg0_t_nominal_s": 706.0,
       "source_sha256": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54"
     },
     {
@@ -51,6 +69,8 @@
       "group": "6B",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 770.4402881345862,
+      "seg0_t_nominal_s": 709.5,
       "source_sha256": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a"
     },
     {
@@ -59,6 +79,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 763.5480203488447,
+      "seg0_t_nominal_s": 375.5,
       "source_sha256": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59"
     },
     {
@@ -67,6 +89,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 752.2273501352837,
+      "seg0_t_nominal_s": 671.0,
       "source_sha256": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e"
     },
     {
@@ -75,6 +99,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 768.1780888121273,
+      "seg0_t_nominal_s": 717.0,
       "source_sha256": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5"
     },
     {
@@ -83,6 +109,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 746.5410061587825,
+      "seg0_t_nominal_s": 686.0,
       "source_sha256": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072"
     },
     {
@@ -91,6 +119,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 767.4969737959111,
+      "seg0_t_nominal_s": 729.0,
       "source_sha256": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56"
     },
     {
@@ -99,6 +129,8 @@
       "group": "6C",
       "co2_available": true,
       "co_available": true,
+      "seg0_t_phys_s": 785.3559845079716,
+      "seg0_t_nominal_s": 730.0,
       "source_sha256": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
     }
   ],
@@ -126,9 +158,9 @@
         "delta_6C_minus_6B_nm": 1.079125943630629
       },
       "fit_centroid_nm": {
-        "mean_6B": 588.5798236868943,
-        "mean_6C": 589.6470346133347,
-        "delta_6C_minus_6B_nm": 1.0672109264403389
+        "mean_6B": 588.57163115201,
+        "mean_6C": 589.6393617086036,
+        "delta_6C_minus_6B_nm": 1.067730556593574
       }
     },
     "K766": {
@@ -138,9 +170,9 @@
         "delta_6C_minus_6B_nm": 0.8649287152259149
       },
       "fit_centroid_nm": {
-        "mean_6B": 765.8899169154466,
-        "mean_6C": 766.7501809544933,
-        "delta_6C_minus_6B_nm": 0.8602640390466831
+        "mean_6B": 765.890976872405,
+        "mean_6C": 766.7495523167639,
+        "delta_6C_minus_6B_nm": 0.8585754443589622
       }
     },
     "K770": {
@@ -150,9 +182,9 @@
         "delta_6C_minus_6B_nm": 0.4077835829745027
       },
       "fit_centroid_nm": {
-        "mean_6B": 769.5691938229085,
-        "mean_6C": 769.9849214559044,
-        "delta_6C_minus_6B_nm": 0.41572763299598137
+        "mean_6B": 769.5691182310522,
+        "mean_6C": 769.9774226797059,
+        "delta_6C_minus_6B_nm": 0.40830444865366644
       }
     }
   },

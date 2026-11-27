@@ -224,7 +224,8 @@ def temporal(m, scores, t, seg, lam, route):
 
 def grid(m,route,wl):
     evaluate = evaluate_routeB if route=="B" else evaluate_routeA
-    return np.vstack([evaluate(m,m["t_nominal"][m["segment_id"]==s],wl,s)
+    t_axis = m["t_phys"] if "t_phys" in m else m["t_nominal"]
+    return np.vstack([evaluate(m,t_axis[m["segment_id"]==s],wl,s)
                       for s in np.unique(m["segment_id"])])
 
 
@@ -232,8 +233,9 @@ def certify_temporal_surface(m):
     """Preserve the smoothed nodal scores and certify all tensor-product controls."""
     n_limited = 0
     min_control = np.inf
+    t_axis = m["t_phys"] if "t_phys" in m else m["t_nominal"]
     for s in np.unique(m["segment_id"]):
-        t = m["t_nominal"][m["segment_id"] == s]
+        t = t_axis[m["segment_id"] == s]
         spline = BSpline(m[f"knots_t_{s}"], m[f"alpha_{s}"], 3, extrapolate=False)
         nodes = spline(t)
         derivs = spline.derivative()(t)
@@ -339,7 +341,7 @@ def confirmed_patches(work, ok, seg, s0, g):
 
 def _payload(wl,t,seg,flags,knots):
     ranges = [np.flatnonzero(seg==s)[[0,-1]] for s in np.unique(seg)]
-    return dict(wavelengths=wl,t_nominal=t,segment_id=seg,flags=flags,knots_w=knots,
+    return dict(wavelengths=wl,t_phys=t,segment_id=seg,flags=flags,knots_w=knots,
                 segment_ranges=np.asarray(ranges),common_grid_wl=COMMON)
 
 

@@ -226,6 +226,57 @@
         }
       }
     },
+    "Q0_Q1_offline_lineage": {
+      "status": "PASS",
+      "evidence": {
+        "verified_npz": 21,
+        "q0_sha256": "f4f7108bd4c15b7135db333ee71131213844c03f6deb52b5cb81eaa50286ad1c",
+        "exact_physical_axes": 10
+      }
+    },
+    "relations_LOHO": {
+      "status": "PASS",
+      "evidence": {
+        "rows": 48,
+        "folds": 480,
+        "common_observed_rows": 14835
+      }
+    },
+    "classic_response_statistics": {
+      "status": "PASS",
+      "evidence": {
+        "heats": 10,
+        "co2_peak_before_co": 10
+      }
+    },
+    "unconstrained_window_lags": {
+      "status": "PASS",
+      "evidence": {
+        "bin_rows": 90,
+        "windows_per_channel": {
+          "150": 174,
+          "120": 184,
+          "90": 194
+        },
+        "rejected_gap_spans": {
+          "150": 5,
+          "120": 5,
+          "90": 5
+        },
+        "free_fits": 18
+      }
+    },
+    "startup_onset_LOHO": {
+      "status": "PASS",
+      "evidence": {
+        "markers": 200,
+        "folds": 720,
+        "summaries": 80,
+        "att6_CO_gap": true,
+        "physical_low_flow_CO2": 10,
+        "physical_low_flow_CO": 1
+      }
+    },
     "stage_B_interventions": {
       "status": "PASS",
       "evidence": {
@@ -398,14 +449,14 @@
         "equal_heat_means": 32,
         "frozen_supports": 40,
         "primary_rmse": {
-          "C2_exp": 2.169854121394177,
+          "D0_const": 2.1688534762360128,
+          "D3_fallback_group": 2.0536365972894974,
+          "shared_delay_group_gain": 2.0455670351940336,
           "D2_lin": 2.168827169740754,
           "Quantile-PWL": 2.1671551254959893,
-          "D0_const": 2.1688534762360128,
-          "shared_delay_group_gain": 2.0455670351940336,
-          "stage_progress_only": 2.2118825496735632,
           "D1_plug": 2.170144504615826,
-          "D3_fallback_group": 2.0536365972894974
+          "stage_progress_only": 2.2118825496735632,
+          "C2_exp": 2.169854121394177
         },
         "D3_heats_reaching_3_percent": 0
       }
@@ -658,6 +709,16 @@
         "fields": 21
       }
     },
+    "frozen_alignment_and_nested_optical": {
+      "status": "PASS",
+      "evidence": {
+        "detector_rows": 2894,
+        "alignments": 120,
+        "nested_optical_folds": 228,
+        "poisoned_holdouts": 10,
+        "strict_prediction_vectors_bit_identical": 114
+      }
+    },
     "nested_timing/primary": {
       "status": "PASS",
       "evidence": {
@@ -767,29 +828,18 @@
     "figures": {
       "status": "PASS",
       "evidence": {
-        "fig_q2_01_all10_oxygen_curves.png": {
+        "fig_q2_01_all10_6curves_overlay.png": {
           "size": [
-            5310,
-            2730
+            4080,
+            2880
           ],
           "dpi": [
             299.9994,
             299.9994
           ],
-          "entropy": 0.6445048759571546
+          "entropy": 0.8678043546661814
         },
-        "fig_q2_02_all10_flue_gas_curves.png": {
-          "size": [
-            5310,
-            2730
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.717395966661585
-        },
-        "fig_q2_03_outlier_step_and_clock_diagnostics.png": {
+        "fig_q2_02_outlier_step_and_clock_diagnostics.png": {
           "size": [
             4380,
             2940
@@ -800,29 +850,29 @@
           ],
           "entropy": 1.3736580330378305
         },
-        "fig_q2_04_vo2_gas_relationships.png": {
+        "fig_q2_03_vo2_gas_relationships.png": {
           "size": [
             4740,
-            2700
+            3450
           ],
           "dpi": [
             299.9994,
             299.9994
           ],
-          "entropy": 0.6842483749175643
+          "entropy": 1.0356663218876148
         },
-        "fig_q2_05_dynamic_delay_tau_q.png": {
+        "fig_q2_04_dynamic_delay_tau_q.png": {
           "size": [
             4560,
-            3090
+            3840
           ],
           "dpi": [
             299.9994,
             299.9994
           ],
-          "entropy": 1.612574722431736
+          "entropy": 1.3991229579764712
         },
-        "fig_q2_06_validation_loho_synthetic_spectral.png": {
+        "fig_q2_05_validation_loho_synthetic_spectral.png": {
           "size": [
             4800,
             2550
@@ -831,117 +881,18 @@
             299.9994,
             299.9994
           ],
-          "entropy": 1.364619248678428
+          "entropy": 1.3644555457478729
         },
-        "heats/fig_q2_heat_01_6curves.png": {
+        "fig_q2_06_onset_and_alignment_validation.png": {
           "size": [
-            3240,
-            2280
+            4740,
+            2640
           ],
           "dpi": [
             299.9994,
             299.9994
           ],
-          "entropy": 0.5934035224682627
-        },
-        "heats/fig_q2_heat_02_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5806035141434835
-        },
-        "heats/fig_q2_heat_03_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5783061823986222
-        },
-        "heats/fig_q2_heat_04_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5895347429080315
-        },
-        "heats/fig_q2_heat_05_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.6002942491329686
-        },
-        "heats/fig_q2_heat_06_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.6308141049522706
-        },
-        "heats/fig_q2_heat_07_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5933676044365989
-        },
-        "heats/fig_q2_heat_08_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5790491587798561
-        },
-        "heats/fig_q2_heat_09_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.565206964183912
-        },
-        "heats/fig_q2_heat_10_6curves.png": {
-          "size": [
-            3240,
-            2280
-          ],
-          "dpi": [
-            299.9994,
-            299.9994
-          ],
-          "entropy": 0.5712978315301617
+          "entropy": 0.548145088129248
         }
       }
     },
@@ -964,21 +915,23 @@
           "results/q2_validation_summary.json",
           "results/q2_independent_verification.json",
           "results/q2_reconstruction_metrics.csv",
-          "figures/fig_q2_03_outlier_step_and_clock_diagnostics.png",
+          "figures/fig_q2_02_outlier_step_and_clock_diagnostics.png",
           "results/q2_continuous_curves_all_heats.csv",
-          "figures/heats/",
-          "figures/fig_q2_01_all10_oxygen_curves.png",
-          "figures/fig_q2_02_all10_flue_gas_curves.png",
+          "figures/fig_q2_01_all10_6curves_overlay.png",
+          "results/q2_relations_loho_summary.csv",
           "results/q2_mechanisms_summary.csv",
           "results/q2_mechanisms_summary.json",
-          "figures/fig_q2_04_vo2_gas_relationships.png",
+          "figures/fig_q2_03_vo2_gas_relationships.png",
           "results/q2_delay_table.csv",
-          "figures/fig_q2_05_dynamic_delay_tau_q.png",
+          "results/q2_delay_unconstrained_bins.csv",
+          "figures/fig_q2_04_dynamic_delay_tau_q.png",
           "results/q2_delay_models_loho.csv",
-          "results/q2_validation_summary.json",
-          "figures/fig_q2_06_validation_loho_synthetic_spectral.png",
+          "results/q2_onset_response.csv",
+          "figures/fig_q2_06_onset_and_alignment_validation.png",
+          "figures/fig_q2_05_validation_loho_synthetic_spectral.png",
           "results/q2_q3_handoff.json",
           "requirements.txt",
+          "../../Q0/hyxQ0/results/q0_timebase_handoff.json",
           "../../Q1/hyxQ1/README.md"
         ],
         "reviewed_write_destinations": {
@@ -991,9 +944,13 @@
               "temp -> dest",
               "tmp -> path"
             ],
-            "NamedTemporaryFile": [
-              "cache",
-              "dest.parent"
+            "unlink": [
+              "temp",
+              "tmp"
+            ],
+            "open": [
+              "temp w",
+              "tmp wb"
             ],
             "dump": [
               "stream"
@@ -1017,15 +974,12 @@
               "path.parent"
             ],
             "save": [
+              "OVERVIEWS[0]",
+              "OVERVIEWS[1]",
               "OVERVIEWS[2]",
               "OVERVIEWS[3]",
               "OVERVIEWS[4]",
-              "OVERVIEWS[5]",
-              "OVERVIEWS[int(gas)]",
-              "f'heats/fig_q2_heat_{s.att:02d}_6curves.png'"
-            ],
-            "NamedTemporaryFile": [
-              "path.parent"
+              "OVERVIEWS[5]"
             ],
             "replace": [
               "temp -> path"
@@ -1033,8 +987,11 @@
             "unlink": [
               "temp"
             ],
+            "open": [
+              "temp wb"
+            ],
             "savefig": [
-              "temp"
+              "stream"
             ]
           },
           "reconstruct_q2.py": {},
@@ -1055,19 +1012,22 @@
             ],
             "write_csv": [
               "TABLE_NAMES[0]",
+              "TABLE_NAMES[10]",
               "TABLE_NAMES[1]",
               "TABLE_NAMES[2]",
               "TABLE_NAMES[4]",
-              "TABLE_NAMES[5]"
-            ],
-            "NamedTemporaryFile": [
-              "path.parent"
+              "TABLE_NAMES[5]",
+              "TABLE_NAMES[8]",
+              "TABLE_NAMES[9]"
             ],
             "replace": [
               "temp -> path"
             ],
             "unlink": [
               "temp"
+            ],
+            "open": [
+              "temp w"
             ],
             "dump": [
               "stream"
@@ -1087,5 +1047,5 @@
   },
   "failures": [],
   "n_failures": 0,
-  "elapsed_seconds": 110.99143270000059
+  "elapsed_seconds": 163.8025931000011
 }

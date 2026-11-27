@@ -7,7 +7,7 @@ has been fixed. A prediction can be issued even if its label is never observed.
 import hashlib
 import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+import os
 
 import numpy as np
 from numba import njit
@@ -187,7 +187,7 @@ def _offline(s,f,p):
     return arrays
 
 
-def build_handoff(heats,segments,fits,folds):
+def build_handoff(heats,segments,fits,folds,lineage):
     """Publish local, content-addressed offline arrays then atomically replace the contract."""
     cache=CACHE/"handoff"
     cache.mkdir(parents=True,exist_ok=True)
@@ -197,7 +197,8 @@ def build_handoff(heats,segments,fits,folds):
     if set(checks)!=set(by_id) or set(folds)!=set(by_id) or set(by_id)!=set(range(1,11)):
         raise ValueError("Expected the ten Q1 holdouts")
     contract=dict(schema_version=1,provenance=dict(q1_contract=str(Q1_HANDOFF.relative_to(ROOT)),
-        q1_sha256=_digest(Q1_HANDOFF),source_sha256={i:h.provenance["source_sha256"] for i,h in by_id.items()},
+        upstream_lineage=lineage, q1_sha256=_digest(Q1_HANDOFF),
+        source_sha256={i:h.provenance["source_sha256"] for i,h in by_id.items()},
         module_sha256={p.name:_digest(p) for p in (PACKAGE/"scripts").glob("*q2.py")
                        if p.name != "verify_q2.py"},
         units=dict(time="s",volume="m3",flow="m3/s"),row_id_base=0),
@@ -240,20 +241,27 @@ def build_handoff(heats,segments,fits,folds):
             contract["causality_checks"].append(prefix_replay(h,p,beta))
             for s in (s for s in segments if s.att==i):
                 arrays=_offline(s,fits[i,s.segment_id],p)
-                with NamedTemporaryFile(dir=cache,suffix=".npz",delete=False) as stream:
-                    np.savez_compressed(stream,**arrays)
-                    tmp=Path(stream.name)
-                digest=_digest(tmp)
-                path=cache/f"att{i:02}_seg{s.segment_id}_{digest[:16]}.npz"
-                tmp.replace(path)
+                stem = cache / f"att{i:02}_seg{s.segment_id}.npz"
+                tmp = stem.with_name(f"{stem.name}.tmp.{os.getpid()}")
+                try:
+                    with open(tmp, "wb") as stream:
+                        np.savez_compressed(stream, **arrays)
+                    digest = _digest(tmp)
+                    path = cache / f"att{i:02}_seg{s.segment_id}_{digest[:16]}.npz"
+                    tmp.replace(path)
+                finally:
+                    tmp.unlink(missing_ok=True)
                 contract["offline_training_assets"]["segments"].append(dict(att=i,segment_id=s.segment_id,
                     path=str(path.relative_to(ROOT)),sha256=digest,fields=list(arrays),rows=len(s.row_id),
                     break_increment_m3=s.break_increment))
     dest=PACKAGE/"results/q2_q3_handoff.json"
     dest.parent.mkdir(parents=True,exist_ok=True)
-    with NamedTemporaryFile(dir=dest.parent,suffix=".tmp",mode="w",encoding="utf8",delete=False) as stream:
-        json.dump(contract,stream,indent=2,allow_nan=False)
-        temp=Path(stream.name)
-    temp.replace(dest)
+    temp = dest.with_name(f"{dest.name}.tmp.{os.getpid()}")
+    try:
+        with open(temp, "w", encoding="utf8") as stream:
+            json.dump(contract, stream, indent=2, allow_nan=False)
+        temp.replace(dest)
+    finally:
+        temp.unlink(missing_ok=True)
     return contract
 

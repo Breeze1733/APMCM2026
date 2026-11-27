@@ -1,7 +1,7 @@
 """Render the continuous trajectories and C2 validation at 300 DPI."""
 from dataclasses import replace
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+import os
 import warnings
 
 import matplotlib
@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 import numpy as np
-from scipy.integrate import cumulative_trapezoid
 
 from data_io_q2 import PACKAGE
 from delay_q2 import Plug, Transport
@@ -21,14 +20,14 @@ from validate_q2 import SCENARIOS, delay_lookup, run_validation
 
 FIGURES = PACKAGE / "figures"
 OVERVIEWS = (
-    "fig_q2_01_all10_oxygen_curves.png",
-    "fig_q2_02_all10_flue_gas_curves.png",
-    "fig_q2_03_outlier_step_and_clock_diagnostics.png",
-    "fig_q2_04_vo2_gas_relationships.png",
-    "fig_q2_05_dynamic_delay_tau_q.png",
-    "fig_q2_06_validation_loho_synthetic_spectral.png",
+    "fig_q2_01_all10_6curves_overlay.png",
+    "fig_q2_02_outlier_step_and_clock_diagnostics.png",
+    "fig_q2_03_vo2_gas_relationships.png",
+    "fig_q2_04_dynamic_delay_tau_q.png",
+    "fig_q2_05_validation_loho_synthetic_spectral.png",
+    "fig_q2_06_onset_and_alignment_validation.png",
 )
-FIGURE_NAMES = (*[f"heats/fig_q2_heat_{att:02d}_6curves.png" for att in range(1, 11)], *OVERVIEWS)
+FIGURE_NAMES = OVERVIEWS
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 9.5, "axes.titlesize": 10.5,
@@ -63,13 +62,13 @@ MODELS = {
 def save(fig, name):
     path = FIGURES / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, suffix=".png", delete=False) as stream:
-        temp = Path(stream.name)
+    temp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
     try:
         with warnings.catch_warnings():
             warnings.filterwarnings("error", message=r"Glyph .* missing from font")
             warnings.filterwarnings("error", message=r"constrained_layout not applied.*")
-            fig.savefig(temp, dpi=300)
+            with open(temp, "wb") as stream:
+                fig.savefig(stream, dpi=300, format="png")
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
@@ -87,110 +86,65 @@ def line(color, label, **kwargs):
     return Line2D([], [], color=color, label=label, **kwargs)
 
 
-def time_figure_header(fig, title, handles):
-    fig.get_layout_engine().set(rect=(.012, 0, .976, .924))
-    fig.suptitle(title, y=.99)
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .958),
-               ncols=len(handles), frameon=False)
+OVERLAY_SERIES = (
+    ("q_O2", "O2 flow (q_O2)", "m³/s"),
+    ("V_O2", "Cumulative O2 (V_O2)", "m³"),
+    ("q_CO2", "CO2 flow (q_CO2)", "m³/s"),
+    ("Q_CO2", "Cumulative CO2 (Q_CO2)", "m³"),
+    ("q_CO", "CO flow (q_CO)", "m³/s"),
+    ("Q_CO", "Cumulative CO (Q_CO)", "m³"),
+)
 
 
 def timed_data(segments):
     offset = 0.
     for s in segments:
         yield s, offset
-        offset += s.t_phys[-1] + 8
+        offset += s.t_phys[-1] + 8.
 
 
-def raw_series(s, name):
-    t = s.t_phys
-    if name == "V_O2":
-        return t, s.cum_o2
-    if name == "q_O2":
-        u = s.clock.updates
-        dt = s.clock.dt
-        a, b = t[u[:-1]], t[u[1:]]
-        return ((a + b) / 2)[s.clock.single], (np.diff(s.cum_o2[u]) / dt)[s.clock.single]
-    raw = s.co2 if "CO2" in name else s.co
-    if name.startswith("Q_"):
-        raw = cumulative_trapezoid(raw, t, initial=0.)
-    return t, raw
-
-
-def time_panel(ax, run, segments, names, raw=True, overview=False):
-    for s, offset in timed_data(segments):
-        frame = run.trajectories[s.att, s.segment_id]
-        for name in names:
-            color = SERIES[name][2]
-            if raw:
-                t, y = raw_series(s, name)
-                ax.scatter(t + offset, y, color=COLORS["raw"] if len(names) == 1 else color,
-                           alpha=.36 if overview else .48, s=2.3 if overview else 4, linewidths=0)
-            values = frame[name].where(frame["observed_mask"])
-            ax.plot(frame["t_phys"] + offset, values, color=color, linewidth=1.05 if overview else 1.6)
-        t = s.t_phys + offset
-        for i in np.flatnonzero(s.gap_after):
-            ax.axvspan(t[i], t[i + 1], color=COLORS["gap"], alpha=.20, linewidth=0)
-        if "q_O2" in names:
-            jump_times = t[s.clock.updates[1:][s.clock.jump]]
-            ax.plot(jump_times, np.full_like(jump_times, .94), ls="", marker="|", markersize=4,
-                    transform=ax.get_xaxis_transform(), color=COLORS["gap"], clip_on=True)
-        if s.segment_id:
-            ax.axvline(offset - 4, color=COLORS["gap"], linestyle="--", linewidth=.9)
-    ax.margins(x=.025)
-
-
-def heat_plot(run, segments):
-    s = segments[0]
-    fig, axes = plt.subplots(3, 2, figsize=(10.8, 7.6), sharex=True, layout="constrained")
-    for ax, (name, (title, units, _)) in zip(axes.flat, SERIES.items(), strict=True):
+def all10_curves_overlay(run, heats):
+    fig, axes = plt.subplots(3, 2, figsize=(13.6, 9.6), sharex=True, layout="constrained")
+    common_end = min(run.trajectories[att, 0]["t_phys"].iloc[-1] for att in heats)
+    t_grid = np.arange(0., common_end + 1e-9, .5)
+    att6 = heats[6][0]
+    gap_spans = [(att6.t_phys[i], att6.t_phys[i + 1]) for i in np.flatnonzero(att6.gap_after)]
+    for ax, (name, title, units) in zip(axes.flat, OVERLAY_SERIES, strict=True):
         panel(ax, title, y=units)
-        time_panel(ax, run, segments, (name,))
-    if len(segments) == 2:
-        first_tail_row = segments[1].row_id[0]
-        label = (f"Physical time (s). Tail offset for display after seg 0 | 1 "
-                 f"(rows {first_tail_row - 1} | {first_tail_row}).")
-    else:
-        label = TIME_LABEL
-    fig.supxlabel(label, fontsize=9.5)
-    handles = [
-        line(COLORS["raw"], "Observed / discrete integral", marker="o", ls="", markersize=3),
-        line("#333333", "R1 continuous", lw=1.7),
-    ]
-    if len(segments) == 2:
-        handles.append(line(COLORS["gap"], "seg 0 | 1", ls="--"))
-    if any(s.gap_after):
-        handles.append(Patch(color=COLORS["gap"], alpha=.20, label="Masked gap (rows 192 | 193 | 194)"))
-    if any(s.clock.jump):
-        handles.append(line(COLORS["gap"], "Large oxygen update", marker="|", ls=""))
-    time_figure_header(fig, f"Q2 Continuous Oxygen and Flue-Gas Curves | Att {s.att:02d} | {s.heat_no}",
-                       handles)
-    save(fig, f"heats/fig_q2_heat_{s.att:02d}_6curves.png")
-
-
-def overview(run, heats, gas=False):
-    fig, axes = plt.subplots(4, 5, figsize=(17.7, 9.1), layout="constrained")
-    title = "Flue-Gas Flow and Cumulative Volume" if gas else "Oxygen Flow and Cumulative Volume"
-    groups = (("q_CO2", "q_CO"), ("Q_CO2", "Q_CO")) if gas else (("q_O2",), ("V_O2",))
-    for i, segments in enumerate(heats.values()):
-        s = segments[0]
-        top, col = 2 * (i // 5), i % 5
-        for j, names in enumerate(groups):
-            ax = axes[top + j, col]
-            text = f"Att {s.att:02d} | {s.heat_no}" if j == 0 else ""
-            panel(ax, text, y=SERIES[names[0]][1] if col == 0 else None)
-            time_panel(ax, run, segments, names, overview=True)
-            if j == 0:
-                ax.tick_params(labelbottom=False)
-    handles = ([line(COLORS["co2"], "CO2"), line(COLORS["co"], "CO"),
-                line(COLORS["raw"], "Observed / discrete integral", marker="o", ls="", markersize=3)] if gas else
-               [line(COLORS["o2"], "R1 continuous"),
-                line(COLORS["raw"], "Observed / single tick", marker="o", ls="", markersize=3),
-                line(COLORS["gap"], "Large update", marker="|", ls="")])
-    handles.extend([line(COLORS["gap"], "seg 0 | 1", ls="--"),
-                    Patch(color=COLORS["gap"], alpha=.2, label="Masked gap")])
-    time_figure_header(fig, f"Q2 {title} Across All 10 Heats", handles)
-    fig.supxlabel(OVERVIEW_TIME_LABEL, fontsize=9.5)
-    save(fig, OVERVIEWS[int(gas)])
+        for lo, hi in gap_spans:
+            ax.axvspan(lo, hi, color=COLORS["gap"], alpha=.14, linewidth=0, zorder=0)
+        stacked = []
+        for att, segments in heats.items():
+            color = HEAT_COLORS[att - 1]
+            for s, offset in timed_data(segments):
+                frame = run.trajectories[s.att, s.segment_id]
+                t = frame["t_phys"].to_numpy()
+                y = frame[name].where(frame["observed_mask"]).to_numpy(dtype=float)
+                if s.segment_id == 0:
+                    ax.plot(t, y, color=color, linewidth=1.15, alpha=.80, zorder=2)
+                    stacked.append(np.interp(t_grid, t, y, left=np.nan, right=np.nan))
+                else:
+                    ax.plot(t + offset, y, color=color, linestyle="--", linewidth=1.20, alpha=.88, zorder=3)
+                    ax.scatter(t[0] + offset, y[0], color=color, s=13, zorder=4)
+        matrix = np.asarray(stacked, dtype=float)
+        valid = np.sum(np.isfinite(matrix), axis=0) >= 9
+        median = np.full(len(t_grid), np.nan)
+        median[valid] = np.nanmedian(matrix[:, valid], axis=0)
+        ax.plot(t_grid, median, color="#1E242B", linewidth=2.05, zorder=5)
+        ax.margins(x=.02)
+    handles = [line(HEAT_COLORS[att - 1], f"Att {att:02d} ({segments[0].heat_no})", lw=1.6)
+               for att, segments in heats.items()]
+    handles.extend([
+        line("#1E242B", "10-heat median (seg 0)", lw=2.2),
+        line("#444444", "Post-break seg 1 (dashed)", ls="--", lw=1.4),
+    ])
+    fig.get_layout_engine().set(rect=(.01, 0, .99, .895))
+    fig.suptitle("Q2 Continuous Oxygen and Flue-Gas Trajectories Overlaid Across All 10 Heats", y=.985)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .958),
+               ncols=6, frameon=False, fontsize=8.1, columnspacing=1.0, handlelength=1.8)
+    fig.supxlabel("Physical time t_phys (s). Dashed tails show Att 05 / 07 post-break seg 1 offset by +8 s; pink shading marks Att 06 masked gap.",
+                  fontsize=9.2)
+    save(fig, OVERVIEWS[0])
 
 
 def reconstruction_diagnostics(run, heats):
@@ -288,28 +242,37 @@ def reconstruction_diagnostics(run, heats):
         ax.scatter(s.t_phys[use], raw[use], s=9, color=COLORS["raw"], label="Raw")
         ax.plot(t, getattr(run.fits[8, 0], gas)(t), color=color, label="R1 continuous")
         ax.legend(loc="upper left", frameon=False)
-    save(fig, OVERVIEWS[2])
+    save(fig, OVERVIEWS[1])
 
 
 def mechanism_plot(run, heats):
-    fig = plt.figure(figsize=(15.8, 9.0), layout="constrained")
-    spec = fig.add_gridspec(3, 4)
-    axes = [fig.add_subplot(spec[j, k]) for j in range(2) for k in range(4)]
-    slope, pvalues = fig.add_subplot(spec[2, :2]), fig.add_subplot(spec[2, 2:])
-    fig.suptitle("Q2 Oxygen and Gas Relationships on Matched Source-Time Support")
+    fig = plt.figure(figsize=(15.8, 11.5), layout="constrained")
+    spec = fig.add_gridspec(4, 4, height_ratios=[1,.66,1,1])
+    axes = [fig.add_subplot(spec[j,k]) for j in (0,2) for k in range(4)]
+    slope, pvalues = fig.add_subplot(spec[3, :2]), fig.add_subplot(spec[3, 2:])
+    fig.suptitle("Oxygen-response curves across heats and source-time mechanisms")
     s, m, f = heats[1][0], run.mechanisms[0], run.fits[1, 0]
     v = m["V_src"]
     origin, end = f.o2.volume(s.t_phys[[0, -1]])
     boundaries = [origin + 450, origin + .85 * (end - origin)]
     stage = _stage(v, origin, end - origin)
-    for ax, name in zip(axes[:4], m["unaligned"], strict=True):
-        pretty = dict(q_co2="q_CO2", q_co="q_CO", Q_co2="Q_CO2", Q_co="Q_CO")[name]
-        corr = m["correlations"][name]
-        panel(ax, f"Att 01 | {pretty}", "V_O2 (m3)", "m3/s" if name[0] == "q" else "m3")
-        for which, color in (("unaligned", COLORS["raw"]), ("aligned", COLORS["main"])):
-            ax.plot(v, m[which][name], color=color, lw=1.15,
-                    label=f"{which.capitalize()} r = {corr[which]:.2f}")
-        ax.legend(loc="best", frameon=False)
+    response = run.summary["relations"]
+    for j, (ax, target) in enumerate(zip(axes, ("q_CO2","q_CO","Q_CO2","Q_CO"))):
+        panel(ax, target, "Incremental oxygen (m³)", "m³/s" if j<2 else "m³")
+        for i in heats:
+            frame = run.trajectories[i,0]
+            x = frame.V_O2-frame.V_O2.iloc[0]
+            ax.plot(x, frame[target].where(frame.observed_mask), color=COLORS["raw"], alpha=.35, lw=.8)
+        curve = [r for r in response["primary_curve"] if r["x"]<=3300]
+        ax.plot([r["x"] for r in curve],[r[target] for r in curve],color=COLORS["main"],label="Heat median")
+        ax.set_xlim(0,3300)
+        ax.legend(frameon=False)
+        bar = fig.add_subplot(spec[1,j])
+        scores = {r["model"]:r["macro_mae"] for r in response["summary"] if r["target"]==target and r["dx"]==100}
+        labels = ["Oxygen","Integral","Time","Affine"]
+        bar.bar(labels,[scores[k] for k in ("oxygen_curve","integrated_oxygen_curve","time_curve","oxygen_affine")],
+                color=[COLORS["main"],COLORS["teal"],COLORS["raw"],COLORS["baseline"]])
+        panel(bar,"Held-out heat MAE",None,"m³/s" if j<2 else "m³")
     for ax, title, y, observed, fit in (
         (axes[4], "Source carbon flux", "q_C,gas x Jacobian (m3/s)", m["q_C_gas"] * m["jacobian"],
          m["decomposition"]["carbon_source_fit"]),
@@ -357,12 +320,12 @@ def mechanism_plot(run, heats):
                                  markerfacecolor="none")], loc="upper center", ncols=2, frameon=False)
     for ax in (slope, pvalues):
         ax.set(xticks=list(heats), xlim=(.52, 10.48))
-    save(fig, OVERVIEWS[3])
+    save(fig, OVERVIEWS[2])
 
 
 def delay_plot(run):
-    fig = plt.figure(figsize=(15.2, 10.3), layout="constrained")
-    spec = fig.add_gridspec(3, 3)
+    fig = plt.figure(figsize=(15.2, 12.8), layout="constrained")
+    spec = fig.add_gridspec(4, 3)
     tau, dynamic = fig.add_subplot(spec[0, :2]), fig.add_subplot(spec[0, 2])
     matched, counts, v_eff = [fig.add_subplot(spec[1, j]) for j in range(3)]
     other_profiles = [fig.add_subplot(spec[2, j]) for j in range(3)]
@@ -432,7 +395,21 @@ def delay_plot(run):
         ("tau(4.74) (s)", "tau(4.35) - tau(4.74) (s)", "tau(2.35) (s)"), (None, 0, None), strict=True,
     ):
         profile(ax, profiles[key], title, xlabel, zero)
-    save(fig, OVERVIEWS[4])
+    for j, gas in enumerate(("co2","co","combined")):
+        ax = fig.add_subplot(spec[3,j])
+        rows = [r for r in run.summary["unconstrained_lag"]["bins"] if r["width_s"]==150
+                and r["subset"]=="all" and r["channel"]==gas and r["n_windows"]]
+        for r in rows:
+            x, y = r["typical_q"], r["lag_median"]
+            ax.errorbar(x,y,yerr=[[y-r["lag_p25"]],[r["lag_p75"]-y]],fmt="o",color=COLORS["co"],capsize=4)
+            ax.annotate(f'{r["n_windows"]} / {r["boundary_rate"]:.0%}',(x,y),xytext=(0,10),
+                        textcoords="offset points",ha="center",fontsize=8)
+        q_obs = np.linspace(3.4,4.85,100)
+        ax.plot(q_obs,p.tau(q_obs),color=COLORS["main"],label="D1 steady")
+        ax.legend(frameon=False)
+        ax.set(xlim=(3.3,5.),ylim=(0,91))
+        panel(ax,f"{gas.upper()} | windows / endpoint hits","Window mean oxygen (m³/s)","Lag and heat IQR (s)")
+    save(fig, OVERVIEWS[3])
 
 
 def validation_plot(run):
@@ -517,6 +494,47 @@ def validation_plot(run):
               color=COLORS["main"], s=24, zorder=3, label="Observed peak")
     f.set_ylim(0, f.get_ylim()[1] * 1.22)
     f.legend(loc="upper right", frameon=False)
+    save(fig, OVERVIEWS[4])
+
+
+def onset_alignment_plot(run):
+    fig, axes = plt.subplots(2,3,figsize=(15.8,8.8),layout="constrained")
+    fig.suptitle("Startup response and held-out delay validation")
+    for ax, gas in zip(axes[0,:2], ("CO2","CO")):
+        rows = [r for r in run.summary["onset"]["folds"] if r["gas"]==gas and r["cohort"]=="all10"
+                and r["threshold"]==1 and r["persistence"]==3]
+        for j,clock in enumerate(("t_phys","t_nominal")):
+            folds = sorted((r for r in rows if r["clock"]==clock),key=lambda r:r["att"])
+            for k, key in enumerate(("dose_prediction","constant_prediction")):
+                errors = [abs(r[key]-r["onset_s"]) for r in folds]
+                x = 3*j+k
+                ax.scatter(x+np.linspace(-.12,.12,10),errors,s=12,color=COLORS["raw"],alpha=.65)
+                ax.scatter(x,np.mean(errors),marker="D",color=COLORS["main"],s=28)
+                for idx, marker, color in ((4,"^",COLORS["co"]),(5,"s",COLORS["purple"])):
+                    ax.scatter(x+(idx-4.5)*.0267,errors[idx],marker=marker,color=color,s=22)
+        ax.set_xticks([0,1,3,4],["Dose","Time","Dose","Time"])
+        panel(ax,f"{gas} | startup","Physical clock               Nominal clock","Absolute error (s)")
+        ax.legend(handles=[line(COLORS["main"],"Mean",marker="D",ls=""),
+                           line(COLORS["co"],"Att 5",marker="^",ls=""),
+                           line(COLORS["purple"],"Att 6 (CO gap)",marker="s",ls="")],frameon=False)
+    ax = axes[0,2]
+    for gas,color in zip(("CO2","CO","Combined"),(COLORS["co2"],COLORS["co"],COLORS["teal"])):
+        stats = {r["model"]:r["mean"] for r in run.summary["frozen_alignment"]["summary"] if r["channel"]==gas}
+        ax.plot(["Unaligned","Fixed","Plug","PWL"],[stats[m] for m in ("Unaligned","D0_const","D1_plug","Quantile-PWL")],
+                marker="o",label=gas,color=color)
+    ax.axhline(0,lw=.7,color=COLORS["raw"])
+    ax.legend(frameon=False)
+    panel(ax,"Frozen detector support",None,"Mean detrended Pearson r")
+    for ax,gas in zip(axes[1],("CO2","CO","Combined")):
+        for j, cohort in enumerate(("all10","without_heat5")):
+            rows = [r for r in run.summary["optical_delay"]["folds"] if r["arm"]=="strict"
+                    and r["cohort"]==cohort and r["channel"]==gas]
+            for i in sorted({r["att"] for r in rows}):
+                by_model = {r["model"]:r["rmse"] for r in rows if r["att"]==i}
+                ax.plot([3*j,3*j+1],[by_model["fixed"],by_model["dynamic"]],marker=".",lw=1,
+                        color=HEAT_COLORS[i-1],alpha=.75)
+        ax.set_xticks([0,1,3,4],["Fixed","Dynamic","Fixed","Dynamic"])
+        panel(ax,f"{gas} | receipt-time spectra","All 10 heats                  Without Att 5","Held-out RMSE (m³/s)")
     save(fig, OVERVIEWS[5])
 
 
@@ -524,14 +542,12 @@ def render_figures(run):
     heats = {}
     for s in run.segments:
         heats.setdefault(s.att, []).append(s)
-    for segments in heats.values():
-        heat_plot(run, segments)
-    overview(run, heats)
-    overview(run, heats, gas=True)
+    all10_curves_overlay(run, heats)
     reconstruction_diagnostics(run, heats)
     mechanism_plot(run, heats)
     delay_plot(run)
     validation_plot(run)
+    onset_alignment_plot(run)
 
 
 if __name__ == "__main__":

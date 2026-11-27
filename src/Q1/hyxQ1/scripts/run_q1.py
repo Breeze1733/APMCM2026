@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 import threading
 from time import perf_counter
 
@@ -46,14 +45,13 @@ class MemorySampler:
 
 def atomic_file(path,binary,writer):
     options = {} if binary else dict(encoding="utf-8",newline="")
-    with NamedTemporaryFile(dir=path.parent,mode="wb" if binary else "w",delete=False,**options) as stream:
-        name = Path(stream.name)
-        try:
+    name = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        with open(name,"wb" if binary else "w",**options) as stream:
             writer(stream)
-            stream.close()
-            os.replace(name,path)
-        finally:
-            name.unlink(missing_ok=True)
+        os.replace(name,path)
+    finally:
+        name.unlink(missing_ok=True)
 
 
 def dump_json(path,value):
@@ -61,7 +59,12 @@ def dump_json(path,value):
 
 
 def save_model(h,m,route,tag):
-    m.update(t_o2_clock=h.t_o2_clock,sequence=h.sequence,interval_quality_flags=h.interval_quality_flags,
+    m.update(t_nominal=h.t_nominal,t_phys=h.t_phys,t_phys_lo=h.t_phys_lo,t_phys_hi=h.t_phys_hi,
+             t_o2_clock=h.t_o2_clock,time_axis="t_phys",
+             q0_config=h.q0_timebase_meta["config"],
+             q0_operational=h.q0_timebase_meta["operational"],
+             q0_handoff_sha256=h.q0_timebase_meta["q0_handoff_sha256"],
+             sequence=h.sequence,interval_quality_flags=h.interval_quality_flags,
              att_idx=h.att_idx,heat_no=h.heat_no,source_sha256=h.provenance["source_sha256"],
              schema_version=2,degree=3,route=route)
     path = MODELS/f"att{h.att_idx:02d}_{h.heat_no}_{tag}.npz"
@@ -74,12 +77,12 @@ def save_model(h,m,route,tag):
         for s in np.unique(h.segment_id):
             rows = h.segment_id==s
             for wl,key in ((h.wavelengths,"reconstructed"),(COMMON,"common_grid_I")):
-                pred = evaluate(disk,h.t_nominal[rows],wl,s)
+                pred = evaluate(disk,h.t_phys[rows],wl,s)
                 err = max(err,float(np.max(abs(pred-disk[key][rows]))))
             # Segment membership is part of the evaluator contract.
             bounds = disk[f"knots_t_{s}"][[0,-1]]
             if route=="B":
-                t = h.t_nominal[rows]
+                t = h.t_phys[rows]
                 mid = evaluate(disk,(t[:-1]+t[1:])/2,(h.wavelengths[:-1]+h.wavelengths[1:])/2,s)
                 assert np.isfinite(mid).all() and mid.min() >= -1e-9
                 midpoint_min = min(midpoint_min,float(mid.min()))
@@ -136,7 +139,7 @@ def passes(gates):
 def prepare_comparison(h):
     """Share one spatial fit per dataset across the three temporal settings."""
     started = perf_counter()
-    args = h.intensity,h.wavelengths,h.t_nominal,h.segment_id
+    args = h.intensity,h.wavelengths,h.t_phys,h.segment_id
     prepared = prepare(h.intensity,h.wavelengths,h.segment_id)
     prep_time = perf_counter()-started
     ts = perf_counter()
@@ -147,7 +150,7 @@ def prepare_comparison(h):
     s0,g = meta["noise"]["sigma0"],meta["noise"]["g"]
     trials = {}
     for lam in LAMBDAS:
-        temporal(m,state["scores"],h.t_nominal,h.segment_id,lam,"B")
+        temporal(m,state["scores"],h.t_phys,h.segment_id,lam,"B")
         m["reconstructed"] = grid(m,"B",h.wavelengths)
         trials[lam] = assess(h,m,blind[lam],s0,g,continuum_only=True)
     del m["reconstructed"]
@@ -180,14 +183,26 @@ def select_global(comparisons):
 
 def run_heat(h,comparison,lam):
     total_start = perf_counter()
-    args = h.intensity,h.wavelengths,h.t_nominal,h.segment_id
+    args = h.intensity,h.wavelengths,h.t_phys,h.segment_id
     prepared = comparison["prepared"]
     prep_time = comparison["preparation_seconds"]
     f = fixture(h)
     expected = [118] if h.heat_no.startswith("6C") else []
     assert prepared[1]["sensor"]["hot_primary"]==expected,h.heat_no
+    seg0 = h.segment_id == 0
     report = dict(att_idx=h.att_idx, heat_no=h.heat_no,n_rows=len(h.sequence),
                   segments=np.unique(h.segment_id,return_counts=True)[1].tolist(),
+                  timebase=dict(
+                      primary_axis="t_phys",
+                      seg0_t_nominal_s=float(h.t_nominal[seg0][-1]),
+                      seg0_t_phys_s=float(h.t_phys[seg0][-1]),
+                      seg0_t_phys_lo_s=float(h.t_phys_lo[seg0][-1]),
+                      seg0_t_phys_hi_s=float(h.t_phys_hi[seg0][-1]),
+                      seg0_t_o2_clock_s=float(h.t_o2_clock[seg0][-1]),
+                      q0_config=h.q0_timebase_meta["config"],
+                      q0_operational=h.q0_timebase_meta["operational"],
+                      post_stop_segments=h.q0_timebase_meta["post_stop_segments"],
+                  ),
                   breakpoints=h.breakpoints,timing_uncertain_jumps=h.timing_uncertain_jumps,
                   fixture=dict(start=f["start"],length=len(f["t"]),seed=20261126+h.att_idx,
                                scoring_sigma0=f["s0"],scoring_g=f["g"],artificial_plateaus=f["injected"]),
@@ -195,7 +210,7 @@ def run_heat(h,comparison,lam):
     ts = perf_counter()
     m,meta,state = (comparison.pop(k) for k in ("model","meta","state"))
     m["lam_t"] = lam
-    temporal(m,state["scores"],h.t_nominal,h.segment_id,lam,"B")
+    temporal(m,state["scores"],h.t_phys,h.segment_id,lam,"B")
     certify_temporal_surface(m)
     m["reconstructed"] = grid(m,"B",h.wavelengths)
     m["common_grid_I"] = grid(m,"B",COMMON)
@@ -281,7 +296,10 @@ def run_heat(h,comparison,lam):
 
 
 def summary_row(r):
+    tb = r["timebase"]
     row = dict(attachment=r["att_idx"],heat=r["heat_no"],rows=r["n_rows"],segments=len(r["segments"]),
+               seg0_t_nominal_s=tb["seg0_t_nominal_s"],seg0_t_phys_s=tb["seg0_t_phys_s"],
+               seg0_t_phys_lo_s=tb["seg0_t_phys_lo_s"],seg0_t_phys_hi_s=tb["seg0_t_phys_hi_s"],
                fallback_reasons="|".join(r["fallback"]["reasons"]),selected=r["fallback"]["selected"],
                peak_rss_mib=r["peak_rss_mib"],wave2_heat_s=r["heat_elapsed_s"])
     for route in ("routeB","routeA"):
@@ -372,13 +390,27 @@ def main():
                    production_reconstruction_both_routes_seconds=solver_s,
                    sampled_process_peak_rss_mib=overall.peak/2**20,threads=threads,
                    peak_process_working_set_mib=getattr(psutil.Process().memory_info(),"peak_wset",overall.peak)/2**20)
+    q0_meta0 = heats[0].q0_timebase_meta
+    timebase_lineage = dict(
+        source=q0_meta0["source"],
+        q0_handoff_sha256=q0_meta0["q0_handoff_sha256"],
+        q0_config=q0_meta0["config"],
+        operational=q0_meta0["operational"],
+        offline_only=True,
+        seg0_policy="Q0 P0_IVS_Clock (exact SHA-verified read from q0_timebase_handoff.json)",
+        seg1_policy="segment-local physical_clock (independent after stop-blow breakpoint)",
+        t_nominal_retained=True,
+        t_o2_clock_retained=True,
+        q3_causal_isolated=True,
+    )
     metrics = dict(schema_version=2,heats=reports,compute=compute,registration=registration,
+                   timebase_lineage=timebase_lineage,
                    source_fingerprints=fingerprints,
                    global_temporal_comparison=dict(selected=lam,candidates=comparison_summary,
                        rule="Require all five gates on every heat, smaller equal-heat mean absolute continuum lag correlations and greater equal-heat clipped coverage than 0.0005; choose smallest mean absolute correlation."),
                    validation_protocol=dict(rmse_over_sigma="sqrt(mean(((prediction-target)/sigma(target))**2))",
                       medre_pct="100 * median(abs(error)/max(abs(target),1))",
-                      fixture="240 contiguous mid-blow frames per heat; identical seeded coordinates for both routes and mask modes",
+                      fixture="240 contiguous mid-blow frames per heat on Q0 t_phys; identical seeded coordinates for both routes and mask modes",
                       synthetic_clip="Per-frame threshold chosen for target longest plateau. Depth above threshold is known only to scorer.",
                       bootstrap="Held-out cells are NaN before sensor detection, scale estimation and initialization.",
                       residuals="25-channel mask centered on true clips; adjacent valid pairs only and no cross-segment pairs.",
@@ -394,13 +426,16 @@ def main():
     targets = [dict(att_idx=h.att_idx,heat_no=h.heat_no,group=h.heat_no[:2],
                     co2_available=bool(np.isfinite(h.co2).all() and np.any(h.co2)),
                     co_available=bool(np.isfinite(h.co).all() and np.any(h.co)),
+                    seg0_t_phys_s=h.q0_timebase_meta["seg0_t_phys_end_s"],
+                    seg0_t_nominal_s=float(h.t_nominal[h.segment_id==0][-1]),
                     source_sha256=h.provenance["source_sha256"]) for h in heats]
     eligible = [v for v in targets if v["co2_available"] and v["co_available"]]
-    handoff = dict(schema_version=2,offline="Evaluate each segment independently. No interpolation across gaps.",
-                   online="CausalSpectralProjector.transform_frame accepts only the current native spectrum, wavelength grid and group.",
+    handoff = dict(schema_version=2,offline="Evaluate each segment independently on Q0 t_phys (seg 0) or segment-local physical_clock (seg 1). No interpolation across gaps.",
+                   online="CausalSpectralProjector.transform_frame accepts only the current native spectrum, wavelength grid and group (zero Q0/t_phys dependency).",
                    fold_file=fold_file.name,fold_keys="attNN_{group|shared}_{field}",common_wl_range_nm=COMMON[[0,-1]].tolist(),
                    exported_arrays="knots, coeff (mean then mode columns), score_sd, noise, native_wl_GROUP, bad_GROUP, train_ids, common_wl",
-                   timing="Nominal seconds for Q1. Segment-relative O2 clock uses future PLC updates and is offline-only.",
+                   timing="Offline Q1 surfaces use Q0 P0_IVS_Clock (seg 0) and segment-local physical_clock (seg 1); t_nominal and legacy t_o2_clock are retained for reference. Q0 timebase is strictly offline_only and excluded from Q3 online projection.",
+                   timebase_lineage=timebase_lineage,
                    labels="Observed gas series are eligible for supervised scoring. Retain valid zero measurements.",
                    score_units="Native modal scores z * score_sd, with z the prior-whitened coordinates.",
                    source_fingerprints=fingerprints,targets=targets,
