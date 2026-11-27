@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "generated_by": "main_agent_direct_fallback (problem-parser skill not installed; per help-me/references/orchestration.md)",
+  "problem": "2026 APMCM Problem B - Dual-modal Temporal Information Fusion Modeling for Converter Steelmaking Process",
+  "question_id": "Q3",
+  "source_pages": {
+    "industrial_background_and_probe_life": "2026 APMCM Problem B.pdf, p. 2",
+    "data_format_and_units": "2026 APMCM Problem B.pdf, p. 3 (Table 1)",
+    "q3_statement_and_important_note": "2026 APMCM Problem B.pdf, p. 4"
+  },
+  "verbatim_requirements": [
+    "Cumulative oxygen-consumption data and spectral data show real-time information for physical-chemical reactions inside the converter bath. Flue-gas data give delayed descriptions of these reactions.",
+    "Using the continuous-signal models and time-delay results obtained from Question (1) and Question (2), study the complementary real-time / delayed relationship between spectral data and flue-gas data along the time axis.",
+    "Use converter-mouth flame spectral data to predict flue-gas information in real time.",
+    "Test your prediction model using all ten attachment datasets.",
+    "Important note: Models trained from different attachment datasets are different. These models should be combined either as a whole or by groups. The combined model should have good generalizability and work well on all ten datasets for validation.",
+    "Engineering motivation (p. 2): Through data fusion modeling, we can predict delayed flue-gas information in real time. This can reduce how often sampling probes work in the flue-gas system and extend the service life of expensive devices."
+  ],
+  "subtasks": [
+    {
+      "id": "Q3.1",
+      "title": "Quantitative Real-Time / Delayed Complementary Relationship Analysis",
+      "inputs": [
+        "Q1 continuous spectral features & causal modal representations on common wavelength domain [340.535, 1023.303] nm",
+        "Q2 continuous curves (q_O2, V_O2, q_CO2, q_CO, q_C_gas, PCR) and dynamic transport delay D1_plug (global for offline mechanism display; fold-frozen fold_D1_plug for leak-free LOHO)"
+      ],
+      "deliverables": [
+        "Unaligned (lag=0) vs Q2 dynamic delay aligned cross-modal correlation (Pearson, Spearman, multivariate predictability) and Mutual Information",
+        "Key process turning-point lead times (ignition rise, CO takeoff/peak decarburization, late carbon drop)",
+        "Physical diagnosis of cross-heat spectral domain shift (6B vs 6C spectrometer dark floor, ~1 nm peak shift, 1.6-2x gain, 65535 saturation, and Att 6 6C02058 optical regime mismatch)"
+      ]
+    },
+    {
+      "id": "Q3.2",
+      "title": "Real-Time Flue-Gas Prediction with Strict Input Ablation",
+      "target_definition": "At current online moment t on a test heat, using ONLY strictly causal inputs up to t, predict real-time furnace reaction flue-gas output y_CO2(t + tau(t)) and y_CO(t + tau(t)) (units: m^3/s), evaluated offline against true observed delayed flue gas arriving at t_arr(t) = t + tau_fold(t) on valid non-extrapolated support (reporting exact scoring coverage).",
+      "input_modes": {
+        "Mode_A": "Pure flame spectral causal features ONLY (zero oxygen, zero flue-gas input; core response to prompt)",
+        "Mode_B": "Flame spectral causal features + strictly causal cumulative oxygen / backward flow rate (drop-invariant metallurgical phase disambiguation)",
+        "Mode_C": "Dual-modal temporal fusion combining real-time flame spectrum (+ optional causal O2) with delayed arrived flue-gas anchor y(t) via causal Smith-predictor bias observer / residual fusion, plus intermittent probe downsampling simulation (P = 0.5, 30, 60, 120 s and end-blow shutoff)"
+      }
+    },
+    {
+      "id": "Q3.3",
+      "title": "Cross-Heat Generalization & Model Combination Strategy Comparison (Important Note)",
+      "gold_standard_validation": "Strict 10-fold Leave-One-Heat-Out Cross-Validation (LOHO-CV); never intra-heat random splits; all scalers, spectral bases, hyperparameters (inner LOHO), and delay parameters (fold_D1_plug) frozen inside each training fold.",
+      "strategies_compared_on_identical_support": [
+        "10x10 Single-Heat Transfer Matrix (proving single-heat models overfit and fail across heats)",
+        "Global Pooled Model (9 training heats -> 1 held-out heat, 10-fold LOHO)",
+        "Grouped Models (6B 4-fold LOHO + 6C 6-fold LOHO) + Cross-Group Stress Test (6B -> 6C, 6C -> 6B)",
+        "Online Similarity-Weighted Heat/Group Expert Ensemble (JITL / MoE) with expert disagreement uncertainty metric"
+      ]
+    },
+    {
+      "id": "Q3.4",
+      "title": "Decoupled Independent Verification & Paper-Out Handoff",
+      "hard_constraints": [
+        "Zero future leakage: prefix-truncation & future-frame tampering test max absolute difference == 0.0 (or < 1e-10)",
+        "Zero cross-fold leakage: no Q0 offline paths, Q1 bilateral surfaces, or full-heat test statistics inside online test inference",
+        "Strict read-only preservation of Data/, src/Q0/, src/Q1/, src/Q2/, src/backup/",
+        "Transparent reporting of seg 0 vs seg 1 (Att 5 & Att 7), Att 5 sparse heat, high-saturation heats, and boundary scoring coverage",
+        "300-DPI English publication figures and Chinese paper-out handoff report"
+      ]
+    }
+  ],
+  "upstream_dependencies": {
+    "Q0": "Provides offline-only 0.5 s calibrated grid for training alignment and offline ground-truth scoring alignment; strictly prohibited in online test inference.",
+    "Q1": "Provides common wavelength overlap [340.535, 1023.303] nm, hot-pixel maps (6B col 1412, 6C col 118), registration shifts (Na +1.075 nm, K766 +0.857 nm, K770 +0.410 nm), and 20-fold frozen CausalSpectralProjector.",
+    "Q2": "Provides continuous curves (offline alignment/mechanism reference), 10-fold fold_D1_plug transport delay parameters (tau0, V_eff, q0, T_lag), and causal receipt-time O2/gas feature contract."
+  }
+}

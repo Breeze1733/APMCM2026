@@ -1,0 +1,89 @@
+{
+  "project": "2026 APMCM Problem B - Dual-modal Temporal Information Fusion Modeling for Converter Steelmaking Process",
+  "active_question": "Q3",
+  "workspace_namespace": "src/Q3/hyxQ3/",
+  "phase": "Pre-authorized end-to-end execution (Phase A Audit/Probe/Codex Review -> Phase B Pre-authorized Decision Log -> Phase C Codex Implementation & Decoupled Independent Verification)",
+  "authorization": {
+    "pre_authorized_by_user": true,
+    "scope": [
+      "src/Q3/hyxQ3/",
+      ".cache/q3-hyx/",
+      "README.md (root index update after verification)"
+    ],
+    "phase_b_pause_waived": true,
+    "decision_attribution": "AI 在用户预授权范围内按 AGY 与 Codex 联合讨论结果决定",
+    "codex_implement_user_approved": true,
+    "git_commit_allowed": false
+  },
+  "language": {
+    "user_facing": "zh-CN",
+    "codex_bridge": "en-US",
+    "figures": "en-US"
+  },
+  "workspace_root": "e:\\00 Code\\APMCM2026",
+  "readonly_paths": [
+    "2026 APMCM Problem B.pdf",
+    "Data/",
+    "src/Q0/",
+    "src/Q1/",
+    "src/Q2/",
+    "src/backup/"
+  ],
+  "local_cache_dir": ".cache/q3-hyx/",
+  "upstream_contracts": {
+    "q0_half_second_mapping": "src/Q0/results/q0_half_second_row_mapping.csv (offline_only: true)",
+    "q0_handoff": "src/Q0/results/q0_timebase_handoff.json (offline_only: true)",
+    "q1_handoff": "src/Q1/results/q1_q3_handoff.json",
+    "q1_causal_module": "src/Q1/scripts/causal_q3.py",
+    "q1_causal_folds_cache": ".cache/q1-hyx/models/q3_causal_demo_folds.npz",
+    "q1_raw_cache": ".cache/q1-hyx/raw/",
+    "q2_handoff": "src/Q2/results/q2_q3_handoff.json",
+    "q2_curves": "src/Q2/results/curves.csv (offline_only: true for training/evaluation alignment)",
+    "q2_causal_contract": "src/Q2/scripts/causal_q3_contract.py"
+  },
+  "runtime_environment": {
+    "os": "Windows",
+    "python": "3.13.2",
+    "torch_device": "cpu",
+    "available_key_packages": [
+      "numpy==2.4.6",
+      "scipy==1.17.1",
+      "pandas==2.3.1",
+      "scikit-learn==1.7.1",
+      "statsmodels==0.14.5",
+      "torch==2.15.0+cpu",
+      "numba==0.65.1",
+      "matplotlib"
+    ],
+    "unavailable_packages": [
+      "lightgbm",
+      "xgboost",
+      "catboost"
+    ],
+    "bytecode_guard": "sys.dont_write_bytecode = True (python -B)"
+  },
+  "installed_skills": [
+    "help-me",
+    "model-assumptions-builder",
+    "method-selector",
+    "paper-out",
+    "mathmodel-latex-skill"
+  ],
+  "unavailable_skills_fallback": [
+    "problem-parser (handled directly by main agent per orchestration.md)",
+    "robustness-checker (handled directly by main agent per orchestration.md)",
+    "decision-prompt-builder (handled directly by main agent per orchestration.md)",
+    "modeler-decision-logger (handled directly by main agent per orchestration.md)",
+    "model-code-analyzer (handled directly by main agent + Codex per orchestration.md)"
+  ],
+  "codex_model_routing": {
+    "core_modeling_review_and_implementation": "gpt-6.2-astra (reasoning_effort=high)",
+    "auxiliary_tables_and_plotting_tasks": "gpt-6.2-sol (reasoning_effort=high)"
+  },
+  "compute_budget_q3": {
+    "max_total_pipeline_seconds": 300.0,
+    "max_online_inference_ms_per_frame": 10.0,
+    "max_peak_memory_mb": 2048
+  },
+  "git_policy": "Do not run git commit."
+}

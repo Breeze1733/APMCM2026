@@ -1,0 +1,749 @@
+{
+  "status": "PASS",
+  "checks": {
+    "independent_support": "PASS",
+    "causal_feature_fixtures": "PASS",
+    "scorer_disconnected_mutations": "PASS",
+    "normal_entrypoint_parity_and_regimes": "PASS",
+    "all_observer_schedules_and_scores": "PASS",
+    "warm_single_frame_latency": "PASS",
+    "observed_single_frame_maximum": "PASS",
+    "tables_and_contracts": "PASS",
+    "v2_diagnostic_tables": "PASS",
+    "figure_integrity": "PASS",
+    "upstream_integrity": "PASS",
+    "runtime": "PASS"
+  },
+  "details": {
+    "independent_support": {
+      "5/0": [
+        618,
+        752,
+        711
+      ],
+      "6/0": [
+        1269,
+        1343,
+        1273
+      ],
+      "5/1": [
+        0,
+        23,
+        0
+      ],
+      "7/1": [
+        18,
+        120,
+        18
+      ]
+    },
+    "causal_feature_fixtures": {
+      "flicker_frames": 100,
+      "oxygen_frames": 118,
+      "oxygen_feature_max_ms": 0.2924,
+      "flicker_max_error": 4.440892098500626e-16,
+      "spline_max_error": 3.3306690738754696e-16
+    },
+    "scorer_disconnected_mutations": {
+      "tested_suffixes": 300,
+      "heats": {
+        "1": {
+          "rows": 1479,
+          "modes": 10
+        },
+        "2": {
+          "rows": 1311,
+          "modes": 10
+        },
+        "3": {
+          "rows": 1413,
+          "modes": 10
+        },
+        "4": {
+          "rows": 1420,
+          "modes": 10
+        },
+        "5": {
+          "rows": 775,
+          "modes": 10
+        },
+        "6": {
+          "rows": 1343,
+          "modes": 10
+        },
+        "7": {
+          "rows": 1555,
+          "modes": 10
+        },
+        "8": {
+          "rows": 1373,
+          "modes": 10
+        },
+        "9": {
+          "rows": 1459,
+          "modes": 10
+        },
+        "10": {
+          "rows": 1461,
+          "modes": 10
+        }
+      },
+      "max_abs_diff": 0.0,
+      "no_probe_max_abs_diff": 0.0,
+      "latency_ms": {
+        "Q3-A-Base-Ridge": {
+          "n": 13429,
+          "mean": 0.09953811899620225,
+          "p95": 0.21539999999999998,
+          "maximum": 1.4643
+        },
+        "Q3-A-Main-HGB": {
+          "n": 13429,
+          "mean": 0.11591248045275152,
+          "p95": 0.23825999999999983,
+          "maximum": 0.9176
+        },
+        "Q3-A-Fallback-RidgeHGBBlend": {
+          "n": 13429,
+          "mean": 0.11606592449177154,
+          "p95": 0.23225999999999983,
+          "maximum": 1.059
+        },
+        "Q3-B-Diag-O2Only": {
+          "n": 13429,
+          "mean": 0.12124259438528558,
+          "p95": 0.2547,
+          "maximum": 1.0527
+        },
+        "Q3-B-Base-AdditiveRidge": {
+          "n": 13429,
+          "mean": 0.12598501005287063,
+          "p95": 0.2601,
+          "maximum": 0.8907999999999999
+        },
+        "Q3-B-Main-TwoStageOOF": {
+          "n": 13429,
+          "mean": 0.1232906173207238,
+          "p95": 0.25505999999999984,
+          "maximum": 1.0268
+        },
+        "A+C": {
+          "n": 13429,
+          "mean": 0.12543590736465857,
+          "p95": 0.26941999999999966,
+          "maximum": 1.3763999999999998
+        },
+        "MoE+C": {
+          "n": 13429,
+          "mean": 0.2960942735870131,
+          "p95": 0.6396199999999996,
+          "maximum": 1.7744
+        },
+        "B+C": {
+          "n": 13429,
+          "mean": 0.13944639213642115,
+          "p95": 0.3025199999999997,
+          "maximum": 1.2483
+        },
+        "Hierarchical": {
+          "n": 13429,
+          "mean": 0.3074363392657681,
+          "p95": 0.6365,
+          "maximum": 1.5539999999999998
+        }
+      }
+    },
+    "normal_entrypoint_parity_and_regimes": {
+      "max_batch_frame_error": 4.106937012693379e-12,
+      "max_weight_difference": 1.326716514427062e-14,
+      "regimes": {
+        "Q3-A-Base-Ridge/startup": {
+          "n": 1200,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            19.385002729602007,
+            15.056980600371759
+          ]
+        },
+        "Q3-A-Base-Ridge/dim": {
+          "n": 1364,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            22.515574772014244,
+            64.43082237274933
+          ]
+        },
+        "Q3-A-Main-HGB/startup": {
+          "n": 1200,
+          "minimum": [
+            4.85292232486271,
+            0.4047031582600829
+          ],
+          "range": [
+            9.375369668914132,
+            20.46171298230121
+          ]
+        },
+        "Q3-A-Main-HGB/dim": {
+          "n": 1364,
+          "minimum": [
+            4.85292232486271,
+            0.4047031582600829
+          ],
+          "range": [
+            17.639407948584047,
+            53.5337641792663
+          ]
+        },
+        "Q3-A-Fallback-RidgeHGBBlend/startup": {
+          "n": 1200,
+          "minimum": [
+            4.281115070067867,
+            0.3035273686950622
+          ],
+          "range": [
+            10.104268563874669,
+            20.562888771866234
+          ]
+        },
+        "Q3-A-Fallback-RidgeHGBBlend/dim": {
+          "n": 1364,
+          "minimum": [
+            4.281115070067867,
+            0.3035273686950622
+          ],
+          "range": [
+            16.939679614199036,
+            54.12984045535619
+          ]
+        },
+        "Q3-B-Diag-O2Only/startup": {
+          "n": 1200,
+          "minimum": [
+            3.256361266367067,
+            0.0
+          ],
+          "range": [
+            17.13774557669673,
+            6.35880298819492
+          ]
+        },
+        "Q3-B-Diag-O2Only/dim": {
+          "n": 1364,
+          "minimum": [
+            4.356416368664698,
+            0.0
+          ],
+          "range": [
+            17.436008977349196,
+            48.356613343288686
+          ]
+        },
+        "Q3-B-Base-AdditiveRidge/startup": {
+          "n": 1200,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            21.89317145619096,
+            8.627205035462808
+          ]
+        },
+        "Q3-B-Base-AdditiveRidge/dim": {
+          "n": 1364,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            22.995086487754918,
+            53.484064605663214
+          ]
+        },
+        "Q3-B-Main-TwoStageOOF/startup": {
+          "n": 1200,
+          "minimum": [
+            3.256361266367067,
+            0.0
+          ],
+          "range": [
+            17.769334440628143,
+            5.291286521799023
+          ]
+        },
+        "Q3-B-Main-TwoStageOOF/dim": {
+          "n": 1364,
+          "minimum": [
+            3.8733209403898634,
+            0.0
+          ],
+          "range": [
+            18.33965846117401,
+            56.4242201718143
+          ]
+        },
+        "A+C/startup": {
+          "n": 1200,
+          "minimum": [
+            4.85292232486271,
+            0.4047031582600829
+          ],
+          "range": [
+            9.375369668914132,
+            20.46171298230121
+          ]
+        },
+        "A+C/dim": {
+          "n": 1364,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            23.474452976716204,
+            64.77177594578964
+          ]
+        },
+        "MoE+C/startup": {
+          "n": 1200,
+          "minimum": [
+            5.4668190481512005,
+            0.7303823448388415
+          ],
+          "range": [
+            9.25301476426969,
+            19.89145081661963
+          ]
+        },
+        "MoE+C/dim": {
+          "n": 1364,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            23.431572079122056,
+            60.057868299761495
+          ]
+        },
+        "B+C/startup": {
+          "n": 1200,
+          "minimum": [
+            3.256361266367067,
+            0.0
+          ],
+          "range": [
+            19.172798686064382,
+            5.897380011537661
+          ]
+        },
+        "B+C/dim": {
+          "n": 1364,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            25.33199911464459,
+            60.5645559655808
+          ]
+        },
+        "Hierarchical/startup": {
+          "n": 1200,
+          "minimum": [
+            5.4668190481512005,
+            0.7303823448388415
+          ],
+          "range": [
+            9.25301476426969,
+            19.89145081661963
+          ]
+        },
+        "Hierarchical/dim": {
+          "n": 1364,
+          "minimum": [
+            5.4668190481512005,
+            0.7303823448388415
+          ],
+          "range": [
+            16.23259774580853,
+            50.501069489629
+          ]
+        },
+        "Q3-A-Base-Ridge/saturated": {
+          "n": 92,
+          "minimum": [
+            0.0,
+            1.5936170233943017
+          ],
+          "range": [
+            19.784443455987315,
+            51.70134587732289
+          ]
+        },
+        "Q3-A-Main-HGB/saturated": {
+          "n": 92,
+          "minimum": [
+            9.673918377521314,
+            8.42001305264273
+          ],
+          "range": [
+            9.01129680629477,
+            44.89375141107742
+          ]
+        },
+        "Q3-A-Fallback-RidgeHGBBlend/saturated": {
+          "n": 92,
+          "minimum": [
+            6.938253330093381,
+            8.42001305264273
+          ],
+          "range": [
+            11.746961853722702,
+            42.11761041549927
+          ]
+        },
+        "Q3-B-Diag-O2Only/saturated": {
+          "n": 92,
+          "minimum": [
+            9.182135496816734,
+            7.053891957825343
+          ],
+          "range": [
+            12.31130069802105,
+            41.23009444316043
+          ]
+        },
+        "Q3-B-Base-AdditiveRidge/saturated": {
+          "n": 92,
+          "minimum": [
+            9.1025594504767,
+            0.0
+          ],
+          "range": [
+            12.749213158638934,
+            52.279415033075296
+          ]
+        },
+        "Q3-B-Main-TwoStageOOF/saturated": {
+          "n": 92,
+          "minimum": [
+            9.249670180409176,
+            5.728442385849213
+          ],
+          "range": [
+            12.243766014428608,
+            46.466267898209516
+          ]
+        },
+        "A+C/saturated": {
+          "n": 92,
+          "minimum": [
+            9.970982495632688,
+            13.183176573075846
+          ],
+          "range": [
+            11.115573744097846,
+            37.24532469766092
+          ]
+        },
+        "MoE+C/saturated": {
+          "n": 92,
+          "minimum": [
+            10.020089994278756,
+            13.75719027668831
+          ],
+          "range": [
+            10.858171022419945,
+            39.56438373061832
+          ]
+        },
+        "B+C/saturated": {
+          "n": 92,
+          "minimum": [
+            9.222702039282085,
+            12.373150137006277
+          ],
+          "range": [
+            12.869296474802239,
+            39.236251868805994
+          ]
+        },
+        "Hierarchical/saturated": {
+          "n": 92,
+          "minimum": [
+            10.658569280229441,
+            9.290845804324878
+          ],
+          "range": [
+            7.914445961260556,
+            42.17091297404171
+          ]
+        },
+        "Q3-A-Base-Ridge/tail": {
+          "n": 143,
+          "minimum": [
+            6.853777544312386,
+            21.993714115616513
+          ],
+          "range": [
+            7.744429148952975,
+            16.07944969086097
+          ]
+        },
+        "Q3-A-Main-HGB/tail": {
+          "n": 143,
+          "minimum": [
+            11.041819926919354,
+            34.159757701947136
+          ],
+          "range": [
+            3.8385994943843382,
+            9.858136627583896
+          ]
+        },
+        "Q3-A-Fallback-RidgeHGBBlend/tail": {
+          "n": 143,
+          "minimum": [
+            11.036104728175733,
+            33.70621799501653
+          ],
+          "range": [
+            3.6406601408881105,
+            9.267656144262148
+          ]
+        },
+        "Q3-B-Diag-O2Only/tail": {
+          "n": 143,
+          "minimum": [
+            8.870059731871766,
+            33.07875318126142
+          ],
+          "range": [
+            2.896499353422005,
+            7.005980897629016
+          ]
+        },
+        "Q3-B-Base-AdditiveRidge/tail": {
+          "n": 143,
+          "minimum": [
+            7.498410251896439,
+            23.059184397272553
+          ],
+          "range": [
+            8.368915844018325,
+            12.088722470520288
+          ]
+        },
+        "Q3-B-Main-TwoStageOOF/tail": {
+          "n": 143,
+          "minimum": [
+            7.716561592556786,
+            34.70519546501094
+          ],
+          "range": [
+            4.994410384213559,
+            6.079862401680934
+          ]
+        },
+        "A+C/tail": {
+          "n": 143,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            14.748369703867281,
+            37.459832800219274
+          ]
+        },
+        "MoE+C/tail": {
+          "n": 143,
+          "minimum": [
+            0.0,
+            0.0
+          ],
+          "range": [
+            14.532815454350507,
+            37.71479407094522
+          ]
+        },
+        "B+C/tail": {
+          "n": 143,
+          "minimum": [
+            0.0,
+            4.539201710986898
+          ],
+          "range": [
+            12.111714159069333,
+            33.864083988923866
+          ]
+        },
+        "Hierarchical/tail": {
+          "n": 143,
+          "minimum": [
+            10.970639930063578,
+            34.37610174283985
+          ],
+          "range": [
+            3.6951603735373464,
+            9.03426861187976
+          ]
+        }
+      },
+      "flat_baseline_heat_intervals": [
+        {
+          "heat": 1,
+          "model": "Q3-A-Base-Ridge",
+          "regime": "startup",
+          "gas": "CO",
+          "frames": 120
+        },
+        {
+          "heat": 1,
+          "model": "Q3-B-Base-AdditiveRidge",
+          "regime": "startup",
+          "gas": "CO",
+          "frames": 120
+        },
+        {
+          "heat": 6,
+          "model": "Q3-A-Base-Ridge",
+          "regime": "startup",
+          "gas": "CO",
+          "frames": 120
+        }
+      ],
+      "physically_clamped_zero_startup": [
+        {
+          "heat": 6,
+          "model": "Q3-B-Main-TwoStageOOF",
+          "gas": "CO",
+          "supported_rows": 120,
+          "target_max_m3_s": 0.52,
+          "full_heat_span_m3_s": 56.4242201718143
+        },
+        {
+          "heat": 6,
+          "model": "B+C",
+          "gas": "CO",
+          "supported_rows": 120,
+          "target_max_m3_s": 0.52,
+          "full_heat_span_m3_s": 52.760864238432504
+        }
+      ]
+    },
+    "all_observer_schedules_and_scores": {
+      "per_heat_phase_gas_segment_rows": 1656,
+      "max_rmse_difference": 3.836930773104541e-13
+    },
+    "warm_single_frame_latency": {
+      "maximum_ms": 1.7744,
+      "decision_gate": "DEC-Q3-06 mean and p95"
+    },
+    "observed_single_frame_maximum": {
+      "observed_maximum_ms": 1.7744,
+      "limit_ms": 10.0
+    },
+    "tables_and_contracts": {
+      "summary_rows": 56,
+      "transfer_cells": 400,
+      "probe_phase_rows": 1380
+    },
+    "v2_diagnostic_tables": {
+      "importance_rows": 352,
+      "phase_rows": 396
+    },
+    "figure_integrity": {
+      "fig_q3_01_complementarity_alignment.png": [
+        [
+          3600,
+          2190
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_02_domain_shift_and_transfer_10x10.png": [
+        [
+          4440,
+          1440
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_03_all10_realtime_predictions.png": [
+        [
+          5400,
+          2100
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_04_combination_strategies_and_moe.png": [
+        [
+          3900,
+          2400
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_05_ablation_and_probe_life.png": [
+        [
+          3600,
+          2340
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_06_error_diagnostics_and_sensitivity.png": [
+        [
+          3900,
+          3300
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ],
+      "fig_q3_07_importance_and_phases.png": [
+        [
+          3900,
+          2100
+        ],
+        [
+          299.9994,
+          299.9994
+        ]
+      ]
+    },
+    "upstream_integrity": {
+      "files": 474,
+      "sha256_files": 474,
+      "metadata_and_git_only": [],
+      "git_status": ""
+    },
+    "runtime": null
+  },
+  "sha256": {
+    "verify_q3.py": "e79a46b65f77f9ee07b81a42a696f5e8cfbe5a171df8691aa032b6e83c5e049a",
+    "plotting_q3.py": "b00a880cdbf73a307ba4837850411b1c76bd36dfd695cf3439e3560679b07671",
+    "q3_summary.json": "e3ee4ba14fc152f9a12a8aaf1143d7247533b6a7a76149f0223c4a9c1923f7c2"
+  }
+}

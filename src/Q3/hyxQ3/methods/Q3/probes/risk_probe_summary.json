@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "question_id": "Q3",
+  "generated_at": "2026-11-27T19:32:00+08:00",
+  "data_refs": [
+    "src/Q3/hyxQ3/q3_data_audit.md",
+    "src/Q0/results/q0_half_second_row_mapping.csv",
+    "src/Q1/results/q1_q3_handoff.json",
+    "src/Q2/results/q2_q3_handoff.json",
+    "src/Q2/results/curves.csv"
+  ],
+  "selection_rule": "Full 10-fold strict Leave-One-Heat-Out (LOHO) diagnostic on all 10 heats (seg 0 supported rows: 12,675/13,446 across 10 heats, with Att 5 = 618/752 [82.2%] under exact Q2 integral plug-flow arrival and <=2.5 s observation support); 3 representative heats (Att 1 dimmest 6B, Att 5 50.8%-sparse 6C, Att 7 normal 6C) for costly Causal 1D-TCN budget screening.",
+  "methods": [
+    {
+      "id": "Q3-A-Base-Ridge",
+      "mode": "Mode A (Pure Flame Spectrum)",
+      "role": "usable_baseline",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 1.7
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675,
+          "att5_supported_rate": 0.8218,
+          "missing_rate": 0.0
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "strict_prefix_causality",
+          "status": "PASS",
+          "metric": "zero_future_leak_design",
+          "value": 0.0,
+          "threshold": 1e-10
+        },
+        {
+          "name": "linear_stage_nonmonotonicity",
+          "status": "CONDITIONAL",
+          "metric": "loho_macro_r2_co2",
+          "value": 0.013,
+          "threshold": 0.2
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "loho_macro_rmse_co2": 3.641,
+          "loho_macro_rmse_co": 9.09,
+          "loho_macro_r2_co2": 0.013,
+          "loho_macro_r2_co": 0.714,
+          "worst2_rmse_co2": 6.264,
+          "worst2_rmse_co": 16.462
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "remove bounded absolute logE channel",
+        "metric": "delta_macro_rmse_co2_co",
+        "value": "+0.106 / +0.456"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 1.7,
+        "peak_memory_mb": 180
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Serves as interpretable linear baseline; non-monotonic CO2 curve requires nonlinear main candidate."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-A-Main-HGB",
+      "mode": "Mode A (Pure Flame Spectrum)",
+      "role": "main_candidate",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 13.5
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675,
+          "att5_supported_rate": 0.8218,
+          "missing_rate": 0.0
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "cross_group_and_att6_optical_regime_robustness",
+          "status": "PASS",
+          "metric": "att6_co_rmse_global_vs_grouped",
+          "value": 7.2,
+          "threshold": 15.0,
+          "note": "Administrative 6B/6C grouping collapsed on Att 6 (CO RMSE 31.04) whereas global pooled HGB achieved 7.20."
+        },
+        {
+          "name": "dim_heat_att1_leaf_extrapolation",
+          "status": "CONDITIONAL",
+          "metric": "worst2_rmse_co",
+          "value": 16.637,
+          "threshold": 16.0
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "loho_macro_rmse_co2": 2.766,
+          "loho_macro_rmse_co": 7.791,
+          "loho_macro_r2_co2": 0.432,
+          "loho_macro_r2_co": 0.74,
+          "worst2_rmse_co2": 3.868,
+          "worst2_rmse_co": 16.637
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "remove bounded absolute logE channel",
+        "metric": "macro_rmse_co2_co_without_logE",
+        "value": "2.794 / 7.516"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 13.5,
+        "peak_memory_mb": 260
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Monitor worst-2-heat tail error (Att 1 dimmest heat); activate Ridge-HGB smooth/tree blend conditional fallback if inner-LOHO tail gate triggers."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-A-Fallback-RidgeHGBBlend",
+      "mode": "Mode A (Pure Flame Spectrum)",
+      "role": "conditional_fallback",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 15.2
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "tail_error_mitigation_without_macro_degradation",
+          "status": "PASS",
+          "metric": "worst2_rmse_co_0p75HGB_0p25Ridge",
+          "value": 15.863,
+          "threshold": 16.637
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "loho_macro_rmse_co2": 2.747,
+          "loho_macro_rmse_co": 7.533,
+          "loho_macro_r2_co2": 0.449,
+          "loho_macro_r2_co": 0.769,
+          "worst2_rmse_co2": 3.883,
+          "worst2_rmse_co": 15.863
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "remove bounded absolute logE channel",
+        "metric": "macro_rmse_co2_co_without_logE",
+        "value": "2.795 / 7.398"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 15.2,
+        "peak_memory_mb": 260
+      },
+      "verdict": "CONDITIONAL",
+      "conditions": [
+        "Activate via inner 8-heat LOHO weight selection if tail criterion improves without materially degrading either gas macro RMSE; Causal 1D-TCN remains dormant (~13.5 s/fold -> ~1,170 s for 90 nested inner fits, exceeding 300 s pipeline budget)."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-B-Diag-O2Only",
+      "mode": "Mode B (Spectrum + Causal O2)",
+      "role": "diagnostic_reference",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 0.3
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "drop_invariant_oxygen_progress",
+          "status": "PASS",
+          "metric": "loho_macro_r2_co2_co",
+          "value": "0.700 / 0.883",
+          "threshold": 0.5
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "loho_macro_rmse_co2": 2.015,
+          "loho_macro_rmse_co": 5.751,
+          "loho_macro_r2_co2": 0.7,
+          "loho_macro_r2_co": 0.883
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "integral vs steady-flow target",
+        "metric": "rmse_co2_integral_vs_steady",
+        "value": "2.015 vs 2.447"
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 0.3,
+        "peak_memory_mb": 120
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Diagnostic reference only (does not consume flame spectrum); isolates incremental spectral contribution in Mode B."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-B-Main-TwoStageOOF",
+      "mode": "Mode B (Spectrum + Causal O2)",
+      "role": "main_candidate",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 2.5
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "staging_over_naive_additive_ridge",
+          "status": "PASS",
+          "metric": "co2_rmse_staged_vs_additive",
+          "value": 2.03,
+          "threshold": 2.726
+        },
+        {
+          "name": "inner_loho_shrinkage_guard_against_o2_only",
+          "status": "CONDITIONAL",
+          "metric": "co2_rmse_hardcoded_alpha15000_vs_o2_only",
+          "value": 2.03,
+          "threshold": 2.015,
+          "note": "Hardcoded alpha=15000 on 129 spectral dims tied O2-only under exact integral target; Phase C must tune Stage-2 penalty on compact physics-spectral residual features via inner 8-heat LOHO allowing strong shrinkage."
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "loho_macro_rmse_co2": 2.03,
+          "loho_macro_rmse_co": 5.763,
+          "loho_macro_r2_co2": 0.672,
+          "loho_macro_r2_co": 0.886
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "heat-OOF Stage-1 residuals vs in-sample Stage-1 residuals",
+        "metric": "co_r2",
+        "value": 0.886
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 2.5,
+        "peak_memory_mb": 190
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Use heat-out-of-fold Stage-1 residuals and inner-LOHO shrinkage selection on compact spectral residual features; compare directly against Pooled Additive Ridge baseline and O2-only diagnostic reference."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-C-Main-DelayedResidualObserver",
+      "mode": "Mode C (Dual-Modal Delayed-Residual Bias Observer + Intermittent Probe)",
+      "role": "main_candidate",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_10fold": 0.8
+        }
+      },
+      "data_coverage": {
+        "status": "PASS",
+        "evidence": {
+          "heats_evaluated": 10,
+          "seg0_supported_rows": 12675
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "exact_q2_backward_order_and_causality",
+          "status": "PASS",
+          "metric": "beats_100pct_persistence_at_P120s_both_gases",
+          "value": 1.0,
+          "threshold": 1.0
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "bc_p0p5s_co2_rmse": 1.507,
+          "bc_p0p5s_co_rmse": 3.694,
+          "bc_p30s_co2_rmse": 1.57,
+          "bc_p30s_co_rmse": 3.972,
+          "bc_p60s_co2_rmse": 1.734,
+          "bc_p60s_co_rmse": 4.437,
+          "bc_p120s_co2_rmse": 1.916,
+          "bc_p120s_co_rmse": 5.095,
+          "full_obs_persistence_co2_rmse": 3.297,
+          "full_obs_persistence_co_rmse": 5.285
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "PASS",
+        "perturbation": "cadence sweep P in {0.5, 15, 30, 60, 120} s with stale-bias decay",
+        "metric": "monotone_beat_over_full_persistence_through_120s",
+        "value": 1.0
+      },
+      "scale_check": {
+        "status": "PASS",
+        "representative_n": 12675,
+        "runtime_seconds": 0.8,
+        "peak_memory_mb": 150
+      },
+      "verdict": "PASS",
+      "conditions": [
+        "Report A+C and B+C separately; evaluate across 4 predeclared sampling phases; freeze T_obs and T_decay strictly via training inner-LOHO; state nominal read-frequency reduction honestly."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    },
+    {
+      "id": "Q3-A-Dormant-CausalTCN",
+      "mode": "Mode A (Pure Flame Spectrum)",
+      "role": "dormant_screened_alternative",
+      "executability": {
+        "status": "PASS",
+        "evidence": {
+          "runtime_seconds_3folds": 40.7
+        }
+      },
+      "data_coverage": {
+        "status": "CONDITIONAL",
+        "evidence": {
+          "heats_evaluated": 3,
+          "selection_rule": "3 representative heats: Att 1 (dimmest 6B), Att 5 (sparse 6C), Att 7 (normal 6C)"
+        }
+      },
+      "assumption_checks": [
+        {
+          "name": "nested_loho_compute_budget",
+          "status": "FAIL",
+          "metric": "projected_90_inner_fits_seconds",
+          "value": 1170.0,
+          "threshold": 300.0
+        }
+      ],
+      "output_degeneracy": {
+        "status": "PASS",
+        "metrics": {
+          "att1_co_rmse": 13.39,
+          "att5_co2_rmse": 1.911,
+          "att7_co2_rmse": 2.275,
+          "att7_co_rmse": 6.142
+        }
+      },
+      "perturbation_sensitivity": {
+        "status": "CONDITIONAL",
+        "perturbation": "fixed-row receptive field under 50% packet drop (Att 5)",
+        "metric": "physical_window_distortion_factor",
+        "value": 2.0
+      },
+      "scale_check": {
+        "status": "FAIL",
+        "representative_n": 3500,
+        "runtime_seconds": 40.7,
+        "peak_memory_mb": 420
+      },
+      "verdict": "FAIL",
+      "conditions": [
+        "Kept dormant: nested 8-heat inner LOHO tuning violates 300 s CPU pipeline budget and underperforms HGB on clean heats (Att 7 CO RMSE 6.14 vs 2.96); Ridge-HGB blend delivers tail-risk mitigation within 15 s."
+      ],
+      "evidence_refs": [
+        "src/Q3/hyxQ3/q3_data_audit.md"
+      ]
+    }
+  ]
+}
