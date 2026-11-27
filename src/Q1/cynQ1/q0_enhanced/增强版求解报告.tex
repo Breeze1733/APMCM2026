@@ -1,0 +1,57 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,hyperref}
+\definecolor{tone}{HTML}{19565A}
+\hypersetup{colorlinks=true,linkcolor=tone,urlcolor=tone}
+\ctexset{section={format=\large\bfseries\color{tone},beforeskip=7pt,afterskip=3pt}}
+\setlength{\parskip}{3pt}\linespread{1.10}
+\newcommand{\headtext}[1]{\par\noindent\textbf{#1}\quad}
+\input{numbers}
+\errorcontextlines=30
+\begin{document}
+\noindent{\small 2026 APMCM \quad B 题第一问 \quad CYN 修订版 \quad 2026 年 11 月 27 日}\par
+\noindent{\LARGE\bfseries 基于 Q0 半秒网格的异常识别与火焰光谱重建}
+\section{十炉结果}
+本版在 13,589 条原始观测、每条 2,047 个波长的 27,816,683 个读数中，标记并修补 \NRepair{} 个疑似异常读数。对相同 Q0 输入，原 CYN 规则标记 103 个；采用原行号时钟的早期版本为 98 个。新版与 Q0 旧模型重合 \NOverlap{} 个，另检出 \NAdded{} 个。所有未标记的读数均逐点保留。14,805 个达到 65,535 的读数单存顶格标志，曲面呈现仪器能记录的高度。
+
+\begin{center}\small
+\begin{tabular}{rlrrrrr}\toprule
+{附件} & {炉号} & {实测帧} & {Q0 空位} & {原 Q0 判据} & {新版标点} & {顶格点}\\\midrule
+\HeatRows
+\midrule 合计&&13,589&1,828&103&\NRepair&14,805\\\bottomrule
+\end{tabular}\end{center}
+
+附件 5 的主段在 763.5 s 内有 1,528 个网格位置，其中 752 帧有实测、776 帧由模型填补。其 23 帧尾段单独计时。附件 7 同样在停吹转折处断开。两段之间实际经过多久无从确定，不跨段插值。Q0 校时是对没有实际时间戳的数据进行推断，空位数不计入异常读数。十炉输出共 12 个独立网格、15,417 行；其中 1,828 行只有模型估计。
+
+\section{扩大判异范围的依据}
+固定一炉，写 $x_{ij}$ 为第 $i$ 个观测时刻、第 $j$ 个实际波长的强度。HYX Route B 提供秩 20 的稳健低秩谱形参考 $\mu_{ij}$，时间与波长惩罚分别为 $10^{-4}$ 和 0.03。首轮关闭其内部自动块修复，仅把预测谱形用作参照。定义带符号残差 $r=x-\mu$，并用同炉估计的工作噪声归一化，
+\[
+ s_{ij}=\max\bigl(1,\sqrt{\sigma_0^2+g\max(\mu_{ij},0)+(0.006\max(\mu_{ij},0))^2}\bigr),
+ \quad R_{ij}=|r_{ij}|/s_{ij}.
+\]
+$\sigma_0,g$ 来自原始矩阵相邻时间与波长的混合差分。它们描述数值波动尺度，不能代替仪器标定。固定通道、重复端点、顶格与整帧共变分别记为质量标记；整帧共变不会直接引起整行修补。
+
+\clearpage
+\section{哪些点会被修补}
+下面四条证据可重叠；逐炉总数取掩码并集。无效读数另行标记，本批光谱没有缺失或负数。段边界和相邻观测间隔超过 2 s 的地方切断局部时间邻域。
+
+\headtext{原判据与放宽判据}旧 CYN 要求同一读数同时偏离波长邻域及前、后帧相对谱形，阈值为 6。保留具有双侧时间支持的严格候选。另从局部阈值 4.5 产生较宽候选，要求 $R\ge2.3$ 确认。两档均排除顶格点及重复端点。
+
+\headtext{全谱残差与局部形状}记 $L$ 为残差减去同帧五通道残差中位数、沿 $r$ 的方向取值并除以 $s$ 的分数。各帧按本帧中位亮度归一化，同通道与前后短间隔帧沿异常方向的最小偏差，换回当前强度尺度并除以 $s$，记为 $T$。要求 $R\ge4.2$，且 $L\ge2.3,T\ge2.3$；在非固定嫌疑通道还允许 $L\ge4.2$ 或 $T\ge4.2,L\ge1$。这样既能识别局部孤峰，也能在两路证据足够时保留波段边缘的候选。
+
+\headtext{成片异常}调用 HYX 的双参考坏块识别。它在短时间邻域内寻找带有成对边缘的连续谱带，与两侧波长外推及按亮度校正的相邻谱形核对。本组不把所有偏离低秩参考的节点整片删除。位掩码字段保留严格双向、放宽双向、残差局部互证和块判据各自的证据。
+
+\headtext{修补及连续求值}剔除已标记读数后，重新拟合同炉谱形，在这些位置用第二次预测值补入，约束在记录范围 $[0,65535]$。其余位置逐点复制原观测，包括顶格点。得到节点 $z_{ij}$ 后，在同段相邻实测时刻 $a,b$ 之间，用权重 $(t-a)/(b-a)$ 对同波长读数线性插值，再沿实测波长作线性插值。四角权重非负且和为一，曲面在每段闭域内连续。该规则避免跨段推断，也避免在没有时间观测支持的区间自行制造峰值。每个填补时槽均记录两端实测帧之间的时长。
+
+\section{时间缺口的误差}
+在十炉原本连续有读数的区间，人为隐去 1、3、7 个连续时槽，只给两端的原读数，用与空槽填补相同的线性公式预测中间值。各组有效目标为 358,486、1,079,285、2,385,026 个，排除目标或端点顶格的通道；MAE 为 1,859.95、2,381.01、2,927.81。这个试验单独评估时间插值。真实缺口没有中间真值，尤其第 5 炉，不应以显示网格的 0.5 s 间距当作实测精度。
+
+\clearpage
+\section{不知道异常位置时的修复检验}
+\input{validation_table}
+
+\headtext{文件与适用范围}运行入口为 \texttt{run.py}，任意段内坐标求值入口为 \texttt{evaluate.py}，逐点修补表在 \texttt{results/modified\_points.csv.gz}，十炉三维图册见 \texttt{figures/}。本模型按整炉离线拟合，时间邻域含后续观测。用于第三问实时预测时，需要因果版本及按炉验证。
+
+\headtext{编制说明}本件由 OpenAI Codex 于 2026 年 11 月 27 日生成，AI 参与方法设计、计算、验证与成文，供队内核验。基础时间映射沿用 HYX Q0，参考谱形与坏块判据复用 HYX Q1，局部双向判据来自 CYN Q1。
+\end{document}

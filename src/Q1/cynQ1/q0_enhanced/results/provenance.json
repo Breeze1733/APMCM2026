@@ -1,0 +1,38 @@
+{
+  "git_commit": "291496909df8284313688b6508a351979fd378b8",
+  "mapping_sha256": "3500aad053f4da8fbb3dccddf78e388af8a2af93143e51ad20dd3dbc6f8e7542",
+  "model_sha256": "cdf6a4bce5ea8be1fa7881114f1de91db79b1ac4a77bc908975fd0db7ac543d2",
+  "q0_calibration_sha256": "77af15d5da9e22dd93970505e54a65b81c021b3b0a12e705f74b7a490e3f1983",
+  "raw_cache_sha256": {
+    "heat01.npz": "004eab67b1736aad4d1fd48c025f8434d06c091dfe788eefc11689b0414b2a1e",
+    "heat02.npz": "40ca81db64a5ff72d482de2e95097c6a62a914eede8f70fb21fb73ecabccd656",
+    "heat03.npz": "040120ee53debb0bd288b3dd4d4b854634591d84c6526557e9b3e9764d12eee2",
+    "heat04.npz": "ad80a8074b97c7ae97c62667ec931213e3b260c03dc60f505d23ce98151e0130",
+    "heat05.npz": "b5bdbd64da13282d31946c72fca74fc8c1505d2d445c3b7c70e9932a350ed98f",
+    "heat06.npz": "eacd7df712373fa0ebad7b123b05173eb4626e2ad0b5af99cc781058e37e4385",
+    "heat07.npz": "62945f9b35eae4bb72cfa2b1204c29056478bc556e9f4a3ecf6a5ebcb1f5a9b2",
+    "heat08.npz": "1a3b5650e3b5181640e240dba0288ff5eefac498a105500b335cd9f08892ae1c",
+    "heat09.npz": "0e4e232b13c45ded7ce6e3ed59fcabaf6a8d75cf89ce3299364ee7eec7d1a92d",
+    "heat10.npz": "44964098726fd69396f701d83bcf0a9016818e5ef77ca8395e4bf2764a81da8d"
+  },
+  "policy": "balanced",
+  "thresholds": [
+    4.2,
+    2.3
+  ],
+  "max_adjacent_s": 2.0,
+  "repair_bits": {
+    "1": "invalid",
+    "2": "strict_cyn",
+    "4": "relaxed_cyn_plus_rank",
+    "8": "rank_plus_local",
+    "16": "confirmed_block"
+  },
+  "quality_bits": {
+    "1": "ceiling",
+    "2": "duplicate_edge",
+    "4": "recurrent_channel",
+    "8": "secondary_channel",
+    "32": "frame_advisory"
+  }
+}
