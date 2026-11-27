@@ -124,12 +124,12 @@
 
 | 类别 | 文件名（可点击） | 内容说明 |
 |---|---|---|
-| **10 炉三维图（主交付）** | [q1_3d_att01_6B03205.png](figures/q1_3d_att01_6B03205.png) .. [q1_3d_att10_6C02108.png](figures/q1_3d_att10_6C02108.png) | 全部 10 炉保正认证 $C^1\times C^2$ 连续三维曲面（Att 5 `751\|752` 与 Att 7 `1434\|1435` 清晰展示停吹断口；色标标注 `65,535` 16 位上限） |
-| **10 炉 300-DPI 总览图** | [q1_3d_all10_overview.png](figures/q1_3d_all10_overview.png) | `2×5` 全 10 炉次横向视觉总览 |
-| **4 张代表性诊断图** | [q1_diag_pre_post_anomalies.png](figures/q1_diag_pre_post_anomalies.png) | 热坏点 `col 118`、Att 7 三像元火花、Att 5 帧 613 **真实三条先验敏感性谱与分连通段饱和底色**、重复边缘列 |
-| | [q1_diag_wavelength_slices.png](figures/q1_diag_wavelength_slices.png) | 6B Att 1 & 6C Att 7 早中晚期截面 + Na/K 双峰局部放大 |
-| | [q1_diag_time_slices.png](figures/q1_diag_time_slices.png) | Na/K/连续谱时序截面（Att 4/5/7）、停吹无桥接断口与 Att 5 离线氧量时钟对照 |
-| | [q1_diag_residuals_and_masks.png](figures/q1_diag_residuals_and_masks.png) | 独立位掩膜热图（Att 6）、标准化残差密度、全 10 炉 Route B vs A 干净/尖峰/饱和柱状对比 |
+| **10 炉三维图（主交付）** | [q1_3d_att01_6B03205.pdf](figures/q1_3d_att01_6B03205.pdf) .. [q1_3d_att10_6C02108.pdf](figures/q1_3d_att10_6C02108.pdf) | 全部 10 炉保正认证 $C^1\times C^2$ 连续三维曲面（Att 5 `751\|752` 与 Att 7 `1434\|1435` 清晰展示停吹断口；色标标注 `65,535` 16 位上限） |
+| **10 炉 300-DPI 总览图** | [q1_3d_all10_overview.pdf](figures/q1_3d_all10_overview.pdf) | `2×5` 全 10 炉次横向视觉总览 |
+| **4 张代表性诊断图** | [q1_diag_pre_post_anomalies.pdf](figures/q1_diag_pre_post_anomalies.pdf) | 热坏点 `col 118`、Att 7 三像元火花、Att 5 帧 613 **真实三条先验敏感性谱与分连通段饱和底色**、重复边缘列 |
+| | [q1_diag_wavelength_slices.pdf](figures/q1_diag_wavelength_slices.pdf) | 6B Att 1 & 6C Att 7 早中晚期截面 + Na/K 双峰局部放大 |
+| | [q1_diag_time_slices.pdf](figures/q1_diag_time_slices.pdf) | Na/K/连续谱时序截面（Att 4/5/7）、停吹无桥接断口与 Att 5 离线氧量时钟对照 |
+| | [q1_diag_residuals_and_masks.pdf](figures/q1_diag_residuals_and_masks.pdf) | 独立位掩膜热图（Att 6）、标准化残差密度、全 10 炉 Route B vs A 干净/尖峰/饱和柱状对比 |
 
 ### 5.2 代码、指标、校验与二进制存档索引
 

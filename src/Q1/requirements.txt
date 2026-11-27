@@ -6,3 +6,4 @@ scikit-learn>=1.5
 numba>=0.60
 psutil>=6.0
 threadpoolctl>=3.5
+PyMuPDF>=1.24

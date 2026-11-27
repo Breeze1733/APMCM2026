@@ -49,62 +49,60 @@ def overview(rows, summary):
         a.plot([h.nominal_s, h.calibrated_s], [h.attachment]*2, color=color, lw=2)
         a.scatter(h.nominal_s, h.attachment, facecolor="white", edgecolor=color, zorder=3)
         a.scatter(h.calibrated_s, h.attachment, color=color, zorder=3)
-    a.set(yticks=main.attachment, ylabel="附件编号", xlabel="段内时长（s）",
-          title="十炉主吹段时长")
+    a.set(yticks=main.attachment, ylabel="Heat number", xlabel="Segment duration (s)")
     a.invert_yaxis()
-    a.plot([], [], "o", markerfacecolor="white", markeredgecolor=BLUE, label="名义时长")
-    a.plot([], [], "o", color=BLUE, label="半秒校准时长")
+    a.plot([], [], "o", markerfacecolor="white", markeredgecolor=BLUE, label="Nominal duration")
+    a.plot([], [], "o", color=BLUE, label="Calibrated duration")
     a.legend(loc="upper left")
     error = np.sort(np.abs(rows.grid_seconds - rows.q0_seconds))
     b.plot(error, np.arange(1,len(error)+1)*100/len(error), color=BLUE, lw=2.5)
     pct = 100 * np.mean(error <= .5)
     b.vlines(.5, 0, pct, color=ORANGE, linestyles="--")
     b.scatter(.5, pct, color=ORANGE, zorder=3)
-    b.annotate(f"{pct:.1f}% 的记录移动不超过 0.5 s", (.5,pct),
+    b.annotate(f"{pct:.1f}% within 0.5 s", (.5,pct),
                xytext=(-5,-32), textcoords="offset points", ha="center", color=ORANGE)
-    b.set(xlim=(0, max(error)*1.05), ylim=(0,103), xlabel="相对连续 Q0 时钟的绝对位移（s）",
-          ylabel="累计记录占比（%）", title="全部 12 段的逐行时间位移")
+    b.set(xlim=(0, max(error)*1.05), ylim=(0,103), xlabel="Absolute clock shift (s)",
+          ylabel="Cumulative share of records (%)")
     for ax in (a,b):
         ax.grid(alpha=.17)
-    save(fig, "01_duration_and_shift.png")
+    save(fig, "01_duration_and_shift.pdf")
 
 
 def flow_panels(rows):
     fig, axes = plt.subplots(5, 2, figsize=(11, 11), sharex=True, sharey=True, layout="constrained")
     for ax, (att,g) in zip(axes.flat, rows[rows.segment_id == 0].groupby("attachment"), strict=True):
-        for column, color, label in [("nominal_segment_s", ORANGE, "名义时间"),
-                                     ("grid_seconds", BLUE, "半秒校准时间")]:
+        for column, color, label in [("nominal_segment_s", ORANGE, "Nominal time"),
+                                     ("grid_seconds", BLUE, "Calibrated time")]:
             t = g[column].to_numpy()
             x = np.arange(5., t[-1]-5.+1e-9, .5)
             rate = (np.interp(x+5, t, g.cum_o2) - np.interp(x-5, t, g.cum_o2))/10
             ax.plot(x, rate, color=color, lw=1.25, label=label)
-        ax.set_title(f"附件 {att}　{g.heat_no.iloc[0]}", loc="left")
+        ax.text(.02, .88, f"{g.heat_no.iloc[0]}", transform=ax.transAxes)
         ax.grid(alpha=.18)
     axes[0,0].legend(ncol=2, loc="upper right")
-    fig.suptitle("十炉主吹段供氧流量", fontsize=17)
-    fig.supylabel("10 s 窗平均流量（m³/s）")
-    fig.supxlabel("段内时间（s）　·　两条曲线均由累计耗氧量线性插值后取 10 s 窗差分")
-    save(fig, "02_main_blow_oxygen_flow.png")
+
+    fig.supylabel("Mean oxygen flow over 10 s (m³/s)")
+    fig.supxlabel("Time within segment (s)")
+    save(fig, "02_main_blow_oxygen_flow.pdf")
 
 
 def heat_five(rows):
     g = rows[(rows.attachment == 5) & (rows.segment_id == 0)]
     fig,(a,b) = plt.subplots(2,1,figsize=(10,6.4),layout="constrained",height_ratios=[2,1])
     a.vlines(g.grid_seconds, 0, g.empty_slots_before, color=BLUE, lw=.85)
-    a.set(xlim=(0,g.grid_seconds.iloc[-1]), ylim=(0,None), xlabel="半秒校准时间（s）",
-          ylabel="前方空格数", title="第 5 炉主吹段：空格在时间轴上的分布")
+    a.set(xlim=(0,g.grid_seconds.iloc[-1]), ylim=(0,None), xlabel="Calibrated time (s)",
+          ylabel="Preceding empty slots")
     peak = g.loc[g.empty_slots_before.idxmax()]
     center = int(peak.tick)
     left, right = max(0, center-int(peak.empty_slots_before)-8), min(center+10, int(g.tick.iloc[-1]))
     ticks = np.arange(left, right+1)
     used = np.isin(ticks, g.tick)
-    for mask, color, label in [(~used,ORANGE,"推断空格"),(used,BLUE,"原始记录")]:
+    for mask, color, label in [(~used,ORANGE,"Inferred empty slots"),(used,BLUE,"Observed records")]:
         b.scatter(ticks[mask]/2,np.zeros(mask.sum()),s=46,color=color,label=label)
-    b.set(xlim=(left/2-.5,right/2+.5),ylim=(-.25,.4),yticks=[],xlabel="半秒校准时间（s）",
-          title=f"局部放大：第 {int(peak.sequence)} 行之前连续 {int(peak.empty_slots_before)} 个空格")
+    b.set(xlim=(left/2-.5,right/2+.5),ylim=(-.25,.4),yticks=[],xlabel="Calibrated time (s)")
     b.legend(ncol=2,loc="upper right")
     a.grid(axis="y",alpha=.2)
-    save(fig, "03_heat05_empty_slots.png")
+    save(fig, "03_heat05_empty_slots.pdf")
 
 
 def main():
@@ -114,10 +112,7 @@ def main():
     summary = summarize(rows)
     summary.to_csv(path.with_name("q0_half_second_calibration_summary.csv"), index=False)
     FIGURES.mkdir(parents=True, exist_ok=True)
-    fonts = {font.name for font in font_manager.fontManager.ttflist}
-    font = next((f for f in ("Microsoft YaHei","Noto Sans CJK SC","SimHei","PingFang SC") if f in fonts), None)
-    if font:
-        plt.rcParams["font.family"] = font
+    plt.rcParams.update({"font.family": "Times New Roman", "pdf.fonttype": 42, "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic", "mathtext.bf": "Times New Roman:bold", "mathtext.default": "regular"})
     plt.rcParams.update({"axes.spines.right":False, "axes.spines.top":False,
                          "legend.frameon":False, "axes.unicode_minus":False})
     overview(rows,summary)

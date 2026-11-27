@@ -14,12 +14,12 @@ from reconstruct_q2 import fit_segment_r2_baseline, gas_fit, plateau_samples
 
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 9.5, "axes.titlesize": 10.5,
+    "font.family": "Times New Roman", "pdf.fonttype": 42, "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic", "mathtext.bf": "Times New Roman:bold", "mathtext.default": "regular", "font.size": 9.5, "axes.titlesize": 10.5,
     "axes.titleweight": "bold", "axes.labelsize": 9.5, "xtick.labelsize": 8.5,
     "ytick.labelsize": 8.5, "legend.fontsize": 8.0, "figure.titlesize": 12.5,
     "figure.titleweight": "bold", "axes.spines.top": False, "axes.spines.right": False,
     "savefig.dpi": 300, "savefig.facecolor": "white", "figure.facecolor": "white",
-    "axes.unicode_minus": False, "mathtext.fontset": "dejavusans",
+    "axes.unicode_minus": False,
 })
 
 COLORS = dict(
@@ -31,7 +31,7 @@ STAGES = ("I", "II", "III")
 
 
 def _panel(ax, title, xlabel=None, ylabel=None):
-    ax.set_title(title, loc="left", pad=6)
+
     ax.set(xlabel=xlabel, ylabel=ylabel)
     ax.grid(axis="y", color="#DDE2E8", linewidth=0.55, alpha=0.85)
     ax.set_axisbelow(True)
@@ -63,7 +63,7 @@ def plot_all10_curves_2x3(curves, segments, path):
     gap_spans = [(att6.t[i], att6.t[i + 1]) for i in np.flatnonzero(att6.gap_after)]
 
     for ax, (col, title, unit) in zip(axes.flat, order, strict=True):
-        _panel(ax, title, ylabel=unit)
+        _panel(ax, title, ylabel=f"{title.split(chr(40))[0].strip()} ({unit})")
         for lo, hi in gap_spans:
             ax.axvspan(lo, hi, color=COLORS["gap"], alpha=0.14, linewidth=0, zorder=0)
         stacked = []
@@ -96,7 +96,7 @@ def plot_all10_curves_2x3(curves, segments, path):
         Line2D([], [], color="#444444", ls="--", lw=1.4, label="Post-break seg 1 (+8 s offset)"),
     ])
     fig.get_layout_engine().set(rect=(0.01, 0.0, 0.99, 0.875))
-    fig.suptitle("Q2 Continuous Oxygen and Flue-Gas Reconstructions Across All 10 Heats (2x3 Layout)", y=0.985)
+
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.952),
                ncols=6, frameon=False, fontsize=8.0, columnspacing=1.0, handlelength=1.8)
     _save(fig, path)
@@ -105,7 +105,7 @@ def plot_all10_curves_2x3(curves, segments, path):
 def plot_reconstruction_diagnostics(segments, fits, recon_df, recon_detail, path):
     """2x3 diagnostic figure: sharp step, burst replay, holdouts, leakage & floor retention."""
     fig, axes = plt.subplots(2, 3, figsize=(14.4, 7.6), layout="constrained")
-    fig.suptitle("Q2 Reconstruction Diagnostics: Step Fidelity, Burst Rejection and R1 vs R2 Holdouts")
+
     a, b, c, d, e, f_ax = axes.flat
     mains = {s.att: s for s in segments if s.segment_id == 0}
 
@@ -194,7 +194,7 @@ def plot_relations_and_mechanisms(curves, cross_heat_df, primary_curve, mech_det
     """3x4 figure: 4 oxygen-response trajectories, 4 LOHO MAE comparisons, and Stage I/II/III decomposition."""
     fig = plt.figure(figsize=(15.4, 10.6), layout="constrained")
     spec = fig.add_gridspec(3, 4, height_ratios=[1.05, 0.72, 1.05])
-    fig.suptitle("Q2 Oxygen-to-Flue-Gas Cross-Heat Relations and Delay-Aligned Stage Mechanisms")
+
 
     main = curves.loc[curves.segment_id.eq(0)]
     targets = (
@@ -268,7 +268,7 @@ def plot_dynamic_delay(delay_res, curves, fits, sliding_bins, events, doses, pat
     """3x3 figure: open-bound tau(q) lookup, Att 1 dynamic lag, RMSE profiles & sliding flow bins."""
     fig = plt.figure(figsize=(15.0, 10.8), layout="constrained")
     spec = fig.add_gridspec(3, 3)
-    fig.suptitle("Q2 Open-Bound Dynamic Delay Model D1_plug, Identification Profiles and Unconstrained Bins")
+
 
     p = Plug(**delay_res["best_all"]["D1_plug"])
     boot = delay_res["boot_params"]
@@ -350,7 +350,7 @@ def plot_dynamic_delay(delay_res, curves, fits, sliding_bins, events, doses, pat
 def plot_delay_validation_and_robustness(delay_res, nominal_res, synth_scores, events, cond_lookup, path):
     """2x2 validation figure: LOHO scores, calibrated vs nominal resilience, synthetic open-bound recovery, events."""
     fig, axes = plt.subplots(2, 2, figsize=(13.6, 8.6), layout="constrained")
-    fig.suptitle("Q2 Delay Validation: LOHO Generalization, Uncalibrated Clock Resilience and Open-Bound Recovery")
+
     a, b, c, d = axes.flat
 
     # (a) 10-fold LOHO RMSE and residualized r

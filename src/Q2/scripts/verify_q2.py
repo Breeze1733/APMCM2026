@@ -76,11 +76,11 @@ class FusedQ2Tests(unittest.TestCase):
         self.assertEqual(summary["q3_handoff_verification"]["bit_mismatches"], 0)
         # All 5 English-annotated 300-DPI PNGs exist and are non-empty
         for name in (
-            "fig_q2_01_all10_6curves_2x3.png",
-            "fig_q2_02_reconstruction_diagnostics.png",
-            "fig_q2_03_oxygen_relations_and_mechanisms.png",
-            "fig_q2_04_dynamic_delay_tau_q.png",
-            "fig_q2_05_delay_validation_and_robustness.png",
+            "fig_q2_01_all10_6curves_2x3.pdf",
+            "fig_q2_02_reconstruction_diagnostics.pdf",
+            "fig_q2_03_oxygen_relations_and_mechanisms.pdf",
+            "fig_q2_04_dynamic_delay_tau_q.pdf",
+            "fig_q2_05_delay_validation_and_robustness.pdf",
         ):
             p = FIGURES / name
             self.assertTrue(p.exists() and p.stat().st_size > 20_000, f"Missing/tiny figure {name}")

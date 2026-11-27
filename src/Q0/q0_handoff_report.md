@@ -8,11 +8,11 @@
 
 围绕原始 10 炉转炉数据（附件 1 为官方补齐真实 $\text{CO}_2/\text{CO}$ 的更新版）**无绝对墙钟时间戳列、仅有序号且存在未知样本缺失**的工程痛点（尤以附件 5 `6C02057` 主吹段 `seg 0` 仅 `752` 行、时间压缩比 `2.033×` 为代表），我们构建了涵盖 **指示变量流率定标时钟（IVS）** 与 **多变量弹性轨迹对齐（DTW / COW / Multisynchro）** 两大权威学派的统一离线预处理评测框架（冻结配置 `q0c1-primitive2-band90-jump42-cow24-opt25`，四套件共 **272 个测试案例、6,188 条评测记录**），核心结论如下：
 
-1. **缺失形态解剖与双索引缺口归因（图 [fig_q0_01](figures/fig_q0_01_all10_missingness_and_templates.png)、[fig_q0_06](figures/fig_q0_06_att5_att6_zoomed_burst_diagnostics.png)）**：
+1. **缺失形态解剖与双索引缺口归因（图 [fig_q0_01](figures/fig_q0_01_all10_missingness_and_templates.pdf)、[fig_q0_06](figures/fig_q0_06_att5_att6_zoomed_burst_diagnostics.pdf)）**：
    - 正常 9 炉主吹段 `seg 0` 为 `1,311–1,479` 行、PLC 物理时长 $t^{\text{phys}}\in[740.36, 785.36]\text{ s}$（中位数 `763.79 s`，跨炉自然标准差 $\sigma_T\approx 13.6\text{ s}$），存在均匀的 `9.1%–9.8%` 2× 丢行；其中仅 **Att 6** 含 1 处中段真实突发丢包（完整 PLC 更新区间 `plc_update_id=102`，行 `191->193` 跨越保持行 `192`，$\Delta V=23.55\text{ m}^3$，`P0` 估算完整更新跨度 **`5.0321 s`**，线性插值至单行边 `192->193` 为 **`2.5160 s`**）。
    - **Att 5（`6C02057`，主吹 `seg 0` 共 `752` 行，剔除补吹尾段 `rows 752..774`）并非单一巨型大洞，而是全域约 51% 不均匀抽稀（早/中/晚三分位保留率约 `49% / 43% / 56%`，行数 `[248, 219, 285]`，`t_nom = 375.5 s` vs `t_phys = 763.55 s [749, 775]`，压缩比 `2.033×`）叠加 15 处约 `4–10 s` 的候选大跨度突发更新区间**（最大为早期氧枪爬坡区 `plc_update_id=37`、行 `47->48`，$\Delta V=34.02\text{ m}^3$，`10.0059 s [8, 12]`）。全 10 炉共归档 **`754` 个候选更新区间（`1,430` 条行边记录）**，其中 Att 5 占 **`247` 条行边（含全部 15 处 $\Delta V>15\text{ m}^3$ 突发）**，同步列明 `row_edge_id` 与 `plc_update_id` 以彻底消除保持行归因错位。
 
-2. **按信息条件确立的双情景方法选型定论（图 [fig_q0_02](figures/fig_q0_02_att5_warping_paths_and_gap_heatmap.png)、[fig_q0_03](figures/fig_q0_03_blind_deletion_4mode_benchmark.png)、[fig_q0_04](figures/fig_q0_04_slope_distortion_and_p0_failure_boundary.png)）**：
+2. **按信息条件确立的双情景方法选型定论（图 [fig_q0_02](figures/fig_q0_02_att5_warping_paths_and_gap_heatmap.pdf)、[fig_q0_03](figures/fig_q0_03_blind_deletion_4mode_benchmark.pdf)、[fig_q0_04](figures/fig_q0_04_slope_distortion_and_p0_failure_boundary.pdf)）**：
    - **情景 I（含可靠单调 `cum_o2` 节拍——本赛题 10 炉推荐运行方案）**：
      - **保留 `P0_IVS_Clock`（流率定标增强型指示变量时钟 + Q0 可辨识性/混叠审计）为当前 10 炉的主运行物理时钟**。在全部洁净与现实缺失测试中，`P0` 绝对时间 RMSE 仅 **`0.130–1.766 s`**（仿真 Att 5 真实含保持行双相位节律 `0.462 s`，最差炉 `1.143 s`；独立合成墙钟真值下仅 `0.029–0.393 s`），远优于受跨炉总时长自然离散制约的模板对齐方法（`O2_Template_Inv` 与 `O2_Only_DTW` 绝对 RMSE 约 `7.8–8.2 s`，尺度归一化进度 RMSE 仅 **`1.051–1.173 s`**）。
      - **零 DP 标尺与融合消融的诚实结论**：仅凭留一单调氧量模板直接插值反演（`O2_Template_Inv`，零动态规划）即可在全 9 炉 LOO 上取得 $\text{RMSE}_{\text{rel}} = 1.05–1.07\text{ s}$ 与 `4 s` 注入事件 $\text{F1} = 0.80–0.96$（在 Att 5 上相对 `P0` 仅 `1.478 s`，最大突发 `47->48` 估为 `10.58 s` vs `P0 10.01 s`）。单块多变量 `P1_SC_WMDTW` 因混入高方差滞后烟气使 $\text{RMSE}_{\text{rel}}$ 劣化至 `5.0–5.7 s`；两块异步 `P2b_Full` 虽将相对误差改善回 `2.9–4.0 s`，但在**时变氧量增益退化测试**中相对 `O2_Template_Inv` 仅降误差 **`9.05%`**（未达 `15%` 晋升门槛）且洁净氧量下带来 **`+0.535 s`** 惩罚（略超 `0.50 s` 上限），故**严格不予无条件晋升，如实保留为含氧消融对照**。
@@ -20,7 +20,7 @@
    - **情景 II（无耗氧 / 耗氧不可辨识的通用无时间戳对齐与排氧形态互证）**：
      - **确立行序线性拉伸 `B0_RowLinear`（$\hat t_k = T_{\text{ref}}k/(N-1)$）为必须跨过的零假设硬基线**：在近似均匀抽稀（`att5_rhythm_realistic: 16.212 s`，`updates_only: 11.493 s`）及局部单块黑窗（`18.290–23.606 s`）上，`B0_RowLinear` 击败了全部盲氧弹性方法（`23.2–39.1 s`）。
      - **分段线性 COW（Tomasi et al. 2004）在正向阶段非均匀稀疏采样中唯一通过全部晋升门控**：在 `stage_uneven_sparse_forward`（三阶段留存率 `0.30 / 0.70 / 0.35`）上，**`P2a_COW_Anchored`** 将绝对 RMSE 从 `B0_RowLinear` 的 **`48.861 s`** 降至 **`33.077 s`**（**-32.30%**，**`7/9` 炉胜出**，20 s 窗口缺失时长 MAE 同步由 `8.044` 降至 `7.589 s`），**`P2a_COW_Pure`** 亦达 **`33.038 s`**（**-32.38%**，同样 `7/9` 炉胜出；表明该情景下幅值锚定无额外精度优势），且 `10 s` 窗口极端斜率畸变率仅 `1.74%`（对比盲氧逐点 DTW `9.08%–13.90%`）。而在反向非均匀采样（`0.70 / 0.30 / 0.65`）上，COW 虽降 RMSE `38.42%`（`8/9` 炉胜出）但窗口缺失 MAE 略升（`8.180 vs 6.894 s`），按联合门控诚实记为未全通过。
-     - **跨模态独立互证的诚实边界（图 [fig_q0_05](figures/fig_q0_05_cross_modal_corroboration_and_landmarks.png)）**：在冻结配置、零删前平滑泄露条件下，Att 5 上 `P2b_Blind` 相对 `P0` 为 **`32.252 s`**（`P2a_COW_Anchored: 27.241 s`），弱于 `B0_RowLinear`（`21.247 s`）；且行序拉伸本身即将 Att 5 的 $O_{\text{ratio}}$ 从塌陷的 `3.0502` 恢复至 `6.2043`（`P0: 6.0173`、`COW: 5.9064`、`P2b_Blind: 5.7838`）。留出模态地标互检与训练轴（`t_phys` vs `t_nom`）因子实验进一步证实：盲氧方法可支撑**宏观压缩形态与非均匀阶段密度恢复**，但**不能声称独立恢复 Att 5 精确总时长或平直平台区（`310–560 s`）的单个行级突发缺口**。
+     - **跨模态独立互证的诚实边界（图 [fig_q0_05](figures/fig_q0_05_cross_modal_corroboration_and_landmarks.pdf)）**：在冻结配置、零删前平滑泄露条件下，Att 5 上 `P2b_Blind` 相对 `P0` 为 **`32.252 s`**（`P2a_COW_Anchored: 27.241 s`），弱于 `B0_RowLinear`（`21.247 s`）；且行序拉伸本身即将 Att 5 的 $O_{\text{ratio}}$ 从塌陷的 `3.0502` 恢复至 `6.2043`（`P0: 6.0173`、`COW: 5.9064`、`P2b_Blind: 5.7838`）。留出模态地标互检与训练轴（`t_phys` vs `t_nom`）因子实验进一步证实：盲氧方法可支撑**宏观压缩形态与非均匀阶段密度恢复**，但**不能声称独立恢复 Att 5 精确总时长或平直平台区（`310–560 s`）的单个行级突发缺口**。
 
 3. **离线预处理与 Q3 在线因果绝对红线**：[q0_timebase_handoff.json](results/q0_timebase_handoff.json) 显式标记 `offline_only: true` 与 `q3_online_prohibition`，呼应 González-Martínez et al. (2011) 实时同步理论，严禁 Q3 在线预测消费任何含未来行信息的 Q0 离线路径、全炉分位数尺度或双侧物理时钟。
 
@@ -125,15 +125,15 @@
 
 | 交付主题 | 对应正文图表 | 核心数据文件与字段 | 运行入口 |
 |---|---|---|---|
-| 全 10 炉缺失审计与多炉模板 | [fig_q0_01](figures/fig_q0_01_all10_missingness_and_templates.png) | [q0_data_audit.md](q0_data_audit.md)、[q0_timebase_handoff.json](results/q0_timebase_handoff.json) | `python -B src/Q0/scripts/run_q0.py` |
-| Att 5 规整路径与 15 处突发热图 | [fig_q0_02](figures/fig_q0_02_att5_warping_paths_and_gap_heatmap.png)、[fig_q0_06](figures/fig_q0_06_att5_att6_zoomed_burst_diagnostics.png) | [q0_att5_gap_inventory.csv](results/q0_att5_gap_inventory.csv)、[q0_all10_gap_inventory.csv](results/q0_all10_gap_inventory.csv) | 同上 + `plotting_q0.py` |
-| 四套件 272 案例盲删压测与门控 | [fig_q0_03](figures/fig_q0_03_blind_deletion_4mode_benchmark.png) | [q0_blind_deletion_benchmark.csv](results/q0_blind_deletion_benchmark.csv)、[q0_benchmark_summary.json](results/q0_benchmark_summary.json)、[q0_endpoint_loss.csv](results/q0_endpoint_loss.csv) | 同上 |
-| 物理窗口斜率畸变与 P0 失效边界 | [fig_q0_04](figures/fig_q0_04_slope_distortion_and_p0_failure_boundary.png) | [q0_benchmark_summary.json](results/q0_benchmark_summary.json)（`gates.p0_audit_by_pattern`, `grid_pairs`） | 同上 |
-| 跨模态地标互检、训练轴与 $O_{\text{ratio}}$ | [fig_q0_05](figures/fig_q0_05_cross_modal_corroboration_and_landmarks.png) | [q0_cross_modal_corroboration.json](results/q0_cross_modal_corroboration.json)、`template_sensitivity` | 同上 |
+| 全 10 炉缺失审计与多炉模板 | [fig_q0_01](figures/fig_q0_01_all10_missingness_and_templates.pdf) | [q0_data_audit.md](q0_data_audit.md)、[q0_timebase_handoff.json](results/q0_timebase_handoff.json) | `python -B src/Q0/scripts/run_q0.py` |
+| Att 5 规整路径与 15 处突发热图 | [fig_q0_02](figures/fig_q0_02_att5_warping_paths_and_gap_heatmap.pdf)、[fig_q0_06](figures/fig_q0_06_att5_att6_zoomed_burst_diagnostics.pdf) | [q0_att5_gap_inventory.csv](results/q0_att5_gap_inventory.csv)、[q0_all10_gap_inventory.csv](results/q0_all10_gap_inventory.csv) | 同上 + `plotting_q0.py` |
+| 四套件 272 案例盲删压测与门控 | [fig_q0_03](figures/fig_q0_03_blind_deletion_4mode_benchmark.pdf) | [q0_blind_deletion_benchmark.csv](results/q0_blind_deletion_benchmark.csv)、[q0_benchmark_summary.json](results/q0_benchmark_summary.json)、[q0_endpoint_loss.csv](results/q0_endpoint_loss.csv) | 同上 |
+| 物理窗口斜率畸变与 P0 失效边界 | [fig_q0_04](figures/fig_q0_04_slope_distortion_and_p0_failure_boundary.pdf) | [q0_benchmark_summary.json](results/q0_benchmark_summary.json)（`gates.p0_audit_by_pattern`, `grid_pairs`） | 同上 |
+| 跨模态地标互检、训练轴与 $O_{\text{ratio}}$ | [fig_q0_05](figures/fig_q0_05_cross_modal_corroboration_and_landmarks.pdf) | [q0_cross_modal_corroboration.json](results/q0_cross_modal_corroboration.json)、`template_sensitivity` | 同上 |
 | 完全解耦独立审计（68 项） | — | [q0_independent_verification.json](results/q0_independent_verification.json) | `python -B src/Q0/scripts/verify_q0.py` |
 
 ### 4. 队内交接确认栏
 - **AI 审阅记录**：阶段 A 经 `gpt-6.2-astra` 对抗评审（识破 `B0_RowLinear` 对照、`O2-Inv` 零 DP 标尺、光学删前泄露、Att 5 权重不一致、Att 6 更新区间错位及 P0 2-拍混叠反例）；阶段 C 经全新隔离会话 `gpt-6.2-astra` 独立解耦校验（63 PASS / 4 FAIL / 1 INFO），并完成宿主机全文件可读性与冷/热启动复现验证。
 - **编程队友确认（待填）**：`[ ]` 已确认 `q0_timebase_handoff.json` 离线边界与 Q1/Q2/Q3 接口一致，且知晓低单拍抽稀下 `P0` 的 `unresolved` 审计状态。
 - **论文队友确认（待填）**：`[ ]` 已审阅核心结论、6 张 300-DPI 图形与“防过度宣称清单”，准备改编纳入论文“数据预处理与时间基准对齐”章节。
-- **待定项**：本轮按指令暂不编译独立 LaTeX；后续并入 `paper/main.tex` 时，可直接复用 `src/Q0/figures/fig_q0_01..06.png` 与本文档第三、四节公式表格。
+- **待定项**：本轮按指令暂不编译独立 LaTeX；后续并入 `paper/main.tex` 时，可直接复用 `src/Q0/figures/fig_q0_01..06.pdf` 与本文档第三、四节公式表格。

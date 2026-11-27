@@ -3,7 +3,7 @@
 | 队友要做什么 | 直接打开 |
 |---|---|
 | 写论文，查看模型、公式和检验 | [第一问建模交接报告](q1_handoff_report.md) · [数据审计与文献报告](q1_data_audit.md) |
-| 选图，查看 Q0 0.5 s 网格物理时间轴下的每炉三维曲面与诊断图 | [十炉 2×5 总览图](figures/q1_3d_all10_overview.png) · [单炉三维图与 4 张诊断图](figures/) |
+| 选图，查看 Q0 0.5 s 网格物理时间轴下的每炉三维曲面与诊断图 | [十炉 2×5 总览图](figures/q1_3d_all10_overview.pdf) · [单炉三维图与 4 张诊断图](figures/) |
 | 核对 HYX 与 CYN 两套第一问方案差异 | [两套方案逐炉核对报告](q1_crosscheck_cyn.md) · [复核脚本](scripts/compare_cyn_q1.py) |
 | 接续第二、三问（含严格因果投影接口与 Q0 血缘） | [Q1→Q3 因果交接契约](results/q1_q3_handoff.json) · [因果投影模块](scripts/causal_q3.py) |
 | 查验假设、方法选型、决策日志与独立校验 | [模型假设清单](planning/model_assumptions.md) · [方法卡](methods/Q1/q1_method_card.md) · [独立校验记录](results/q1_independent_verification.json) |
@@ -24,7 +24,7 @@
 | Q1→Q3 离线/在线因果边界契约、组间配准残差与 20 折前缀不变性验证 | [results/q1_q3_handoff.json](results/q1_q3_handoff.json) |
 | 完全解耦独立校验报告（`PASS`，0 失败，含 27.78M 中点与源码实盘回放） | [results/q1_independent_verification.json](results/q1_independent_verification.json) |
 | 原始问题解析、符号表、假设清单与选法风险探针/决策日志 | [planning/](planning/) · [methods/Q1/](methods/Q1/) |
-| 全部 15 张 300-DPI 图形（10 张单炉 3D 图 + 1 张总览 + 4 张诊断图） | [figures/](figures/) |
+| 全部 15 张 PDF 图形（10 张单炉 3D 图 + 1 张总览 + 4 张诊断图） | [figures/](figures/) |
 | 全部 9 个可执行 Python 脚本（解析、异常、重构、因果投影、验证、绘图、校验、双方案对照） | [scripts/](scripts/) |
 | 持久化 `.npz` 连续模型与 20 折 Q3 因果投影存档（Git 忽略，运行后自动生成） | 仓库根目录 `.cache/q1-hyx/models/` |
 
@@ -69,7 +69,7 @@ python scripts/data_io.py --verify
 # 2. 运行全 10 炉次全局 lam_t 对比、保正 C1xC2 重构、配对/保留第3种子验证、消融与 20 折 Q3 验证（~113 s，峰值 ~810 MiB）
 python scripts/run_q1.py
 
-# 3. 无截断渲染全部 15 张 300-DPI 图形（~40 s）
+# 3. 无截断渲染全部 15 张 PDF 图形（~40 s）
 python scripts/plotting.py
 
 # 4. 运行完全解耦独立校验（27.78M 连续中点、Bézier 凸包非负、6 源码指纹、Att 5 实盘回放、15 图完整性；~22 s）

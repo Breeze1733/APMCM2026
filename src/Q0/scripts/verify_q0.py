@@ -699,17 +699,12 @@ def budget(audit, summary):
 
 
 def figure(audit, name):
-    path = PACKAGE/"figures"/(name+".png")
-    size = path.stat().st_size
-    with Image.open(path) as im:
-        im.verify()
-    with Image.open(path) as im:
-        im.load()
-        dpi = im.info.get("dpi", ())
-        audit.check("figures."+name, im.format == "PNG" and size > 50*1024 and len(dpi) == 2
-                    and all(299.5 <= x <= 300.5 for x in dpi),
-                    "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
-                    bytes=size, format=im.format, pixels=im.size, dpi=dpi, decoded=True)
+    import pymupdf
+    path = PACKAGE / "figures" / (name + ".pdf")
+    with pymupdf.open(path) as doc:
+        valid = len(doc) == 1 and bool(doc[0].get_text().strip())
+        audit.check("figures." + name, valid, "Single-page PDF with searchable labels",
+                    bytes=path.stat().st_size, pages=len(doc))
 
 
 def bundle(audit):

@@ -222,15 +222,15 @@ def run(mapping=None, output=None, *, run_nominal_check=True):
 
     with TemporaryDirectory(dir=fig_dest) as temp_fig:
         fstage = Path(temp_fig)
-        plot_all10_curves_2x3(curves, segments, fstage / "fig_q2_01_all10_6curves_2x3.png")
+        plot_all10_curves_2x3(curves, segments, fstage / "fig_q2_01_all10_6curves_2x3.pdf")
         plot_reconstruction_diagnostics(segments, fits, recon_df, recon_detail,
-                                        fstage / "fig_q2_02_reconstruction_diagnostics.png")
+                                        fstage / "fig_q2_02_reconstruction_diagnostics.pdf")
         plot_relations_and_mechanisms(curves, cross_heat_df, primary_curve, mech_details,
-                                      fstage / "fig_q2_03_oxygen_relations_and_mechanisms.png")
+                                      fstage / "fig_q2_03_oxygen_relations_and_mechanisms.pdf")
         plot_dynamic_delay(delay_res, curves, fits, sliding_bins, records, doses,
-                           fstage / "fig_q2_04_dynamic_delay_tau_q.png")
+                           fstage / "fig_q2_04_dynamic_delay_tau_q.pdf")
         plot_delay_validation_and_robustness(delay_res, nominal_res, synth_scores, records, cond_lookup,
-                                             fstage / "fig_q2_05_delay_validation_and_robustness.png")
+                                             fstage / "fig_q2_05_delay_validation_and_robustness.pdf")
         for file in fstage.iterdir():
             file.replace(fig_dest / file.name)
 

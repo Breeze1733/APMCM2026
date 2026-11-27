@@ -1,12 +1,12 @@
 """Generate publication-grade Q1 3D spectral surfaces and diagnostic figures.
 
 Outputs (all 300 DPI under paper/figures/q1-hyx/):
-  - q1_3d_att01_6B03205.png .. q1_3d_att10_6C02108.png (10 continuous 3D surfaces)
-  - q1_3d_all10_overview.png (2x5 comparative overview sheet)
-  - q1_diag_pre_post_anomalies.png (hot pixel, cosmic spark, broadband saturation + true 3-prior spectra, duplicate edges)
-  - q1_diag_wavelength_slices.png (6B & 6C time-instant spectra + Na/K doublet zoom insets)
-  - q1_diag_time_slices.png (Na/K/continuum temporal slices, stop-blow breakpoints, Att 5 O2-clock)
-  - q1_diag_residuals_and_masks.png (bitmask map, residual distribution, 10-heat Route B vs A bars)
+  - q1_3d_att01_6B03205.pdf .. q1_3d_att10_6C02108.pdf (10 continuous 3D surfaces)
+  - q1_3d_all10_overview.pdf (2x5 comparative overview sheet)
+  - q1_diag_pre_post_anomalies.pdf (hot pixel, cosmic spark, broadband saturation + true 3-prior spectra, duplicate edges)
+  - q1_diag_wavelength_slices.pdf (6B & 6C time-instant spectra + Na/K doublet zoom insets)
+  - q1_diag_time_slices.pdf (Na/K/continuum temporal slices, stop-blow breakpoints, Att 5 O2-clock)
+  - q1_diag_residuals_and_masks.pdf (bitmask map, residual distribution, 10-heat Route B vs A bars)
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ DOC_DIR = PKG_ROOT / "results"
 FIG_DIR = PKG_ROOT / "figures"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
+    "font.family": "Times New Roman", "pdf.fonttype": 42, "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic", "mathtext.bf": "Times New Roman:bold", "mathtext.default": "regular",
     "font.size": 9.5,
     "axes.titlesize": 10.5,
     "axes.titleweight": "bold",
@@ -323,11 +323,6 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
     clean_medre = float(summary_row["routeB_blind_hold_medre_pct"])
     route_lbl = "Route B (C¹×C² Positivity-Certified)" if selected_tag == "routeB" else selected_tag
 
-    fig.suptitle(
-        f"Attachment {att:02d} — Heat {hn} ({hn[:2]} Group): Continuous 3D Spectral Surface ({route_lbl})",
-        y=0.965,
-        fontsize=11.6,
-    )
     fig.text(
         0.50,
         0.910,
@@ -353,12 +348,7 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
     sax.set_xlabel("Q0 0.5 s Grid Observation Support (s)", fontsize=8.0, labelpad=2)
     sax.tick_params(axis="x", labelsize=7.5)
     gap_txt = f" | dt>2.5s gaps: {total_long_gaps} (max {max_gap_s:.1f}s, amber veil)" if total_long_gaps else " | dt>2.5s gaps: 0"
-    sax.set_title(
-        f"Blue-gray = observed Q0 ticks ({n_obs_ticks:,}) | Amber = Q0 empty slots ({n_empty_ticks:,}, model-interpolated){gap_txt}",
-        fontsize=7.6,
-        pad=3,
-        color="#333333",
-    )
+
 
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
@@ -416,18 +406,8 @@ def plot_all10_overview(metrics: dict, df: pd.DataFrame, out_path: Path) -> None
         row_s = df.loc[df["attachment"] == att].iloc[0]
         _, _, n_emp = build_combined_support_strip(z_sel, segs)
         extra = " [2 segs]" if len(segs) > 1 else ""
-        ax.set_title(
-            f"Att {att:02d} · {hn}{extra}\n"
-            f"RMSE/σ={row_s['routeB_blind_hold_rmse_over_sigma']:.2f} | sat={n_sat:,} | empty={n_emp} | dt>2.5s:{total_long_gaps}",
-            fontsize=7.9,
-            pad=2,
-        )
+        ax.text2D(.03, .96, str(hn), transform=ax.transAxes)
 
-    fig.suptitle(
-        "Q1 Continuous 3D Spectral Surfaces Across All 10 BOF Heats (Route B on Q0 0.5 s Grid t_phys)",
-        y=0.965,
-        fontsize=13.0,
-    )
     fig.text(
         0.5,
         0.915,
@@ -481,7 +461,7 @@ def plot_diag_pre_post_anomalies(metrics: dict, out_path: Path) -> None:
         fontsize=7.6,
         color="#444444",
     )
-    ax.set_title("(a) Persistent Hardware Hot Pixel — Att 06 (6C02058)")
+
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel("Temporal Median Intensity (ADC counts)")
     ax.grid(True, ls=":", alpha=0.5)
@@ -510,7 +490,7 @@ def plot_diag_pre_post_anomalies(metrics: dict, out_path: Path) -> None:
         color=PALETTE["sat"],
         fontweight="bold",
     )
-    ax.set_title("(b) Transient Multi-Pixel Spark — Att 07 (6C02059)")
+
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel("Intensity (ADC counts)")
     ax.grid(True, ls=":", alpha=0.5)
@@ -558,7 +538,7 @@ def plot_diag_pre_post_anomalies(metrics: dict, out_path: Path) -> None:
     ax.plot(wl5, recA_row / 1e4, color=PALETTE["routeA"], lw=1.5, ls="--", label=f"Route A (collapses to {a_sat_max/1e3:.1f}k < 65.5k)")
     ax.set_xlim(420, 1020)
     ax.set_ylim(0, 14.5)
-    ax.set_title(f"(c) Broadband 16-bit Saturation — Att 05 (6C02057, frame {fr_sat})")
+
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel(r"Intensity ($\times 10^4$ ADC counts)")
     ax.grid(True, ls=":", alpha=0.5)
@@ -587,13 +567,12 @@ def plot_diag_pre_post_anomalies(metrics: dict, out_path: Path) -> None:
     ax.text(13.5, 1340, "NIR edge\n(1021.3–1023.3 nm)", ha="center", va="top", fontsize=7.8, color="#444444")
     ax.set_xticks([0.0, 2.0, 4.0, 6.0, 10.0, 12.0, 14.0, 17.0])
     ax.set_xticklabels(["0", "2", "4", "6", "2039", "2041", "2043", "2046"])
-    ax.set_title("(d) Duplicate Boundary Columns — Att 06 (6C02058, frame 500)")
+
     ax.set_xlabel("Native Channel Index (0-based)")
     ax.set_ylabel("Intensity (ADC counts)")
     ax.grid(True, ls=":", alpha=0.5)
     ax.legend(loc="center left", bbox_to_anchor=(0.01, 0.50), fontsize=7.4, frameon=True, framealpha=0.93)
 
-    fig.suptitle("Q1 Diagnostic I: Pre- vs. Post-Outlier Removal Across Hardware & Transient Defect Classes", y=0.965)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
@@ -615,6 +594,7 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
         t_phys = zB["t_phys"]
         for col_i, (fr, stage) in enumerate(frames):
             ax = axes[row_i, col_i]
+            ax.text(.98, .02, f"{hn}, {t_phys[fr]:.1f} s", ha="right", transform=ax.transAxes)
             y_raw = raw["intensity"][fr].astype(float)
             y_B = zB["reconstructed"][fr]
             y_A = zA["reconstructed"][fr]
@@ -625,7 +605,7 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
             ax.set_xlim(float(wl[0]), float(wl[-1]))
             ymax = float(max(y_raw.max(), y_B.max())) / 1e3
             ax.set_ylim(0, ymax * 1.24)
-            ax.set_title(f"Att {att:02d} ({hn}) — {stage} (t_phys = {t_phys[fr]:.1f} s)", fontsize=9.8)
+
             ax.set_xlabel("Wavelength λ (nm)")
             if col_i == 0:
                 ax.set_ylabel(r"Intensity ($\times 10^3$ ADC counts)")
@@ -642,7 +622,7 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
             ins.plot(wl[m], y_raw[m] / 1e3, color=PALETTE["raw"], lw=1.1, marker=".", ms=2.5)
             ins.plot(wl[m], y_B[m] / 1e3, color=PALETTE["routeB"], lw=1.5)
             ins.plot(wl[m], y_A[m] / 1e3, color=PALETTE["routeA"], lw=1.1, ls="--")
-            ins.set_title(lbl, fontsize=7.6, pad=2)
+
             ins.tick_params(labelsize=6.7)
             ins.grid(True, ls=":", alpha=0.45)
             ins.patch.set_facecolor("#FAFBFC")
@@ -650,7 +630,6 @@ def plot_diag_wavelength_slices(metrics: dict, out_path: Path) -> None:
             if row_i == 0 and col_i == 0:
                 ax.legend(loc="upper right", fontsize=7.6, frameon=True, framealpha=0.92)
 
-    fig.suptitle("Q1 Diagnostic II: Typical Time-Instant Wavelength Cross-Sections & Na / K Doublet Preservation", y=0.965)
     fig.text(
         0.5,
         0.916,
@@ -723,7 +702,7 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
 
         ax.set_xlim(float(t_disp[0]), float(t_disp[-1]))
         ax.set_ylabel(r"Intensity ($\times 10^4$ counts)")
-        ax.set_title(title_prefix, fontsize=10.2)
+
         ax.grid(True, ls=":", alpha=0.45)
         ax.legend(loc="upper left", ncol=3, fontsize=8.0, frameon=True, framealpha=0.92)
 
@@ -736,7 +715,7 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
             ins.fill_between(t_nom[rows0], t_lo[rows0], t_hi[rows0], color=PALETTE["prior_band"], alpha=0.35, label="Jump bracket")
             ins.plot(t_nom[rows0], t_phys[rows0], color=PALETTE["o2"], lw=1.7, label="Q0 0.5 s Grid")
             ins.plot([0, float(t_nom[rows0][-1])], [0, float(t_nom[rows0][-1])], color="#777777", ls="--", lw=1.0, label="Nominal 1:1")
-            ins.set_title("Att 05 Q0 Clock (Offline Only)", fontsize=7.3, pad=2)
+
             ins.set_xlabel("t_nominal (s)", fontsize=6.5, labelpad=1)
             ins.set_ylabel("t_phys (s)", fontsize=6.5, labelpad=1)
             ins.tick_params(labelsize=6.3, pad=1)
@@ -768,7 +747,6 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
     )
     axes[2].set_xlabel("Offline Physical Time t_phys (s; seg 1 piecewise-abutted at break, gap duration unobserved)")
 
-    fig.suptitle("Q1 Diagnostic III: Characteristic Wavelength Time-Series Cross-Sections & Breakpoint Behavior", y=0.965)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
@@ -817,7 +795,7 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
         Patch(facecolor="#D6EAF8", label=f"Bit 32 AdvFrame ({n_adv6} fr)"),
     ]
     ax.legend(handles=legend_handles, loc="lower right", ncol=2, fontsize=6.9, frameon=True, framealpha=0.93)
-    ax.set_title("(a) Independent Outlier Bitmask Map — Att 06 (6C02058)")
+
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel("Offline Physical Time t_phys (s)")
 
@@ -846,7 +824,7 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
     ref_y = (1.0 / np.sqrt(2 * np.pi)) * np.exp(-0.5 * centers ** 2)
     ax.plot(centers, ref_y, color="#333333", ls=":", lw=1.3, label="Unit-scale N(0,1) reference")
     ax.set_xlim(-5.2, 5.2)
-    ax.set_title(r"(b) Standardized Residual Density $z = (I - \hat{I}) / \sigma(I)$")
+
     ax.set_xlabel("Standardized Residual z")
     ax.set_ylabel("Probability Density")
     ax.grid(True, ls=":", alpha=0.45)
@@ -865,7 +843,7 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
     ax.set_xticklabels([f"A{int(a):02d}\n{h[:2]}" for a, h in zip(df["attachment"], df["heat"])], fontsize=8.0)
     ax.set_ylabel("Normalized Error (RMSE / σ)")
     ax.set_ylim(0, 10.6)
-    ax.set_title("(c) 10-Heat Paired Benchmark: Blind Clean & Spike Recovery")
+
     ax.grid(True, axis="y", ls=":", alpha=0.45)
     ax.legend(loc="upper left", ncol=2, fontsize=7.3, frameon=True, framealpha=0.92)
 
@@ -883,11 +861,10 @@ def plot_diag_residuals_and_masks(metrics: dict, df: pd.DataFrame, out_path: Pat
     ax.set_xticklabels([f"A{int(a):02d}\n{h[:2]}" for a, h in zip(df["attachment"], df["heat"])], fontsize=8.0)
     ax.set_ylabel("Plateau Relative L₂ Error (%)")
     ax.set_ylim(0, max(float(a_plat.max()) * 1.15, 65.0))
-    ax.set_title("(d) 10-Heat Paired Benchmark: Blind Artificial Saturation Plateaus")
+
     ax.grid(True, axis="y", ls=":", alpha=0.45)
     ax.legend(loc="upper left", fontsize=7.8, frameon=True, framealpha=0.92)
 
-    fig.suptitle("Q1 Diagnostic IV: Bitmask Structure, Residual Scale & 10-Heat Route B vs. Route A Benchmarks", y=0.968)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
@@ -904,21 +881,21 @@ def main() -> None:
         att = int(h_info["att_idx"])
         hn = h_info["heat_no"]
         row_s = df.loc[df["attachment"] == att].iloc[0]
-        out_3d = FIG_DIR / f"q1_3d_att{att:02d}_{hn}.png"
+        out_3d = FIG_DIR / f"q1_3d_att{att:02d}_{hn}.pdf"
         plot_single_3d_heat(h_info, row_s, out_3d)
         generated.append(out_3d.name)
         print(f"Saved {out_3d.name}", flush=True)
 
-    out_ov = FIG_DIR / "q1_3d_all10_overview.png"
+    out_ov = FIG_DIR / "q1_3d_all10_overview.pdf"
     plot_all10_overview(metrics, df, out_ov)
     generated.append(out_ov.name)
     print(f"Saved {out_ov.name}", flush=True)
 
     diag_jobs = [
-        ("q1_diag_pre_post_anomalies.png", lambda p: plot_diag_pre_post_anomalies(metrics, p)),
-        ("q1_diag_wavelength_slices.png", lambda p: plot_diag_wavelength_slices(metrics, p)),
-        ("q1_diag_time_slices.png", lambda p: plot_diag_time_slices(metrics, p)),
-        ("q1_diag_residuals_and_masks.png", lambda p: plot_diag_residuals_and_masks(metrics, df, p)),
+        ("q1_diag_pre_post_anomalies.pdf", lambda p: plot_diag_pre_post_anomalies(metrics, p)),
+        ("q1_diag_wavelength_slices.pdf", lambda p: plot_diag_wavelength_slices(metrics, p)),
+        ("q1_diag_time_slices.pdf", lambda p: plot_diag_time_slices(metrics, p)),
+        ("q1_diag_residuals_and_masks.pdf", lambda p: plot_diag_residuals_and_masks(metrics, df, p)),
     ]
     for fname, fn in diag_jobs:
         out_p = FIG_DIR / fname

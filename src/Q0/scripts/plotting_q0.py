@@ -32,21 +32,21 @@ RESULTS = PACKAGE / "results"
 CACHE = PACKAGE.parents[1] / ".cache" / "q0-hyx"
 FIGURES = PACKAGE / "figures"
 NAMES = (
-    "fig_q0_01_all10_missingness_and_templates.png",
-    "fig_q0_02_att5_warping_paths_and_gap_heatmap.png",
-    "fig_q0_03_blind_deletion_4mode_benchmark.png",
-    "fig_q0_04_slope_distortion_and_p0_failure_boundary.png",
-    "fig_q0_05_cross_modal_corroboration_and_landmarks.png",
-    "fig_q0_06_att5_att6_zoomed_burst_diagnostics.png",
+    "fig_q0_01_all10_missingness_and_templates.pdf",
+    "fig_q0_02_att5_warping_paths_and_gap_heatmap.pdf",
+    "fig_q0_03_blind_deletion_4mode_benchmark.pdf",
+    "fig_q0_04_slope_distortion_and_p0_failure_boundary.pdf",
+    "fig_q0_05_cross_modal_corroboration_and_landmarks.pdf",
+    "fig_q0_06_att5_att6_zoomed_burst_diagnostics.pdf",
 )
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 9.5, "axes.titlesize": 10.5,
+    "font.family": "Times New Roman", "pdf.fonttype": 42, "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic", "mathtext.bf": "Times New Roman:bold", "mathtext.default": "regular", "font.size": 9.5, "axes.titlesize": 10.5,
     "axes.titleweight": "bold", "axes.labelsize": 9.5, "xtick.labelsize": 8.5,
     "ytick.labelsize": 8.5, "legend.fontsize": 8.0, "figure.titlesize": 12.5,
     "figure.titleweight": "bold", "axes.spines.top": False, "axes.spines.right": False,
     "savefig.dpi": 300, "savefig.facecolor": "white", "figure.facecolor": "white",
-    "axes.unicode_minus": False, "mathtext.fontset": "dejavusans",
+    "axes.unicode_minus": False,
 })
 
 COLORS = dict(raw="#6E7B8B", main="#0B559F", baseline="#D95F02", gap="#B2182B",
@@ -129,7 +129,7 @@ class Artifacts:
 
 
 def panel(ax, title="", x=None, y=None, grid="y"):
-    ax.set_title(title, loc="left", pad=6)
+
     ax.set(xlabel=x, ylabel=y)
     ax.set_axisbelow(True)
     if grid:
@@ -137,13 +137,9 @@ def panel(ax, title="", x=None, y=None, grid="y"):
 
 
 def header(fig, title, subtitle=None, handles=(), ncols=None):
-    top = .925 if handles else .949
-    fig.get_layout_engine().set(rect=(.008, .007, .984, top - .007))
-    fig.suptitle(title, y=.99)
-    if subtitle:
-        fig.text(.5, .967, subtitle, ha="center", va="top", color=INK, fontsize=9)
+    fig.get_layout_engine().set(rect=(.008, .007, .984, .93 if handles else .98))
     if handles:
-        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .947),
+        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .995),
                    ncols=ncols or len(handles), frameon=False)
 
 
@@ -228,7 +224,7 @@ def all_heats(data):
     labels = ("Relative cumulative O2", "Normalized CO2", "Normalized CO", "Normalized K / total")
     signal_axes = [fig.add_subplot(slot) for row in (1, 2) for slot in grid[row].subgridspec(1, 2)]
     for i, (ax, ylabel) in enumerate(zip(signal_axes, labels, strict=True)):
-        panel(ax, f"({chr(100+i)}) {ylabel}", "P0 blow progress (%)", "Scaled signal (1)")
+        panel(ax, f"({chr(100+i)}) {ylabel}", "P0 blow progress (%)", ylabel)
         mark_stages(ax, 100 * cuts)
         for group, ids in CAMPAIGNS.items():
             for att in ids:
@@ -652,11 +648,7 @@ def burst_diagnostics(data):
         t0, t1 = heat.t_phys[[left, right]]
         signals = (heat.raw.cum_o2, heat.raw.blind.co2, heat.raw.blind.co)
         axes = [fig.add_subplot(grid[i, col]) for i in range(4)]
-        axes[0].set_title(
-            f"{title}\nPLC {r['plc_update_id']}  |  Rows {left}->{right}\n"
-            f"dV {float(r['delta_volume_m3']):.2f} m3  |  P0 {t0:.1f}-{t1:.1f} s",
-            loc="left", fontsize=9, linespacing=1.45, pad=8,
-        )
+
         for i, (ax, y, ylabel, color) in enumerate(zip(
                 axes[:3], signals, ("Cumulative O2 (m3)", "CO2 (m3/s)", "CO (m3/s)"),
                 (COLORS["o2"], COLORS["co2"], COLORS["co"]), strict=True)):
@@ -686,8 +678,7 @@ def burst_diagnostics(data):
             edges = f"Row-edge IDs {left}, {right-1}"
         precision = 3 if att == 6 else 2
         panel(a, x="Estimated span (s)")
-        a.set_title(f"{edges}\nP0 update {p0:.{precision}f} s [{lo:g}, {hi:g}]",
-                    loc="left", fontsize=8.5, pad=6)
+
         a.grid(axis="x", color=GRID, linewidth=.55)
         a.plot([lo, hi], [0, 0], color=COLORS["main"], lw=1.1, marker="|", ms=7)
         for i, m in enumerate(methods):
@@ -728,24 +719,9 @@ def burst_diagnostics(data):
 
 def save(fig, name):
     path = FIGURES / name
-    size = tuple(round(x * 300) for x in fig.get_size_inches())
-    with NamedTemporaryFile(dir=path.parent, suffix=".png", delete=False) as stream:
-        temp = Path(stream.name)
     try:
-        fig.savefig(temp, dpi=300)
-        with Image.open(temp) as img:
-            metadata = img.info.get("dpi", ())
-            if (img.format != "PNG" or img.size != size or len(metadata) != 2
-                    or not np.allclose(metadata, (300, 300), rtol=0, atol=.001)
-                    or temp.stat().st_size < 30_000):
-                raise ValueError(f"Invalid rendered PNG {name}: {img.size}, DPI {metadata}")
-            img.verify()
-        with Image.open(temp) as img:
-            img.load()
-        temp.replace(path)
-        return size, metadata
+        fig.savefig(path, bbox_inches="tight")
     finally:
-        temp.unlink(missing_ok=True)
         plt.close(fig)
 
 
@@ -763,10 +739,8 @@ def main():
         warnings.filterwarnings("error", message=r"constrained_layout not applied.*")
         data = Artifacts(arrays, manifest)
         for render, name in zip(renderers, NAMES, strict=True):
-            size, dpi = save(render(data), name)
-            print(f"{FIGURES.joinpath(name).relative_to(PACKAGE.parents[1]).as_posix()}  "
-                  f"{size[0]} x {size[1]} px  {dpi[0]:.4f} x {dpi[1]:.4f} DPI", flush=True)
-    print(f"Rendered and verified {len(NAMES)} PNGs in {perf_counter() - start:.2f} s.")
+            save(render(data), name)
+    print(f"Rendered {len(NAMES)} PDFs in {perf_counter() - start:.2f} s.")
 
 
 if __name__ == "__main__":

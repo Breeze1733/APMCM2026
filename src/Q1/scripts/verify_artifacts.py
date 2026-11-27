@@ -50,11 +50,11 @@ PDF_TABLE1_ATT1_GAS = {
     1299: (12.64, 42.14),
 }
 EXPECTED_DIAG_FIGS = [
-    "q1_3d_all10_overview.png",
-    "q1_diag_pre_post_anomalies.png",
-    "q1_diag_wavelength_slices.png",
-    "q1_diag_time_slices.png",
-    "q1_diag_residuals_and_masks.png",
+    "q1_3d_all10_overview.pdf",
+    "q1_diag_pre_post_anomalies.pdf",
+    "q1_diag_wavelength_slices.pdf",
+    "q1_diag_time_slices.pdf",
+    "q1_diag_residuals_and_masks.pdf",
 ]
 
 
@@ -621,24 +621,17 @@ def main() -> None:
         failures.append(f"Live-source fixture replay drift on Att 5: {replay_diffs}")
 
     # 6. Verify all 15 expected figures in paper/figures/q1-hyx/
-    expected_figs = [f"q1_3d_att{att:02d}_{hn}.png" for att, hn, _ in attachments] + EXPECTED_DIAG_FIGS
+    expected_figs = [f"q1_3d_att{att:02d}_{hn}.pdf" for att, hn, _ in attachments] + EXPECTED_DIAG_FIGS
     for fname in expected_figs:
         fpath = FIG_DIR / fname
         if not fpath.exists():
             failures.append(f"Missing figure {fpath}")
             continue
-        fsize = fpath.stat().st_size
-        with open(fpath, "rb") as f:
-            sig = f.read(8)
-        if sig != b"\x89PNG\r\n\x1a\n":
-            failures.append(f"Invalid PNG header in {fname}")
-            continue
-        img = mpimg.imread(fpath)
-        h_px, w_px = int(img.shape[0]), int(img.shape[1])
-        std_val = float(np.std(img))
-        if w_px < 1500 or h_px < 1000 or fsize < 50_000 or std_val < 0.02:
-            failures.append(f"Figure {fname} failed quality floor: {w_px}x{h_px}, {fsize} bytes, std={std_val:.4f}")
-        checks["figures"].append(dict(filename=fname, width=w_px, height=h_px, bytes=fsize, pixel_std=round(std_val, 4)))
+        import pymupdf
+        with pymupdf.open(fpath) as doc:
+            if len(doc) != 1 or not doc[0].get_text().strip():
+                failures.append(f"Invalid PDF figure {fname}")
+            checks["figures"].append(dict(filename=fname, pages=len(doc), bytes=fpath.stat().st_size))
 
     if (total_obs_segments_checked, total_obs_rows_checked, total_empty_ticks_checked) != (12, 13589, 1828):
         failures.append(
