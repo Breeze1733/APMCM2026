@@ -1,6 +1,6 @@
 # Problem B, Module Q0 | HYX 无时间戳未知缺口定位、多变量弹性轨迹对齐与时间基准重构
 
-> **定位说明**：Q0 是面向 2026 APMCM Problem B 的**数据预处理与时间基准重构专项模块**（官方赛题含 Q1–Q3，本模块专为解决以附件 5 `6C02057` 为代表的“无绝对时间戳、未知样本缺失位置”预处理难题，并为论文“数据预处理”章节与 Q1/Q2/Q3 时间基准提供权威期刊方法学支撑与非循环验证闭环）。所有代码严格只读复用 `Data/`、`src/Q1/` 与 `src/Q2/`（导入时强制 `sys.dont_write_bytecode = True`）。
+> **定位说明**：Q0 是面向 2026 APMCM Problem B 的**数据预处理与时间基准重构专项模块**（官方赛题含 Q1–Q3，本模块专为解决以附件 5 `6C02057` 为代表的“无绝对时间戳、未知样本缺失位置”预处理难题，并为论文“数据预处理”章节与 Q1/Q2/Q3 时间基准提供权威期刊方法学支撑与非循环验证闭环）。Q0 使用 Q1 的工作簿读取器解析原始附件，由 Q0 负责分段与校时。
 
 | 队友任务 | 入口文件 |
 |---|---|
@@ -11,6 +11,16 @@
 | 对接 Q1/Q2 离线时间基准并核查 Q3 在线因果红线 | [q0_timebase_handoff.json](results/q0_timebase_handoff.json) |
 | 查看全部 6 张 300-DPI 论文级诊断图件 | [总览与模板](figures/fig_q0_01_all10_missingness_and_templates.png)、[Att 5 规整路径与缺口热图](figures/fig_q0_02_att5_warping_paths_and_gap_heatmap.png)、[四套件盲删压测](figures/fig_q0_03_blind_deletion_4mode_benchmark.png)、[窗口畸变与 P0 失效边界](figures/fig_q0_04_slope_distortion_and_p0_failure_boundary.png)、[跨模态地标与 O_ratio 互证](figures/fig_q0_05_cross_modal_corroboration_and_landmarks.png)、[Att 5/6 局部突发双索引精诊](figures/fig_q0_06_att5_att6_zoomed_burst_diagnostics.png) |
 | 核对假设、方法卡与人工审批决策记录 | [model_assumptions.md](planning/model_assumptions.md)、[q0_method_card.md](methods/Q0/q0_method_card.md)、[q0_decisions.jsonl](methods/Q0/q0_decisions.jsonl)、[symbol_table.md](planning/symbol_table.md) |
+
+Q2 直接读取 [预处理数据包](results/q0_preprocessed_segments.npz)。它保存十炉全部 12 个记录段的行号、耗氧和烟气观测、段内时间轴、节拍上下界和缺口掩码。运行完整 Q0 流程会导出此包，也可在仓库根目录单独运行 `python -B src/Q0/hyxQ0/scripts/timebase_q0.py` 从原始附件重建。
+
+## 0.5 s 网格校准结果
+
+运行 `python -B src/Q0/hyxQ0/scripts/report_half_second.py` 从原始附件重建 Q0 连续时钟，再把每段的全部观测按原顺序放到半秒网格。在固定起点和取整后的终点之间，每格最多一条记录，并使相对连续时钟的逐行时间位移平方和最小。第 5、7 炉的断点后记录各自成段，段内从 0 s 计时。
+
+- [校准汇总](results/q0_half_second_calibration_summary.csv) 每段一行，列出名义时长、连续校准时长、半秒网格时长、推断空格占比和平均供氧流量。主吹段对应 `segment_id=0`。
+- [逐行映射](results/q0_half_second_row_mapping.csv) 通过附件号和原始序号 `sequence` 回查观测。时间列 `grid_seconds` 等于 `tick × 0.5`，`empty_slots_before` 记录与上一条观测之间的空格数。空格位置由模型推断。
+- 三张配图展示[十炉时长与逐行位移](figures/half_second/01_duration_and_shift.png)、[主吹段供氧流量](figures/half_second/02_main_blow_oxygen_flow.png)和[第 5 炉空格分布](figures/half_second/03_heat05_empty_slots.png)。
 
 ## 从仓库根目录一键复现
 
@@ -47,7 +57,7 @@ src/Q0/hyxQ0/
 │   ├── q0_decisions.jsonl                 阶段 B 人工审批决策日志（D-Q0-001..003）
 │   └── probes/risk_probe_summary.json     选法前全 9 炉 LOO 风险探针摘要
 ├── scripts/
-│   ├── io_q0.py                           只读桥接 data_io_q2.py + SHA-256 + 原始光学波段比
+│   ├── io_q0.py                           原始工作簿读取、SHA-256 与光学波段比
 │   ├── benchmark_q0.py                    四套件盲删/黑窗/非均匀稀疏/传感退化与合成真值引擎
 │   ├── features_q0.py                     严格先掩码后仅保留行变换 + 排氧独立输入契约
 │   ├── templates_q0.py                    零泄漏留一模板 + 训练轴/炉役池/双网格构建器

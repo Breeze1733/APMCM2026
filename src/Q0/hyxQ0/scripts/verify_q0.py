@@ -20,9 +20,7 @@ ROOT = PACKAGE.parents[2]
 RESULTS = PACKAGE / "results"
 CACHE = ROOT / ".cache/q0-hyx"
 sys.path.insert(0, str(ROOT / "src/Q1/hyxQ1/scripts"))
-sys.path.insert(0, str(ROOT / "src/Q2/hyxQ2/scripts"))
-from data_io import parse_xlsb_heat
-from data_io_q2 import extract_segments, physical_clock
+from timebase_q0 import prepare_segments, physical_clock, read_for_preprocessing, read_segments
 from align_q0 import CONFIG, blind_align, cow, dtw, inverse, p0_clock_with_audit
 from benchmark_q0 import Case
 from features_q0 import BlindQueryInput, FullQueryInput
@@ -115,8 +113,14 @@ def provenance(audit, hand, summary, manifest):
                 "all 10 digests identical across all sources", by_heat=hashes)
     heats = {}
     for i, path in zip(ids, files):
-        raw = parse_xlsb_heat(path)
-        segments = extract_segments(raw)
+        raw = read_for_preprocessing(path)
+        segments = prepare_segments(raw)
+        for expected, released in zip(segments, read_segments(raw), strict=True):
+            for field in fields(expected):
+                if field.name != "clock":
+                    np.testing.assert_array_equal(getattr(released, field.name), getattr(expected, field.name))
+            for field in fields(expected.clock):
+                np.testing.assert_array_equal(getattr(released.clock, field.name), getattr(expected.clock, field.name))
         s = segments[0]
         r = s.row_id
         exclusion = [dict(segment=v.segment_id, first=int(v.row_id[0]), last=int(v.row_id[-1]),

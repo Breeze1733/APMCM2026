@@ -12,8 +12,7 @@ sys.dont_write_bytecode = True
 PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parents[2]
 CACHE = ROOT / ".cache/q0-hyx"
-sys.path.insert(0, str(ROOT / "src/Q2/hyxQ2/scripts"))
-from data_io_q2 import extract_segments, load_heats, physical_clock
+from timebase_q0 import list_attachments, prepare_segments, read_for_preprocessing
 from features_q0 import BlindQueryInput, FullQueryInput
 
 
@@ -57,7 +56,7 @@ def verified_heats(force_rebuild=False):
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / "q0_verified_heats.npz"
     key = dict(sources=hashes, bridge=digest(Path(__file__)),
-               q2=digest(ROOT / "src/Q2/hyxQ2/scripts/data_io_q2.py"),
+               timebase=digest(PACKAGE / "scripts/timebase_q0.py"),
                q1=digest(ROOT / "src/Q1/hyxQ1/scripts/data_io.py"))
     payload = None
     if path.exists() and not force_rebuild:
@@ -71,8 +70,9 @@ def verified_heats(force_rebuild=False):
     cold = payload is None
     if cold:
         payload = {"key": json.dumps(key)}
-        for h in load_heats():
-            segments = extract_segments(h)
+        for source in list_attachments().values():
+            h = read_for_preprocessing(source)
+            segments = prepare_segments(h)
             s = segments[0]
             bands = []
             for lo, hi in [(400, 950), (585, 593), (763, 773)]:

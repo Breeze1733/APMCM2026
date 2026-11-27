@@ -260,7 +260,12 @@ def _validate_text_headers(header, att_idx):
 
 
 def parse_xlsb_heat(source: str | Path) -> HeatRecord:
-    """Parse a named attachment from BIFF12 and return its validated heat."""
+    """Parse a workbook and attach the released time coordinates."""
+    return _heat_record(*read_xlsb_measurements(source))
+
+
+def read_xlsb_measurements(source: str | Path):
+    """Read validated workbook observations independently of any fitted time axis."""
     source = Path(source)
     attachment_ids = {path.name: idx for idx, path in list_attachments().items()}
     if source.name not in attachment_ids:
@@ -318,7 +323,8 @@ def parse_xlsb_heat(source: str | Path) -> HeatRecord:
         "header_strs_json": json.dumps(header, ensure_ascii=False, separators=(",", ":")),
         "parser_version": _PARSER_VERSION,
     }
-    return _heat_record(att_idx, heat_no, raw, provenance)
+    _validate_text_headers(header, att_idx)
+    return att_idx, heat_no, raw, provenance
 
 
 def compute_time_metadata(

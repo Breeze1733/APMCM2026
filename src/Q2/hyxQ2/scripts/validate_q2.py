@@ -19,7 +19,7 @@ import delay_q2 as delay
 from data_io_q2 import offline_lineage
 from mechanisms_q2 import oxygen_relations, classic_relations, onset_response
 from causal_q3_contract import INDEX, build_handoff, causal_rows
-from data_io_q2 import CACHE, PACKAGE, ROOT, blind_deletion, extract_segments, load_heats, physical_clock, row_clock
+from data_io_q2 import CACHE, PACKAGE, ROOT, blind_deletion, extract_segments, load_heats, holdout_clock
 from mechanisms_q2 import _stage, analyze_heats, gas_quantities
 from reconstruct_q2 import R1_main, R2_baseline, gas_fit, oxygen_fit, plateau_samples, reconstruction_checks
 
@@ -127,14 +127,7 @@ def paired_holdouts(s, refinement, c1, *, tail_center=.5, clock_diagnostic=None)
     if s.segment_id:
         # A central contiguous 12 s block fits within both short tails.
         hold = abs(a + duration / 2 - t[-1] * tail_center) <= 6
-    surviving = physical_clock(np.r_[0., np.cumsum(dv[~hold])])
-    row_spans = np.diff(u)
-    midrow = (u[:-1] + u[1:]) / 2
-    elapsed = np.empty(len(dv))
-    elapsed[~hold] = surviving.dt
-    elapsed[hold] = row_spans[hold] * np.interp(
-        midrow[hold], midrow[~hold], surviving.dt / row_spans[~hold])
-    axis = row_clock(len(t), u, elapsed)
+    axis, elapsed, surviving = holdout_clock(s, hold)
     if clock_diagnostic is not None:
         clock_diagnostic.update(scale_status=surviving.scale_status,
                                 scale_ambiguous=surviving.scale_ambiguous,
@@ -561,7 +554,7 @@ def causal_spectral_sensitivity(heats, mains, offline):
 def run_validation():
     start = perf_counter()
     phases = {}
-    heats = load_heats()
+    heats = load_heats(observations_only=True)
     segments = [s for h in heats for s in extract_segments(h)]
     mains = {s.att: s for s in segments if s.segment_id == 0}
     assert set(mains) == set(range(1, 11)) and len(segments) == 12

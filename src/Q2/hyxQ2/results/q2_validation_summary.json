@@ -11,6 +11,7 @@
     "t_nominal_retained": true,
     "t_o2_clock_retained": true,
     "q3_causal_isolated": true,
+    "q0_segments_sha256": "7cfd0e0d7cf512017a1947e20a5a7c2e39205d83503fbd59d2d3b6a808475297",
     "q1_handoff_sha256": "5ecab31d0dc54e77d80c81fd31799fedf6efa14ba7d1f113753cded017d939af",
     "model_sha256": {
       "att01_6B03205_routeA.npz": "6fc5c84ba6bd010e87a9b1b5cd8493a869858aded8cb4400fc81001445e7a049",
@@ -39938,11 +39939,11 @@
     "10": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
   },
   "elapsed_seconds": {
-    "ingestion": 6.470848199998727,
-    "reconstruction": 25.824514299994917,
-    "delay_and_bootstrap": 71.16670069999236,
-    "mechanisms_and_diagnostics": 8.421656699996674,
-    "causal_replay": 14.089556900013122
+    "ingestion": 5.792072399999597,
+    "reconstruction": 20.6515928000008,
+    "delay_and_bootstrap": 63.67913779999071,
+    "mechanisms_and_diagnostics": 7.4711835000052815,
+    "causal_replay": 13.323080400004983
   },
   "reconstruction": {
     "refinement": {

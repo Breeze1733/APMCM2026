@@ -8,7 +8,7 @@ from scipy.ndimage import median_filter
 from scipy.integrate import cumulative_trapezoid
 from threadpoolctl import threadpool_limits
 
-from data_io_q2 import oxygen_events, physical_clock, row_clock
+from data_io_q2 import oxygen_events, holdout_clock
 
 
 @dataclass
@@ -239,15 +239,7 @@ def reconstruction_checks(segments):
             # Clock calibration for this benchmark sees surviving increments
             # and row spacing only. Held interval volumes are scoring labels.
             dv = np.diff(s.cum_o2[u])
-            surviving = physical_clock(np.r_[0., np.cumsum(dv[~hold])])
-            row_spans = np.diff(u)
-            elapsed = np.empty(len(dv))
-            elapsed[~hold] = surviving.dt
-            midrow = (u[:-1]+u[1:])/2
-            seconds_per_row = np.interp(midrow[hold],midrow[~hold],
-                                         surviving.dt/row_spans[~hold])
-            elapsed[hold] = row_spans[hold]*seconds_per_row
-            blind_axis = row_clock(len(t),u,elapsed)
+            blind_axis, _, _ = holdout_clock(s, hold)
             start, end = blind_axis[u[:-1]][hold], blind_axis[u[1:]][hold]
             oxygen = []
             for refine in (False, True):

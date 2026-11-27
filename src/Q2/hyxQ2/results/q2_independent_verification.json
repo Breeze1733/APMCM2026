@@ -449,13 +449,13 @@
         "equal_heat_means": 32,
         "frozen_supports": 40,
         "primary_rmse": {
-          "D0_const": 2.1688534762360128,
-          "D3_fallback_group": 2.0536365972894974,
           "shared_delay_group_gain": 2.0455670351940336,
-          "D2_lin": 2.168827169740754,
-          "Quantile-PWL": 2.1671551254959893,
-          "D1_plug": 2.170144504615826,
           "stage_progress_only": 2.2118825496735632,
+          "D1_plug": 2.170144504615826,
+          "Quantile-PWL": 2.1671551254959893,
+          "D2_lin": 2.168827169740754,
+          "D3_fallback_group": 2.0536365972894974,
+          "D0_const": 2.1688534762360128,
           "C2_exp": 2.169854121394177
         },
         "D3_heats_reaching_3_percent": 0
@@ -931,6 +931,7 @@
           "figures/fig_q2_05_validation_loho_synthetic_spectral.png",
           "results/q2_q3_handoff.json",
           "requirements.txt",
+          "../../Q0/hyxQ0/results/q0_preprocessed_segments.npz",
           "../../Q0/hyxQ0/results/q0_timebase_handoff.json",
           "../../Q1/hyxQ1/README.md"
         ],
@@ -1047,5 +1048,5 @@
   },
   "failures": [],
   "n_failures": 0,
-  "elapsed_seconds": 163.8025931000011
+  "elapsed_seconds": 193.67871570000716
 }

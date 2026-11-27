@@ -1897,6 +1897,7 @@ def upstream(segments, summary, hand, q1):
     require(lineage == hand["provenance"]["upstream_lineage"] and all(lineage[k]==v for k,v in
             q1["timebase_lineage"].items()), "upstream provenance copies")
     require(q0["offline_only"] is lineage["offline_only"] is True and lineage["q3_causal_isolated"] is True
+            and lineage["q0_segments_sha256"]==digest(q0path.with_name("q0_preprocessed_segments.npz"))
             and lineage["q0_handoff_sha256"]==digest(q0path) and lineage["q1_handoff_sha256"]==
             digest(Q1/"results/q1_q3_handoff.json"),"Q0/Q1 digests and permissions")
     root = ROOT/".cache/q1-hyx/models"

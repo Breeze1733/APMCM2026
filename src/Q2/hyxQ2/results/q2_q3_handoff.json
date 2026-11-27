@@ -13,6 +13,7 @@
       "t_nominal_retained": true,
       "t_o2_clock_retained": true,
       "q3_causal_isolated": true,
+      "q0_segments_sha256": "7cfd0e0d7cf512017a1947e20a5a7c2e39205d83503fbd59d2d3b6a808475297",
       "q1_handoff_sha256": "5ecab31d0dc54e77d80c81fd31799fedf6efa14ba7d1f113753cded017d939af",
       "model_sha256": {
         "att01_6B03205_routeA.npz": "6fc5c84ba6bd010e87a9b1b5cd8493a869858aded8cb4400fc81001445e7a049",
@@ -57,13 +58,13 @@
       "10": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
     },
     "module_sha256": {
-      "data_io_q2.py": "3060ec10c91f21665effa94eb1e30efb27171d224b45bff5dc36cbd6b10a4bd0",
-      "delay_q2.py": "b2b603b3f4ed573f9b1c19d4163538a3a784f6131a5a943771350c4e46f6598d",
+      "data_io_q2.py": "a61d0b944f374211178f4376e05b2e7d7ff91bbd95d83cd25f902b5f21d56d01",
+      "delay_q2.py": "334086cb8cb52863673d803222d1fe2a2cfba9a085eda94c347ca0cc744fac4b",
       "mechanisms_q2.py": "2ee133aaddc5852cdd1241a6f2fab0864e90969dcf3715d2ba9e0edc59adeeb2",
       "plotting_q2.py": "3955ba6728963da19e772d69bb718082140ee01f92b5f101750a6dc343ae56e9",
-      "reconstruct_q2.py": "e17418d3568b64a4e4567085b36882ffe732791ff11af195da4e04cadeeaa14d",
+      "reconstruct_q2.py": "14da6423c880c1330c6ce9152ec6a82bc3cd311785089a55ce9bb157b93cb107",
       "run_q2.py": "27c74cb1ea4a2f14fc5b9c669630d0b2643295e79c94212588d7b617da4ac946",
-      "validate_q2.py": "eaffa2365e03c6792131f59e8edd1c768832dfe48b1ca3199e1f7e149c8924ed",
+      "validate_q2.py": "3d752b1a450a85535d0c08bd8b22836b85f141fe5e8b7d115cdd833a9defff64",
       "causal_q3_contract.py": "b821509e9c9ca278287a6c9d97077600d7afdac2f370d98b1e576be6cada650c"
     },
     "units": {

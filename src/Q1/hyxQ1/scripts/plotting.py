@@ -117,8 +117,8 @@ def load_heat_artifacts(att_idx: int, heat_no: str, selected_tag: str = "routeB"
     return raw, z_sel, zA
 
 
-def display_time_offsets(t_phys: np.ndarray, seg: np.ndarray, gap_s: float = 35.0) -> tuple[np.ndarray, dict[int, float], float | None]:
-    """Place independent post-stop seg 1 after seg 0 with a visible break gap."""
+def display_time_offsets(t_phys: np.ndarray, seg: np.ndarray, gap_s: float = 0.0) -> tuple[np.ndarray, dict[int, float], float | None]:
+    """Place independent post-stop seg 1 flush after seg 0 (piecewise model, visually abutted)."""
     t_disp = np.empty_like(t_phys, dtype=float)
     offsets: dict[int, float] = {}
     t_break = None
@@ -199,7 +199,7 @@ def plot_single_3d_heat(h_info: dict, summary_row: pd.Series, out_path: Path) ->
             wl[-1] + 8.0,
             t_break,
             z_top * 0.80,
-            f"Stop-blow break\nseg 0 end = {seg0_end:.1f} s",
+            f"Stop-blow break (piecewise)\nseg 0 end = {seg0_end:.1f} s\ngap duration unobserved",
             color=PALETTE["break"],
             fontsize=8.3,
             fontweight="bold",
@@ -628,12 +628,13 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
             ax.text(
                 t_b - (t_disp[-1] - t_disp[0]) * 0.015,
                 ax.get_ylim()[1] * 0.90,
-                f"Stop-blow breakpoint\nseg 0 end = {seg0_end:.1f} s (no bridge)",
+                f"Stop-blow break\nseg 0 = {seg0_end:.1f} s\n(piecewise; gap unobserved)",
                 color=PALETTE["break"],
-                fontsize=8.2,
+                fontsize=7.9,
                 fontweight="bold",
                 ha="right",
                 va="top",
+                bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#E6B0AA", alpha=0.90),
             )
 
         if raw_I.max() >= 65535.0:
@@ -684,7 +685,7 @@ def plot_diag_time_slices(metrics: dict, out_path: Path) -> None:
         axes[2], 7, "6C02059",
         "(c) 6C Extended Post-Stop Tail + Breakpoint (1434|1435) — Att 07 (6C02059): Clean Discontinuity Across Stop-Blow",
     )
-    axes[2].set_xlabel("Offline Physical Time t_phys (s; post-stop seg 1 offset after break)")
+    axes[2].set_xlabel("Offline Physical Time t_phys (s; seg 1 piecewise-abutted at break, gap duration unobserved)")
 
     fig.suptitle("Q1 Diagnostic III: Characteristic Wavelength Time-Series Cross-Sections & Breakpoint Behavior", y=0.965)
     fig.savefig(out_path, dpi=300)

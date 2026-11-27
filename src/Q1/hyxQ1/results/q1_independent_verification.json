@@ -1,14 +1,16 @@
 {
   "schema_version": 2,
-  "status": "PASS",
-  "n_failures": 0,
-  "failures": [],
+  "status": "FAIL",
+  "n_failures": 1,
+  "failures": [
+    "Source fingerprint mismatch for data_io.py: live=f1ffaeb0098d, metrics=cc6735e944b9, handoff=cc6735e944b9"
+  ],
   "checks": {
     "source_fingerprints": {
       "data_io.py": {
-        "live_sha256": "cc6735e944b9fac90155b252184e9ffb474c84f6e245c13d1956caf8918081d0",
-        "matches_metrics": true,
-        "matches_handoff": true
+        "live_sha256": "f1ffaeb0098d7a0b822466d4b8d55f3792d88c226911393ccc6341f90ce0f3c3",
+        "matches_metrics": false,
+        "matches_handoff": false
       },
       "anomalies.py": {
         "live_sha256": "bd43b21f73b6e6e0f66cab73f073ddc29297272eba662e204fbb76ca17d08563",
@@ -373,8 +375,8 @@
         "filename": "q1_3d_att05_6C02057.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 670806,
-        "pixel_std": 0.2174
+        "bytes": 680355,
+        "pixel_std": 0.2197
       },
       {
         "filename": "q1_3d_att06_6C02058.png",
@@ -387,8 +389,8 @@
         "filename": "q1_3d_att07_6C02059.png",
         "width": 3180,
         "height": 2040,
-        "bytes": 672764,
-        "pixel_std": 0.2145
+        "bytes": 687923,
+        "pixel_std": 0.2168
       },
       {
         "filename": "q1_3d_att08_6C02060.png",
@@ -415,8 +417,8 @@
         "filename": "q1_3d_all10_overview.png",
         "width": 5520,
         "height": 2340,
-        "bytes": 1697388,
-        "pixel_std": 0.2438
+        "bytes": 1701782,
+        "pixel_std": 0.2443
       },
       {
         "filename": "q1_diag_pre_post_anomalies.png",
@@ -436,8 +438,8 @@
         "filename": "q1_diag_time_slices.png",
         "width": 4050,
         "height": 3060,
-        "bytes": 1673075,
-        "pixel_std": 0.2048
+        "bytes": 1711999,
+        "pixel_std": 0.2063
       },
       {
         "filename": "q1_diag_residuals_and_masks.png",
@@ -556,7 +558,7 @@
       "global_routeB_midpoint_min": 46.3357,
       "global_routeB_bezier_control_min": 0.0,
       "template_figures_intact": true,
-      "verification_seconds": 20.561
+      "verification_seconds": 20.168
     },
     "q0_timebase_lineage": {
       "q0_handoff_sha256": "f4f7108bd4c15b7135db333ee71131213844c03f6deb52b5cb81eaa50286ad1c",

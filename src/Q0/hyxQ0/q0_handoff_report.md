@@ -1,6 +1,6 @@
 # 2026 APMCM B 题数据预处理专项模块（Q0）无时间戳未知缺口定位、多变量弹性轨迹对齐与时间基准重构——队内建模交接报告
 
-> **编制口径与只读溯源声明**：本报告严格遵循 `paper-out` 规范编制，旨在为论文手直接提供可改编为论文 **“数据预处理与时间基准重构（Data Preprocessing & Time-Base Alignment）”** 前置章节的权威方法论、数学公式、定量基准与诚实边界结论。所有数据与计算均严格保持 `Data/`、`src/Q1/` 与 `src/Q2/` 全只读（通过 `sys.dont_write_bytecode = True` 只读桥接 `data_io_q2.py` 并逐炉校验 10 份 `.xlsb` 的 SHA-256 指纹），并经完全解耦的独立校验脚本 [verify_q0.py](scripts/verify_q0.py)（不导入任何生产评分代码）完成 **68 项独立审计**（[q0_independent_verification.json](results/q0_independent_verification.json)：**63 项 `PASS`、4 项诚实标示的科学/诊断态 `FAIL`、1 项 `INFO`**）。本模块定位为服务 B 题 Q1–Q3 的工程预处理专项论证，所有精度结论严格限定于对应评测口径。
+> **编制口径与只读溯源声明**：本报告严格遵循 `paper-out` 规范编制，旨在为论文手直接提供可改编为论文 **“数据预处理与时间基准重构（Data Preprocessing & Time-Base Alignment）”** 前置章节的权威方法论、数学公式、定量基准与诚实边界结论。所有数据与计算均严格保持 `Data/`、`src/Q1/` 与 `src/Q2/` 全只读（通过 `sys.dont_write_bytecode = True` 读取原始工作簿 并逐炉校验 10 份 `.xlsb` 的 SHA-256 指纹），并经完全解耦的独立校验脚本 [verify_q0.py](scripts/verify_q0.py)（不导入任何生产评分代码）完成 **68 项独立审计**（[q0_independent_verification.json](results/q0_independent_verification.json)：**63 项 `PASS`、4 项诚实标示的科学/诊断态 `FAIL`、1 项 `INFO`**）。本模块定位为服务 B 题 Q1–Q3 的工程预处理专项论证，所有精度结论严格限定于对应评测口径。
 
 ---
 
@@ -50,7 +50,7 @@
 - **零泄漏留一模板**：对任一目标炉 $h$，留一训练集 $\mathcal{T}_{-h}$ 严格排除 $h$ 及 Att 5；将各训练炉按物理进度 $u_r = t_r^{\text{phys}}/T_r^{\text{phys}}$ 插值至均匀网格 $\tau_m \in [0, T_{\text{ref}}]$（$T_{\text{ref}}=\text{median}_{r\in\mathcal{T}_{-h}} T_r^{\text{phys}}$，步长 $\Delta\tau\in\{1.0, 0.5\}\text{ s}$），逐点取中位数得模板 $\mathbf{R}_{-h}(\tau_m)$，并计算跨炉残差方差 $v_d$ 以构造 Kassidas 逆方差权重 $w_d \propto 1/\max(v_d, 2\times 10^{-4})$。
 
 ### 2. 六类核心时钟与弹性对齐模型（[align_q0.py](scripts/align_q0.py)）
-1. **`P0_IVS_Clock` + Q0 混叠审计封装**：只读复用 `data_io_q2.physical_clock()`（下包络迭代 1 s 单节拍局部中位流率定标 $\Delta t_i = \Delta V_i / q_{\text{loc},i}$ 及大跳变上下界 $[\Delta t_i^{\text{lo}}, \Delta t_i^{\text{hi}}]$）。Q0 侧在不修改 Q2 原文件的前提下叠加 `p0_clock_with_audit()`：当遇到常数氧量（`unresolved:constant`）、规则等距 2-拍混叠（$\text{CV}(\Delta V)<0.015$ 且更新覆盖率 $\ge 95\%$，`unresolved:regular_tick_alias`）、次基频矛盾（$\exists\,\Delta t_i < 0.67\text{ s}$，`unresolved:subfundamental_or_rate_change`）时显式标记 `unresolved`（仍导出诊断数值路径供失效度量，但禁止作运行使用）。
+1. **`P0_IVS_Clock` + Q0 混叠审计封装**：使用 Q0 自有实现 [timebase_q0.py](scripts/timebase_q0.py) 中的 `physical_clock()`（下包络迭代 1 s 单节拍局部中位流率定标 $\Delta t_i = \Delta V_i / q_{\text{loc},i}$ 及大跳变上下界 $[\Delta t_i^{\text{lo}}, \Delta t_i^{\text{hi}}]$）。Q0 侧在不修改 Q2 原文件的前提下叠加 `p0_clock_with_audit()`：当遇到常数氧量（`unresolved:constant`）、规则等距 2-拍混叠（$\text{CV}(\Delta V)<0.015$ 且更新覆盖率 $\ge 95\%$，`unresolved:regular_tick_alias`）、次基频矛盾（$\exists\,\Delta t_i < 0.67\text{ s}$，`unresolved:subfundamental_or_rate_change`）时显式标记 `unresolved`（仍导出诊断数值路径供失效度量，但禁止作运行使用）。
 2. **`O2_Template_Inv`（零 DP 单调模板插值反演）**：对标准化耗氧 $\tilde V_{\text{O}_2}(k) = (V_{\text{O}_2}(k)-V_{\text{O}_2}(0))/(V_{\text{O}_2}(N-1)-V_{\text{O}_2}(0))$ 直接在单调模板氧量曲线 $R_{\text{O}_2}(\tau)$ 上反演插值（平值平台取中点时刻，端点锚定 $0$ 与 $T_{\text{ref}}$）。
 3. **非对称物理尺度大步幅 DTW（`O2_Only_DTW`、`P1_SC_WMDTW`、`Gas_DTW`、`Opt_DTW`、`P1_Blind`）**：
    在查询行 $i\in\{0,\dots,N-1\}$ 上求单调映射索引 $j(i)\in\{0,\dots,M-1\}$，以物理秒数统一限定全局带宽 $B = 90\text{ s}$ 与单步最大物理跳幅 $J_{\max} = 42\text{ s}$（步幅 $s = j(i)-j(i-1)\in\{0,\dots,\lfloor J_{\max}/\Delta\tau\rfloor\}$），目标函数为：

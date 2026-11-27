@@ -7,7 +7,7 @@
 | $h \in \{1,\dots,10\}$ | 炉次编号（Attachment 1–10） | 无量纲 | `6B`: $h\in\{1..4\}$；`6C`: $h\in\{5..10\}$ | 严格只读复用 `data_io_q2.load_heats()`（含更新版 Att 1 与 SHA-256 校验） |
 | $s \in \{0, 1\}$ | 连续吹炼分段编号 | 无量纲 | Att 5 (`751\|752`) 与 Att 7 (`1434\|1435`) 含停吹尾段 $s=1$；其余仅 $s=0$ | Q0 弹性对齐严格限制在主吹段 $s=0$ 内，严禁跨停吹断层桥接 |
 | $k \in \{0,\dots,N_h-1\}$ | 主吹段内原始观测行序号（零起） | 无量纲 | 正常 9 炉 $N_h\in[1311,1479]$；Att 5 仅 $N_5=752$ | 原始附件无绝对时钟列，仅有顺序行号 |
-| $t_k^{\text{nom}}, t_k^{\text{O}_2}, t_k^{\text{phys}}$ | 名义时间、Q1 氧量时钟、Q2 单变量 PLC 物理时钟 | $\text{s}$ | $t_k^{\text{nom}}=0.5k$；$t_k^{\text{phys}}$ 由 `data_io_q2.physical_clock()` 推出 | $t_k^{\text{phys}}$ 为单变量物理指示基准（路线 P0），同时提供大跳变上下界 $[t_k^{\text{lo}}, t_k^{\text{hi}}]$ |
+| $t_k^{\text{nom}}, t_k^{\text{O}_2}, t_k^{\text{phys}}$ | 名义时间、Q1 氧量时钟、Q0 单变量 PLC 物理时钟 | $\text{s}$ | $t_k^{\text{nom}}=0.5k$；$t_k^{\text{phys}}$ 由 `timebase_q0.physical_clock()` 推出 | $t_k^{\text{phys}}$ 为单变量物理指示基准（路线 P0），同时提供大跳变上下界 $[t_k^{\text{lo}}, t_k^{\text{hi}}]$ |
 | $\mathcal{T}_{-h},\; T_{\text{ref}}$ | 留一炉无泄漏参考炉集合及参考模板总时长 | 无量纲、$\text{s}$ | 全 9 密炉留一 $\mathcal{T}_{-h}=\{1..10\}\setminus\{5,h\}$ 或同组 `6C` 留一；$T_{\text{ref}}=\text{median}_{r\in\mathcal{T}_{-h}} T_r^{\text{phys}}$ | 严防测试炉自身进入模板造成信息泄漏 |
 | $\tau_m \in [0, T_{\text{ref}}]$ | 参考模板均匀物理时间网格 | $\text{s}$ | $m=0,\dots,M-1$，步长 $\Delta\tau = 1.0\text{ s}$（或 $0.5\text{ s}$ 细网格） | 参考模板在归一化进度 $u=\tau/T_{\text{ref}}\in[0,1]$ 上按训练炉中位数合成 |
 | $\mathbf{X}_h(k)\in\mathbb{R}^D$ | 第 $h$ 炉第 $k$ 行的标准化多变量特征向量 | 无量纲 | 全特征含 $[\tilde{V}_{\text{O}_2}, \tilde{q}_{\text{CO}_2}, \tilde{q}_{\text{CO}}, \tilde{q}_{\text{C,gas}}, \text{PCR}]$；盲氧模式剔除 $\tilde{V}_{\text{O}_2}$ | 各通道仅用单炉自身鲁棒分位数（如 $P_{95}$）缩放，避免引入测试炉外先验 |

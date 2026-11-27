@@ -4,7 +4,7 @@ from time import perf_counter
 import numpy as np
 from numba import njit
 from features_q0 import BlindQueryInput, transform, oxygen
-from io_q0 import physical_clock
+from timebase_q0 import physical_clock
 
 CONFIG = "q0c1-primitive2-band90-jump42-cow24-opt25"
 BAND_S, JUMP_S = 90., 42.

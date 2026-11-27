@@ -11,7 +11,7 @@
 
 ## Reproduce from the repository root
 
-Use Python 3.13.2 or a compatible Python with the packages in [requirements.txt](requirements.txt). The run reads all ten approved XLSB attachments under the repository's `Data/`, verifies and consumes the Q0 unified offline timebase [Q0 timebase handoff](../../Q0/hyxQ0/results/q0_timebase_handoff.json) (`P0_IVS_Clock`, `offline_only: true`) for all ten `seg 0` main-blow segments while keeping post-break `seg 1` tails on segment-local physical clocks and strictly isolating Q3 online causal replay from offline paths. It also verifies and reads the refreshed Q1 handoff [Q1 README](../../Q1/hyxQ1/README.md) and `.cache/q1-hyx/models/` archives (`attNN_<heat_no>_routeA.npz`, `attNN_<heat_no>_routeB.npz`, and `q3_causal_demo_folds.npz`) for the spectral corroboration and optical-delay audits.
+Use Python 3.13.2 or a compatible Python with the packages in [requirements.txt](requirements.txt). Q2 fits its curves and delays from the [Q0 preprocessed segment bundle](../../Q0/hyxQ0/results/q0_preprocessed_segments.npz), including both reblow tails. To rebuild the bundle, run `python -B src/Q0/hyxQ0/scripts/timebase_q0.py` from the repository root. Workbook measurements also supply the spectral and online replay checks. The run reads all ten approved XLSB attachments under the repository's `Data/`, verifies and consumes the Q0 unified offline timebase [Q0 timebase handoff](../../Q0/hyxQ0/results/q0_timebase_handoff.json) (`P0_IVS_Clock`, `offline_only: true`) for all ten `seg 0` main-blow segments while keeping post-break `seg 1` tails on segment-local physical clocks and strictly isolating Q3 online causal replay from offline paths. It also verifies and reads the refreshed Q1 handoff [Q1 README](../../Q1/hyxQ1/README.md) and `.cache/q1-hyx/models/` archives (`attNN_<heat_no>_routeA.npz`, `attNN_<heat_no>_routeB.npz`, and `q3_causal_demo_folds.npz`) for the spectral corroboration and optical-delay audits.
 
 ```powershell
 python -B src/Q2/hyxQ2/scripts/run_q2.py
@@ -31,7 +31,7 @@ src/Q2/hyxQ2/
   planning/                          Problem parse, assumptions, symbol table
   methods/Q2/                        Method card, decision log, risk probes
   scripts/
-    data_io_q2.py                    Workbook verification, Q0/Q1 lineage, segments, clocks
+    data_io_q2.py                    Workbook verification, Q0 segment loading and Q0/Q1 lineage
     reconstruct_q2.py                R1/R2 fits, holdouts, and reconstruction checks
     mechanisms_q2.py                 Alignment, cross-heat LOHO, classic stats, onset, HAC
     delay_q2.py                      Transport, unconstrained bins, optical delay, bootstrap
@@ -66,7 +66,7 @@ The repository-level `.cache/q2-hyx/` holds the bootstrap NPZ, detailed sliding-
 
 ## Reading the exports
 
-- **Upstream lineage.** `q2_validation_summary.json["upstream_lineage"]` records the SHA-256 of `q0_timebase_handoff.json`, `q1_q3_handoff.json`, and all 21 `.cache/q1-hyx/models/` archives, confirming 10/10 exact `seg 0` clock identity with Q0 `P0_IVS_Clock` and `offline_only: true` isolation from Q3 causal features.
+- **Upstream lineage.** `q2_validation_summary.json["upstream_lineage"]` records the SHA-256 of `q0_preprocessed_segments.npz`, `q0_timebase_handoff.json`, `q1_q3_handoff.json`, and all 21 `.cache/q1-hyx/models/` archives, confirming 10/10 exact `seg 0` clock identity with Q0 `P0_IVS_Clock` and `offline_only: true` isolation from Q3 causal features.
 - **Reconstruction.** The metrics CSV has one line per segment. The main segments use the C1 contiguous oxygen interval and every-seventh gas plateau holdouts. The two tails use a central 12 s oxygen holdout and the same plateau rule. R2 uses the same scoring observations and training-only clock as R1.
 - **Time and masks.** `t_phys` is in seconds and starts at zero within each segment (`seg 0` matches Q0 `P0_IVS_Clock`). CSV rows are on the strict 0.5 s lattice through the last in-domain tick. `observed_mask=false` marks the interiors of Att 6's two masked intervals even where the spline has a numerical value. `pcr_valid` requires total carbon gas flow above 0.5 m3/s.
 - **Mechanisms & cross-heat relations.** `q2_relations_loho_summary.csv` reports 10-fold LOHO macro/median/worst MAE, macro RMSE, and macro/pooled $R^2$ across four baselines (`oxygen_curve`, `integrated_oxygen_curve`, `time_curve`, `oxygen_affine`), four targets (`q_CO2`, `q_CO`, `Q_CO2`, `Q_CO`), and three grid pairs (`50/10`, `100/20`, `200/40`) on the 14,835 observed 0.5 s rows (`0 <= x <= 3300 m³`). `q2_mechanisms_summary.csv/.json` adds level and 20 s-increment Spearman $\rho$, cumulative OLS slope/$R^2$, and peak-order ratios $V_{\text{peak}}/V_{\text{tot}}$ (`10/10` CO₂ before CO), alongside aligned stage-I/II/III decomposition, Jacobian checks, and HAC regressions.

@@ -461,6 +461,8 @@ def main():
              q3_online_prohibition="Q3 online inference must not consume Q0 paths, full-heat scales, endpoints or two-sided clocks.",
              segment_provenance="Q1 oxygen and gas break map checked by Q2 extract_segments; all paths restricted to seg0.",
              p0_brackets="Conditional jump-envelope sensitivity; not confidence intervals.",heats=actual))
+        from timebase_q0 import export_segments
+        export_segments(stage/"q0_preprocessed_segments.npz")
         atomic_npz(stage/"q0_run_artifacts.npz",arrays)
         dump(stage/"q0_run_artifacts_manifest.json",dict(config=CONFIG,source_hashes=key["sources"],
              npz_sha256=digest(stage/"q0_run_artifacts.npz"),entries=manifest,

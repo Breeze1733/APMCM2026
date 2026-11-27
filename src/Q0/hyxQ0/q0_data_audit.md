@@ -1,6 +1,6 @@
 # Q0 无时间戳缺失形态专项审计与权威文献核验报告
 
-> **只读复用与口径声明**：本审计严格保持 `Data/`、`src/Q1/` 与 `src/Q2/` 全只读，通过设置 `sys.dont_write_bytecode = True` 只读导入 [data_io_q2.py](../../Q2/hyxQ2/scripts/data_io_q2.py) 中的 `load_heats()`（含 10 份原始 `.xlsb` 的 SHA-256 校验，附件 1 已为补齐真实 $\text{CO}_2/\text{CO}$ 的更新版）、`extract_segments()`（停吹断点硬分段）与 `physical_clock()`（单变量 PLC 物理时钟）。全部中间缓存仅落盘于仓库根目录 `.cache/q0-hyx/`，未向 `src/Q1/` 或 `src/Q2/` 写入任何文件或字节码。
+> Q0 用原始工作簿的 SHA-256 核对十炉附件，按停吹断点分段，再根据段内耗氧更新估计时间轴。读取、分段与校时入口见 [timebase_q0.py](scripts/timebase_q0.py)。用于 Q2 的处理结果保存在 [预处理数据包](results/q0_preprocessed_segments.npz)。
 
 ---
 

@@ -623,24 +623,12 @@ def clock_sensitivity(segments,fits):
 def gap_sensitivity(s,p):
     """One-at-a-time integer enumeration and joint bounds on Att 5. Compare
     realized source row and lag at the same original detector observations."""
-    from data_io_q2 import row_clock
+    from data_io_q2 import gap_axes
     ref=Transport(oxygen_fit(s)).backward(s.t_phys,p)
     baseline=s.t_phys-ref
-    jumps=np.flatnonzero(s.clock.jump)
-    cases=[]
-    for j in jumps:
-        for ticks in range(s.clock.dt_lo[j],s.clock.dt_hi[j]+1):
-            dt=s.clock.dt.copy()
-            dt[j]=ticks
-            cases.append((int(s.row_id[s.clock.updates[j+1]]),int(ticks),dt))
-    for name,vec in (("all_lo",s.clock.dt_lo),("all_hi",s.clock.dt_hi)):
-        dt=s.clock.dt.copy()
-        dt[jumps]=vec[jumps]
-        cases.append((name,None,dt))
     out=[]
     with threadpool_limits(limits=1,user_api="blas"):
-        for row,ticks,dt in cases:
-            t=row_clock(len(s.row_id),s.clock.updates,dt)
+        for row,ticks,t in gap_axes(s):
             src=Transport(oxygen_fit(s,axis=t)).backward(t,p)
             common=np.isfinite(src)&np.isfinite(ref)
             delta=(t-src-baseline)[common]
