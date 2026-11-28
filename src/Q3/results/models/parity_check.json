@@ -1,0 +1,19 @@
+{
+  "signed_hgb_max": -1.401470952418988,
+  "gamma_zero_max_abs": 0.0,
+  "weighted_krr_max_abs": 8.881784197001252e-16,
+  "primary_rows": 12538,
+  "checked_inner_splits": 180,
+  "no_probe_identity": 0.0,
+  "projectors": {
+    "max_abs": {
+      "dim": 0.0,
+      "ordinary": 0.0,
+      "saturated": 0.0
+    },
+    "outer": 10,
+    "inner": 45,
+    "nested": 120,
+    "seconds": 367.35684120000224
+  }
+}
