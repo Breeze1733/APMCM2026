@@ -1,0 +1,169 @@
+{
+  "status": "passed",
+  "dtype": "float64",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.12.1+cu130",
+  "cuda": "13.0",
+  "sample_check": {
+    "input": "first 192 receipts of attachment 1",
+    "n": 192,
+    "methods": [
+      "observer",
+      "AR1"
+    ],
+    "max_abs_error": [
+      3.552713678800501e-15,
+      8.881784197001252e-16
+    ],
+    "warmed_repetitions": 5,
+    "cpu_median_s": 0.00016490000052726828,
+    "cuda_median_s": 0.001278300002013566,
+    "cuda_timing": "device-resident tensors, synchronized; data transfer excluded",
+    "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch": "2.12.1+cu130",
+    "cuda": "13.0"
+  },
+  "folds": {
+    "1": {
+      "inner_score_max_abs": {
+        "observer_grid": 5.17808018685173e-13,
+        "ar_grid": 5.329070518200751e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 2.3759882950002975e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 109446,
+      "compute_io_s": 0.6810757000021113
+    },
+    "2": {
+      "inner_score_max_abs": {
+        "observer_grid": 5.684341886080802e-14,
+        "ar_grid": 7.105427357601002e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 6.529887741635321e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 97014,
+      "compute_io_s": 0.10348370000065188
+    },
+    "3": {
+      "inner_score_max_abs": {
+        "observer_grid": 1.5187850976872141e-13,
+        "ar_grid": 2.6645352591003757e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 3.062439191126032e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 104562,
+      "compute_io_s": 0.10192979999919771
+    },
+    "4": {
+      "inner_score_max_abs": {
+        "observer_grid": 1.1546319456101628e-13,
+        "ar_grid": 7.105427357601002e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 7.219114195322618e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 105080,
+      "compute_io_s": 0.10502370000176597
+    },
+    "5": {
+      "inner_score_max_abs": {
+        "observer_grid": 4.884981308350689e-14,
+        "ar_grid": 3.552713678800501e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 1.7141843500212417e-11,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 57350,
+      "compute_io_s": 0.08474959999875864
+    },
+    "6": {
+      "inner_score_max_abs": {
+        "observer_grid": 3.441691376337985e-14,
+        "ar_grid": 7.105427357601002e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 7.105427357601002e-15,
+        "O2Only+C": 3.780087354243733e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 99382,
+      "compute_io_s": 0.09808200000043144
+    },
+    "7": {
+      "inner_score_max_abs": {
+        "observer_grid": 8.504308368628699e-14,
+        "ar_grid": 4.440892098500626e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 2.3092638912203256e-14,
+        "O2Only+C": 2.0939694422850152e-11,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 115070,
+      "compute_io_s": 0.10341320000225096
+    },
+    "8": {
+      "inner_score_max_abs": {
+        "observer_grid": 3.6415315207705135e-14,
+        "ar_grid": 5.329070518200751e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 8.926859251801034e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 101602,
+      "compute_io_s": 0.10240090000297641
+    },
+    "9": {
+      "inner_score_max_abs": {
+        "observer_grid": 3.730349362740526e-14,
+        "ar_grid": 5.329070518200751e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 7.904787935331115e-12,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 107966,
+      "compute_io_s": 0.10382680000111577
+    },
+    "10": {
+      "inner_score_max_abs": {
+        "observer_grid": 7.815970093361102e-14,
+        "ar_grid": 7.105427357601002e-15
+      },
+      "outer_forecast_max_abs": {
+        "B+C": 1.4210854715202004e-14,
+        "O2Only+C": 1.8396839607248694e-10,
+        "AR1": 7.105427357601002e-15
+      },
+      "forecast_vectors": 108114,
+      "compute_io_s": 0.10414169999785372
+    }
+  },
+  "cpu_reference": "scratch/stage2_cuda/cpu_frames",
+  "paired_prediction_scalars": 2011172,
+  "max_abs_outer_cpu_gpu": 1.8396839607248694e-10,
+  "total_compute_io_s": 1.5902900000000955,
+  "outer_modes": [
+    "B+C",
+    "O2Only+C",
+    "AR1"
+  ],
+  "b_observer_selection": "frozen archive parameters",
+  "training_data": "8 inner training heats per validation"
+}
