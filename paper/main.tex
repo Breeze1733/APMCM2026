@@ -7,6 +7,7 @@
 \usepackage{url}
 \newcommand{\refcite}[1]{\textsuperscript{\cite{#1}}}
 \usepackage{float}
+\AddToHook{env/figure/after}{\vspace{-8.7pt}}
 
 \title{title}
 
@@ -86,6 +87,10 @@ The summary is an essential part of your MCM/ICM paper and should appear as the 
 
 \setcounter{page}{1}
 
+\begingroup
+\linespread{1.28}\selectfont
+\titlespacing*{\section}{0pt}{2ex}{1.4ex}
+\titlespacing*{\subsection}{0pt}{1.8ex}{0.9ex}
 \section{Introduction}
 
 \subsection{Problem Background}
@@ -118,127 +123,99 @@ reported as instantaneous volumetric flow rates (\(\mathrm{m^3/s}\)).
 \end{enumerate}
 
 
-\subsection{Our Work}
+\section{Problem Analysis}
 
-Our Work：对分析思路和建模的框架简要介绍，类似于国赛论文中的问题分析部分。
+\subsection{Question 1: Reconstructing the Flame Spectrum}
 
+Each heat provides a sequence of flame spectra sampled at discrete wavelengths.
+A narrow peak may be an emission line or a detector spike, so we examine its
+shape across neighboring wavelengths and whether it recurs in successive frames.
+Where the detector saturates, the readings give a lower bound on intensity;
+the unclipped channels still constrain the peak shape. These observations
+motivate a low-rank model that estimates recurring spectral patterns from
+intact channels. Interpolating their amplitudes on the calibrated time grid
+within each uninterrupted segment gives a continuous, nonnegative intensity
+surface for each heat.
 
-大家如果看特等奖论文的话，会发现很多论文在这一部分都绘制了一个图形来介绍文章的思路，大家可以模仿模仿。我给大家看两个例子：
+\subsection{Question 2: Relating Oxygen Delivery to Flue-Gas Measurements}
 
+The oxygen meter records cumulative volume, while the gas analyzer records
+instantaneous CO$_2$ and CO flow rates. We therefore fit lance flow to the
+volume delivered between meter updates, screen the gas readings for short
+bursts, and integrate the fitted gas flows to obtain cumulative emissions.
+This yields six time curves and allows all four gas indicators to be compared
+across heats at the same cumulative oxygen dose. Because oxygen delivery
+and gas output both vary with the stage of the blow, their overall trends
+alone give little indication of how long a change in lance flow takes to
+appear at the analyzer. We use cumulative oxygen dose to account for the
+stage of the blow, then compare short-term changes in lance flow with the
+downstream gas response to estimate how the delay varies with flow. We
+check this relationship against lag estimates from sliding windows.
 
-\noindent\begin{minipage}{\linewidth}
-例1：2019特等奖论文Team \# 1916704
-
-\begin{center}
-\includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{figures/image2.png}
-\end{center}
-\end{minipage}\par\medskip
-
-\noindent\begin{minipage}{\linewidth}
-例2：2020特等奖论文Team \# 2017963
-
-\begin{center}
-\includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{figures/image3.png}
-\end{center}
-\end{minipage}\par\medskip
-
+\par\endgroup
 \clearpage
-
 \section{Assumptions and Justifications}
 
 \begin{enumerate}
-\item \textbf{During sustained blowing, the flow rate estimated from nearby
-meter updates approximates the average lance flow over a short gap.}
-The cumulative meter retains the volume delivered between the two readings
-that bracket the gap. Dividing this volume by the mean flow gives the
-elapsed time, even if the flow rises or falls within the gap.
-Equation~\eqref{eq:oxygen-update-time} estimates that mean from nearby
-one-second updates within the same blowing segment. To test the effect on
-timing, we removed rows from nine densely recorded heats following the
-missing-record pattern of Heat~5. Relative to the time estimates before
-deletion, the local method gave a mean timing RMSE of \(0.46\,\mathrm{s}\),
-compared with \(8.05\,\mathrm{s}\) for the cross-heat reference curve.
-This test supports the approximation where sufficient local updates remain;
-intervals spanning a stop in blowing are treated separately.
+\item \textbf{During sustained blowing, nearby one-second meter updates
+provide a representative mean oxygen flow rate for a short gap.}\par\noindent
+Wan et al.\ discuss the use of a process indicator to align batch
+records of unequal duration.\refcite{wan2014} We use cumulative oxygen
+delivery as the indicator: dividing the volume delivered across a gap
+by the local flow rate gives an estimate of elapsed time within the
+same uninterrupted blowing segment.
 
-\item \textbf{Within a heat, the spectral patterns used to reconstruct a
-damaged band can be estimated from the intact channels.} Emission lines recur at
-characteristic wavelengths across frames, and the measured sides of a
-clipped peak help determine its shape. When known spectra were artificially
-clipped, the relative \(L^2\) reconstruction error ranged from 1.13\% to 4.77\% across heats
-(Table~\ref{tab:q1-recovery}). A peak confined to the damaged band cannot
-be identified if it leaves no trace in the intact channels.
+\item \textbf{Within a heat, intact channels can identify the spectral
+patterns needed to reconstruct a damaged band.}\par\noindent
+Emission lines recur at
+characteristic wavelengths across frames. If a peak reaches the detector
+ceiling, other frames in which the peak is visible provide information
+about its shape, while its unsaturated flanks in the current frame
+constrain its amplitude. Recovery therefore depends on the feature leaving
+a measurable signal outside the damaged band.
 
-\item \textbf{Over the observed operating range, gas speed in the sampling
-line is approximately proportional to lance flow plus a constant offset.}
-For a fixed path, transit time depends on how quickly gas moves along
-the line. Gas speed was unmeasured, so this assumption lets us use the
-recorded oxygen delivery in Equation~\eqref{eq:q2-transport} to estimate
-the delay shared by CO and CO$_2$. The CO$_2$ window medians support the
-predicted direction: 49.75~s below \(4.0\,\mathrm{m^3/s}\) and 36.00~s
-at \(4.5\)--\(5.0\,\mathrm{m^3/s}\). CO alone did not show the same
-reduction, and the precise flow--delay relation remains a model approximation.
+\item \textbf{Over the observed range, sampling-line gas speed is
+approximately proportional to lance flow plus a constant offset.}\par\noindent
+CO and CO$_2$ travel in the same gas stream along a fixed sampling path,
+so their shared transit time decreases as gas speed increases. The problem
+states that higher lance flow corresponds to shorter delay, but the
+records contain no direct measurement of gas speed. A linear relation
+with an offset is a first-order approximation over this operating range
+that lets us estimate transit time from the recorded oxygen delivery.
 \end{enumerate}
 
 \clearpage
 
 \section{Notations}
+\vspace{-18pt}
 
-\noindent\begin{minipage}{\linewidth}
-
-\begin{center}
-
-\captionof{table}{Notations used in this paper}
-
-\label{tab:notations}
-
-\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{0.17\linewidth} X >{\centering\arraybackslash}p{0.15\linewidth}@{}}
-
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}c >{\centering\arraybackslash}X c@{}}
 \toprule
-
-\textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
-
+Symbol & Definition & Unit\\
 \midrule
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
-\rule{0pt}{1.5em} & & \\
-
+\(t,\ t_i\) & Elapsed time within a segment; calibrated time of record \(i\) & s\\
+\(h\) & Nominal sampling interval (\(0.5\,\mathrm{s}\)) & s\\
+\(k_i\) & Half-second grid index assigned to record \(i\) & --\\
+\(\Delta V_j\) & Oxygen volume delivered between consecutive meter updates & \(\mathrm{m^3}\)\\
+\(\lambda,\ \lambda_j\) & Wavelength; wavelength of detector channel \(j\) & nm\\
+\(Y_{ij}\) & Intensity recorded in frame \(i\) at channel \(j\) & counts\\
+\(\widehat I_s(t,\lambda)\) & Reconstructed intensity in segment \(s\) & counts\\
+\(q(t)\) & Oxygen-lance volumetric flow rate & \(\mathrm{m^3/s}\)\\
+\(V_{\mathrm{O_2}}(t)\) & Cumulative oxygen volume including the initial meter reading & \(\mathrm{m^3}\)\\
+\(x(t)\) & Oxygen delivered since the start of the main blow & \(\mathrm{m^3}\)\\
+\(q_g(t)\) & Volumetric flow rate of gas \(g\) (CO$_2$ or CO) & \(\mathrm{m^3/s}\)\\
+\(Q_g(t)\) & Volume of gas \(g\) emitted since the segment began & \(\mathrm{m^3}\)\\
+\(t_s\) & Source time corresponding to detector time \(t\) & s\\
+\(\tau_{\mathrm{ss}}(q)\) & Transport delay at constant lance flow \(q\) & s\\
 \bottomrule
-
 \end{tabularx}
-
-\end{center}
-
-\end{minipage}\par
-
-本部分对应国赛论文中的符号（英文翻译为notation或者symbol）说明部分。
-
-
-另外，少数论文有一个Definitions部分，这一部分主要是对文中出现的专有名词或者模糊的概念进行定义，这样可以帮助读者理解题目。
-
-
-\begin{center}
-\includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{figures/image6.png}
-\end{center}
-
-如果你需要写这一个部分的话，可以和Notations合并在一起变成一个大部分，该部分的命名为“Definitions and Notations”，写作时再把这个大的部分分成两个小的部分（用二级标题的方式）分别写即可。
-
-
+\end{table}
+\vspace{-6pt}
 \section{Data Pre-processing}
-
+\vspace{-6pt}
 \subsection{Sampling Intervals and Gaps in the Records}
 
 The spectrometer and the flue-gas analyzer both sample at
@@ -313,7 +290,7 @@ reference curve constructed from the other heats.
 \subsection{Mapping Observations to the Half-Second Grid}
 Rounding each estimated row time \(\widehat t_i\) independently could
 assign two distinct spectra to one sampling instant. Instead, with
-\(h=0.5\,\mathrm{s}\), we choose integer grid indices for the \(n\)
+the sampling interval \(h=0.5\,\mathrm{s}\), we choose a grid index \(k_i\) for each of the \(n\)
 observations in each segment by solving
 \begin{equation}\label{eq:grid-assignment}
   \min_{k_0,\ldots,k_{n-1}\in\mathbb Z}
@@ -338,7 +315,9 @@ percentage of the calibrated main-blow grid.
 \centering
 \caption{Main-blow duration and mean oxygen flow}
 \label{tab:q0-calibration}
-\small
+\linespread{1.04}\small
+\setlength{\aboverulesep}{0.35ex}
+\setlength{\belowrulesep}{0.45ex}
 \begin{tabular}{@{}cccccccc@{}}
 \toprule
  \multicolumn{1}{@{}c}{\multirow{2}{*}{Heat}} &
@@ -390,20 +369,20 @@ within the same segment. Question~2 fits lance flow to the oxygen
 volume delivered between successive meter updates, integrates the two
 gas flow curves over time, and estimates the delay between oxygen
 delivery and the downstream gas response.
-
+\vspace{-6pt}
 \section{Continuous Reconstruction of Flame Spectra}
 \label{sec:q1-spectra}
-
+\vspace{-6pt}
 \subsection{Spectral Structure and Detector Errors}
 
 The calibrated grid gives each retained spectrum a time \(t_i\). At that
-time the detector records intensities \(Y_{ij}\) at 2,047 wavelengths
-\(\lambda_j\). A narrow peak may be an emission line, a defective channel
+time, \(Y_{ij}\) is the measured intensity in detector counts at
+\(\lambda_j\), the wavelength in nanometers of channel \(j\) among the 2,047 channels. A narrow peak may be an emission line, a defective channel
 or an isolated spike. Its height alone cannot distinguish these cases.
-A sodium line near 589\,nm recurs at neighboring times, whereas an isolated
-spike appears in only one frame. Saturation poses a different problem:
-a run of readings at 65,535 counts gives a lower bound on the peak, while
-the readings on either side of the clipped band still constrain its shape. These
+A pixel saturates when the flame signal reaches or exceeds the
+16-bit detector limit of 65,535 counts. The detector then reports its
+maximum value. We use this reading as a lower bound and estimate the
+clipped intensity from the unsaturated channels. These
 distinctions motivate a model that uses spectral patterns shared across
 frames and treats clipped readings separately.
 
@@ -417,13 +396,64 @@ predictions from other frames before excluding the block.
 For the remaining pixels, the final robust weighting assigns zero weight
 when the absolute residual reaches 5.5 times its local scale. This scale
 combines the estimated noise standard deviation and 0.6\% of the pixel
-intensity by taking the square root of the sum of their squares. At excluded
-pixels we report the intensity estimated by the fitted surface. A narrow
-emission line can therefore be retained when its shape recurs across frames.
+intensity by taking the square root of the sum of their squares. The fitted surface supplies replacement values at the excluded pixels.
+Figure~\ref{fig:q1-spike-line} compares the measured and reconstructed
+spectra of Heat~7 at 220.5~s (top row). The lower panels follow the two
+marked wavelengths through seven consecutive frames from 219 to 222~s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/q1_spike_line_comparison.pdf}
+\caption{Transient spike and sodium emission in Heat~7}
+\label{fig:q1-spike-line}
+\end{figure}
+At 457.42\,nm, only the middle frame shows a spike: the reading rises
+from 784 to 5,485 counts and falls to 868 counts half a second later.
+The fit gives 777 counts at the spike. At 589.54\,nm, the fitted curve
+tracks the measured fall and subsequent rise across the seven frames,
+preserving the rapid intensity change in the sodium band.
+
+Table~\ref{tab:q1-repair-counts} counts individual time--wavelength
+measurements. Exclusions cover duplicate edge channels, persistently
+defective channels and confirmed damaged blocks. The repair total also
+includes saturated pixels. Each percentage uses the number of recorded
+spectral measurements in the corresponding heat as its denominator.
+
+\begin{table}[H]
+\centering
+\caption{Spectral point repairs by heat}
+\label{tab:q1-repair-counts}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Heat ID & Excluded points & Excluded (\%) & Saturated points & Total repaired & Repaired (\%)\\
+\midrule
+6B03205 & 4,457 & 0.1472 & 0 & 4,457 & 0.1472\\
+6B03206 & 3,938 & 0.1467 & 13 & 3,951 & 0.1472\\
+6B03270 & 4,239 & 0.1466 & 0 & 4,239 & 0.1466\\
+6B03271 & 4,260 & 0.1466 & 10 & 4,270 & 0.1469\\
+6C02057 & 3,106 & 0.1958 & 4,168 & 7,274 & 0.4585\\
+6C02058 & 5,372 & 0.1954 & 5,805 & 11,177 & 0.4066\\
+6C02059 & 6,220 & 0.1954 & 100 & 6,320 & 0.1985\\
+6C02060 & 5,500 & 0.1957 & 326 & 5,826 & 0.2073\\
+6C02107 & 5,840 & 0.1955 & 2,110 & 7,950 & 0.2662\\
+6C02108 & 5,848 & 0.1955 & 2,273 & 8,121 & 0.2715\\
+\textbf{Total} & \textbf{48,780} & \textbf{0.1754} & \textbf{14,805} & \textbf{63,585} & \textbf{0.2286}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We reconstructed \textbf{63,585} points across the ten heats, including
+48,780 excluded readings and 14,805 saturated readings. Together they
+account for 0.2286\% of the 27,816,683 recorded spectral measurements.
+Heat~6 had the most saturated pixels (5,805), while Heat~5 had the
+highest overall repair rate (0.4585\%).
 
 \subsection{Low-Rank Fit and Continuous Interpolation}
 
-Within each uninterrupted segment \(s\), we represent intensity as
+Within each uninterrupted segment \(s\), let \(\widehat I_s(t,\lambda)\)
+denote the reconstructed intensity at elapsed time \(t\) and wavelength
+\(\lambda\). We represent this surface as
 \begin{equation}\label{eq:spectral-surface}
  \widehat I_s(t,\lambda)=\sum_{k=1}^{20} c_{sk}(t)\,v_k(\lambda),
  \qquad v_k(\lambda)=\sum_{\ell}\beta_{\ell k}B_\ell(\lambda).
@@ -579,8 +609,10 @@ spline knots and a smaller local smoothing penalty. This distinction
 preserves the \(2.94\,\mathrm{m^3/s}\) CO$_2$ step in Heat~1, for which
 the fitted change is \(2.9386\,\mathrm{m^3/s}\).
 
-Let \(q_g\) be the fitted flow for \(g\in\{\mathrm{CO_2},\mathrm{CO}\}\).
-With time measured from the start of each segment, the volume curves are
+Let \(q_g(t)\) denote the fitted volumetric flow rate of gas
+\(g\in\{\mathrm{CO_2},\mathrm{CO}\}\). Let \(V_{\mathrm{O_2}}(t)\) be
+the cumulative oxygen volume and \(Q_g(t)\) the emitted volume of gas
+\(g\) since the segment began. Their time courses are
 \begin{equation}\label{eq:q2-volumes}
  V_{\mathrm{O_2}}(t)=V_{\mathrm{O_2}}(0)+\int_0^t q(u)\,du,
  \qquad Q_g(t)=\int_0^t q_g(u)\,du .
@@ -612,7 +644,7 @@ corresponding errors for the baseline based on piecewise cubic Hermite interpola
 
 To test how well cumulative oxygen consumption predicts gas flow across
 heats, we predict each main blow using data from the other nine heats.
-For each main blow, define
+For each main blow, denote the oxygen volume delivered since its start by
 \(x(t)=V_{\mathrm{O_2}}(t)-V_{\mathrm{O_2}}(0)\). In each of ten
 leave-one-heat-out tests, we grouped the other nine heats' observations
 in \(100\,\mathrm{m^3}\) oxygen intervals. For each gas, we took the
@@ -642,20 +674,31 @@ Cumulative CO & \(934.48\,\mathrm{m^3}\) & 0.962 & 0.823\\
 \bottomrule
 \end{tabular}
 \end{table}
-CO$_2$ flow reaches its peak at a median of 24.5\% of the final main-blow
-oxygen dose, then declines; a straight line misses this reversal. CO
-flow peaks later, at a median of 69.0\%. The CO$_2$ peak precedes the CO
-peak in all ten heats. Both cumulative emissions increase with oxygen
-dose. Where \(q(t)>0\), their local slopes are
+The linear fit in Table~\ref{tab:q2-oxygen-relations} misses the rise and
+fall of CO$_2$ flow. To locate the peak for each gas,
+Figure~\ref{fig:q2-peak-dose} shows the percentage of the main-blow
+oxygen dose delivered by the time each flow peaks, with heats ranked by
+the gap between peaks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.85\linewidth]{figures/q2_peak_oxygen_pairs.pdf}
+\caption{Oxygen dose at peak gas flow}
+\label{fig:q2-peak-dose}
+\end{figure}
+CO$_2$ peaked before CO in all ten heats. The median peak positions were
+24.5\% and 69.0\% of the oxygen dose, respectively. Within individual
+heats, the gap ranged from 18.4 percentage points (Heat~5) to 74.4
+(Heat~3). To relate these flow profiles to cumulative emissions, we
+calculate the gas volume emitted per unit of oxygen delivered while \(q(t)>0\):
 \begin{equation}\label{eq:q2-emission-slope}
  \frac{dQ_g}{dx}=\frac{q_g(t)}{q(t)} .
 \end{equation}
-Thus, during the nearly steady lance-flow period, cumulative CO$_2$
-grows more steeply early in the blow and more slowly after its flow
-peak. Cumulative CO grows slowly before CO onset and more steeply
-during the later high-CO period. Integrating the nonlinear CO flow
-curve captures this change in slope, raising the held-out \(R^2\) for
-cumulative CO from 0.823 to 0.962.
+At nearly steady lance flow, cumulative CO$_2$ rises steeply early in
+the blow and more slowly after its flow peak. CO accumulates fastest
+later, when its flow is high. Integrating the predicted CO flow gives
+a held-out \(R^2\) of 0.962 for cumulative CO, compared with 0.823 for
+the linear fit.
 
 \subsection{Flue-Gas Delay at Different Lance Flow Rates}
 
@@ -673,7 +716,7 @@ nonnegative gain and first-order mixing.
 Let \(t\) denote detector time and \(t_s\) the corresponding source time.
 We model transport by the amount of oxygen delivered during transit,
 with effective volume \(V_e\), fixed delay \(\tau_0\) and flow offset
-\(q_0\). At steady lance flow \(q\), the integral gives an explicit delay:
+\(q_0\). At constant lance flow \(q\), the integral gives the steady-flow delay \(\tau_{\mathrm{ss}}(q)\):
 \begin{equation}\label{eq:q2-transport}
  \int_{t_s}^{t-\tau_0}\!\bigl(q(u)+q_0\bigr)\,du=V_e,
  \qquad \tau_{\mathrm{ss}}(q)=\tau_0+\frac{V_e}{q+q_0}.
