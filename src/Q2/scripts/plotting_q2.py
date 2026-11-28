@@ -64,6 +64,8 @@ def plot_all10_curves_2x3(curves, segments, path):
 
     for ax, (col, title, unit) in zip(axes.flat, order, strict=True):
         _panel(ax, title, ylabel=f"{title.split(chr(40))[0].strip()} ({unit})")
+        ax.tick_params(axis="both", labelsize=12)
+        ax.yaxis.label.set_size(14)
         for lo, hi in gap_spans:
             ax.axvspan(lo, hi, color=COLORS["gap"], alpha=0.14, linewidth=0, zorder=0)
         stacked = []
@@ -77,7 +79,8 @@ def plot_all10_curves_2x3(curves, segments, path):
             else:
                 offset = main_segs[int(att)].t[-1] + 8.0
                 ax.plot(t + offset, y, color=color, ls="--", lw=1.2, alpha=0.9, zorder=3)
-                ax.scatter(t[0] + offset, y[0], color=color, s=12, zorder=4)
+                ax.scatter(t[0] + offset, y[0], facecolors="white", edgecolors=color,
+                           linewidths=1.3, s=28, zorder=4)
         mat = np.asarray(stacked, dtype=float)
         valid = np.sum(np.isfinite(mat), axis=0) >= 9
         med = np.full(len(t_grid), np.nan)
@@ -86,19 +89,24 @@ def plot_all10_curves_2x3(curves, segments, path):
         ax.margins(x=0.02)
 
     for ax in axes[-1]:
-        ax.set_xlabel("Half-second calibrated time (s)")
+        ax.set_xlabel("Half-second calibrated time (s)", fontsize=14)
 
     handles = [Line2D([], [], color=HEAT_COLORS[att - 1], lw=1.6,
                       label=f"Att {att:02d} ({main_segs[att].heat_no})")
                for att in sorted(main_segs)]
-    handles.extend([
+    line_styles = [
         Line2D([], [], color="#1E242B", lw=2.2, label="10-heat median (seg 0)"),
-        Line2D([], [], color="#444444", ls="--", lw=1.4, label="Post-break seg 1 (+8 s offset)"),
-    ])
-    fig.get_layout_engine().set(rect=(0.01, 0.0, 0.99, 0.875))
-
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.952),
-               ncols=6, frameon=False, fontsize=8.0, columnspacing=1.0, handlelength=1.8)
+        Line2D([], [], color="#444444", ls="--", lw=1.4, marker="o", markersize=4,
+               markerfacecolor="white", label="Post-break seg 1 (+8 s offset)"),
+    ]
+    fig.get_layout_engine().set(rect=(0.01, 0.0, 0.98, 0.88))
+    legend_style = dict(loc="upper left", frameon=True, fancybox=True, framealpha=1,
+                        edgecolor="#bbbbbb", fontsize=12, handlelength=2, borderpad=.65)
+    # Matplotlib fills legend columns first; read each row in attachment order.
+    ordered = [handle for pair in zip(handles[:5], handles[5:]) for handle in pair]
+    fig.legend(handles=ordered, bbox_to_anchor=(.025, .99, .70, 0), mode="expand",
+               ncols=5, columnspacing=.8, **legend_style)
+    fig.legend(handles=line_styles, bbox_to_anchor=(.738, .99), **legend_style)
     _save(fig, path)
 
 
