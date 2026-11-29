@@ -296,10 +296,11 @@ over that interval. Both calculations therefore require an elapsed
 time for each retained row.
 
 \subsection{Time Calibration from Cumulative Oxygen Delivery}
-To recover elapsed time, we draw on the use of a process indicator
-to align batches of unequal length, as discussed by Wan et al.\refcite{wan2014}
-Here cumulative oxygen delivery provides the indicator: the volume added
-between meter updates helps estimate the time separating them.
+To recover elapsed time across gaps in the records, we used DeepSeek
+to search the literature on batch alignment.\refcite{deepseek2026}
+Wan et al.\ discuss using a process indicator to align batches of unequal duration.\refcite{wan2014} We use
+cumulative oxygen delivery as our indicator and estimate the time between meter
+updates from the volume delivered over each interval.
 We calibrate each uninterrupted segment separately, retaining the 23
 post-break records in Heat~5 and the 120 in Heat~7 as two additional
 segments. Each of the resulting 12 segments starts at zero.
@@ -1117,7 +1118,10 @@ At 15~s, mean CO MAE rose by 9.71\% under row-based scheduling, and 6 of 10 heat
 
 \clearpage
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
+
+\bibitem{deepseek2026} DeepSeek, DeepSeek-V4.1-Flash-1017, DeepSeek, 2026-11-27.
+
 \bibitem{wan2014} J. Wan, O. Marjanovic, and B. Lennox.
 Uneven batch data alignment with application to the control of batch end-product quality.
 \emph{ISA Transactions}, 53(2), 584--590, 2014. DOI: 10.1016/j.isatra.2013.12.020.
@@ -1156,6 +1160,7 @@ of the Fifteenth International Conference on Machine Learning}, 515--521, 1998.
 Data-driven soft sensors in the process industry.
 \emph{Computers \& Chemical Engineering}, 33(4), 795--814, 2009.
 DOI: 10.1016/j.compchemeng.2008.12.012.
+
 \end{thebibliography}
 
 

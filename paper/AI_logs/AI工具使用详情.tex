@@ -1,0 +1,194 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=2.4cm,right=2.4cm,top=2.2cm,bottom=2.2cm,headheight=15pt]{geometry}
+\usepackage{fontspec,array,longtable,fancyhdr}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\hypersetup{pdftitle={AI Tool Use Report},pdfsubject={2026 APMCM Problem B}}
+\definecolor{tablehead}{gray}{0.88}
+\definecolor{panelbg}{gray}{0.965}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small APMCM}
+\fancyfoot[C]{\small AI Tool Use Report\quad·\quad\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\tabcolsep}{5pt} 
+\setlength{\arrayrulewidth}{0.6pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcommand{\sectiontitle}[1]{\par\addvspace{9pt}{\large\bfseries #1\par}\nobreak\smallskip}
+\newcommand{\recordfield}[2]{\noindent\textbf{#1}\quad #2\par}
+\newsavebox{\recordcontent}
+\newenvironment{reportbox}{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{0.5pt}\begin{lrbox}{\recordcontent}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\fontsize{10.5}{13}\selectfont\setlength{\parskip}{1.5pt}}{\end{minipage}\end{lrbox}\noindent\fcolorbox{black}{panelbg}{\usebox{\recordcontent}}\par\endgroup}
+\newcommand{\twoavailable}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\newcommand{\threeavailable}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{document}
+\begin{center}{\LARGE\bfseries AI Tool Use Report}\end{center}
+\sectiontitle{I. AI Tool Name and Version}
+\begin{longtable}{|L{0.44\twoavailable}|L{0.56\twoavailable}|}\hline
+\rowcolor{tablehead}\textbf{Tool name} & \textbf{Version or model}\\ \hline
+DeepSeek WebAPP (https://chat.deepseek.com) & DeepSeek-V4.1-Flash-1017\\ \hline
+\end{longtable}
+\sectiontitle{II. Purpose of Use and Application Stage}
+\begin{longtable}{|L{0.24\threeavailable}|L{0.25\threeavailable}|L{0.51\threeavailable}|}\hline
+\rowcolor{tablehead}\textbf{Application stage} & \textbf{Tool used} & \textbf{Specific purpose}\\ \hline
+Measurement background & DeepSeek & Find field studies of furnace-mouth spectroscopy and off-gas measurement. \\ \hline
+Field instrument layout & DeepSeek & Locate the optical sight line, gas sampling probe and analyzer in published converter layouts. \\ \hline
+Gas quantities and units & DeepSeek & Distinguish gas fraction, flow rate and accumulated volume. Check the reporting basis. \\ \hline
+Preprocessing: Time calibration & DeepSeek & Find studies that use process indicators to align unequal-length batches. \\ \hline
+Problem 1: Instrument manual & DeepSeek & Check the USB4000 specifications relevant to narrow peaks and saturation. \\ \hline
+Problem 1: Spectral reconstruction & DeepSeek & Find studies on estimating the continuum and checking distortion of narrow peaks. \\ \hline
+Problem 2: Sampling system & DeepSeek & Check where a whole-system response test starts and ends. \\ \hline
+Problem 2: Off-gas lag & DeepSeek & Identify the signal pairs and physical delays studied in converter measurements. \\ \hline
+Problem 3: Online prediction & DeepSeek & Find industrial examples and distinguish the inputs, prediction targets and test designs. \\ \hline
+Problem 3: Whole-heat testing & DeepSeek & Check the definition of group holdout and find a documented industrial split. \\ \hline
+\end{longtable}
+\sectiontitle{III. Key Interaction Records}
+\begin{reportbox}
+  \recordfield{Record number}{01}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Measurement background}
+  \recordfield{Key prompt}{“How are furnace-mouth flame spectra and off-gas composition measured during basic oxygen steelmaking? Find primary field studies and a sampling-system guide that explain the two measurements and possible delays. Give original links.”}
+  \recordfield{AI response summary}{DeepSeek identified optical measurements of flame emission, in-situ measurements of CO and CO\textsubscript{2}, and extractive systems that convey gas through heated lines. It quoted response times for several installations.}
+\end{reportbox}
+\begin{reportbox}
+  \recordfield{Record number}{02}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Field instrument layout}
+  \recordfield{Key prompt}{“Find published diagrams of a basic oxygen converter showing the mouth-flame optics, off-gas sampling probe and gas analyzer. Give figure numbers, links and instrument types. Use separate cases if needed and identify any location the authors leave unspecified.”}
+  \recordfield{AI response summary}{DeepSeek identified the EFSOP extractive system, a fiber-optic radiation collector and a duct-sampling mass spectrometer. The diagrams leave some mounting distances and cabinet locations unspecified.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{03}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Gas quantities and units}
+  \recordfield{Key prompt}{“In flue-gas measurements, what English terms and units do official sources use for volume fraction, volumetric flow rate, and cumulative gas volume? Give an example showing the reference temperature, pressure, and wet or dry basis. Link to the original source and identify the relevant section.”}
+  \recordfield{AI response summary}{DeepSeek gave examples in percent by volume, cubic metres per second and cubic metres. It identified wet and dry reporting bases and cited different reference temperatures in EPA and ISO documents.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{04}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Preprocessing: Time calibration}
+  \recordfield{Key prompt}{“Our initial idea is to use a quantity that tracks progress through a heat, such as cumulative oxygen delivery, to align observations from different heats. Could you find three or four original research papers on using an indicator variable to align unequal-length batch trajectories? ”}
+  \recordfield{AI response summary}{DeepSeek returned four papers. It described phase-specific indicators in Sartori et al., a predicted maturity index in Ündey et al., and recipe-trigger variables in García-Muñoz et al. Wan et al. discuss indicator alignment and use local models to extend shorter trajectories. The search found no steelmaking example that recovered elapsed time from cumulative oxygen delivery.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{05}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 1: Instrument manual}
+  \recordfield{Key prompt}{“Please find the official Ocean Optics USB4000 operating manual. Which pages describe optical resolution and integration time? Which specifications depend on the grating or entrance slit? Also find the manufacturer's explanation of detector saturation. Give the original links and distinguish printed page numbers from PDF page numbers.”}
+  \recordfield{AI response summary}{DeepSeek found the 2016 manual and its nominal 3.8 ms to 10 s integration range. It explained how the grating and slit affect resolution and referred to separate manufacturer guidance on saturated pixels.}
+\end{reportbox}
+\begin{reportbox}
+  \recordfield{Record number}{06}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 1: Spectral reconstruction}
+  \recordfield{Key prompt}{“We are considering smoothing a noisy furnace-mouth flame spectrum while preserving narrow emission peaks. Could you find several original papers relevant to smoothing, estimating the continuous background, and assessing peak distortion? For each paper, identify the type of spectrum studied and what the authors actually evaluated, such as peak position, height, width, or baseline error. Please give publisher links or DOIs.”}
+  \recordfield{AI response summary}{DeepSeek suggested flame-baseline studies and papers on distortion caused by smoothing. It distinguished baseline fit from peak measurements such as height and width.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{07}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 2: Sampling system}
+  \recordfield{Key prompt}{“For an extractive flue-gas monitoring system, how do sample transport, sample conditioning, and analyzer response each contribute to the observed delay? Find a public standard or an instrument manufacturer's guide. In particular, where is calibration gas introduced, when does the response-time measurement start, and what reading ends it? Give the original clauses or pages and state which systems they cover.”}
+  \recordfield{AI response summary}{DeepSeek described line transport, conditioning and analyzer response. It attributed a probe-level step test with a 95\% endpoint to EPA Performance Specification 2, §6.3.}
+\end{reportbox}
+\begin{reportbox}
+  \recordfield{Record number}{08}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 2: Off-gas lag}
+  \recordfield{Key prompt}{“We are considering estimating the relative delay between a change in oxygen supply and a change in converter off-gas composition. Could you find primary studies on signal alignment and converter off-gas field measurements, along with a technical source on sampling-system lag? For each study, name the two signals actually compared and explain which part of the delay the measurements can establish. Please give original links.”}
+  \recordfield{AI response summary}{DeepSeek contrasted oxygen-flow and CO events reported by Hu et al. with flame-spectrum and gas-signal alignment in Gao et al. and An et al. It identified ASTM D7278 as guidance on lag in the sampling path.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{09}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 3: Online prediction}
+  \recordfield{Key prompt}{“We are exploring whether present and past furnace-mouth flame spectra can help estimate changes in off-gas composition during a blow. Could you find several industrial studies relevant to optical soft sensors, delayed gas measurements, and prediction on a new heat? For each study, identify the inputs available at prediction time, the quantity predicted, and how the authors tested it. Please link to the original papers.”}
+  \recordfield{AI response summary}{DeepSeek described Gao et al.’s estimates of cumulative CO and CO\textsubscript{2} flow, An et al.’s cumulative decarburization estimates and optical studies of the blowing endpoint. It inferred unseen-heat testing from some multi-heat datasets.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Record number}{10}
+  \recordfield{Tool and version}{DeepSeek-V4.1-Flash-1017}
+  \recordfield{Application stage}{Problem 3: Whole-heat testing}
+  \recordfield{Key prompt}{“We want to assess whether a predictor trained on earlier production heats can generalize to an unseen heat. Please find official documentation on grouped train/test splitting and a published industrial case that explicitly holds out one or more complete heats or batches. Cite the section describing the split. How many heats were used for training and testing, and did the test heats come from the same converter?”}
+  \recordfield{AI response summary}{DeepSeek cited GroupKFold and DataSplits.jl. It inferred heat counts from an electric-arc-furnace thesis and acknowledged that the excerpt did not establish whether the training and test heats came from the same furnace.}
+\end{reportbox}
+\sectiontitle{IV. Content Adopted and Manual Revisions}
+\begin{reportbox}
+  \recordfield{Corresponding record}{01}
+  \recordfield{Content adopted}{Retained the field studies to describe the two measurement paths.}
+  \recordfield{Manual revisions}{Kept reported delay values tied to their installations. Light is collected along a line of sight. An extractive analyzer receives gas after it passes through a probe, line and conditioning equipment.}
+  \recordfield{Corresponding part of the work}{Background references for optical and gas measurements. \href{https://doi.org/10.1177/03019233241273473}{Gao et al.}, \href{https://doi.org/10.1002/srin.201000223}{Sandlöbes et al.} and \href{https://doi.org/10.5151/2594-5300-16054}{Davis et al., Fig. 1}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{02}
+  \recordfield{Content adopted}{Retained the EFSOP diagram and added an industrial study using the USB4000 to document the mouth-flame optical path.}
+  \recordfield{Manual revisions}{Zhou et al. placed a telescope in a control room about 30 m from the flame and coupled it to the spectrometer by fiber. In the separate EFSOP installation, a water-cooled probe enters the fume duct downstream of the combustion gap. A heated line feeds the analyzer. Its room is unspecified.}
+  \recordfield{Corresponding part of the work}{Background references for field layout. \href{https://www.spacejournal.cn/hwyjggc/article/doi/10.3788/IRLA201847.0726004}{Zhou et al., Fig. 1, p. 0726004-2} and \href{https://doi.org/10.5151/2594-5300-16054}{Davis et al., Fig. 1, pp. 732–733}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{03}
+  \recordfield{Content adopted}{Retained volume fraction (vol \%), volumetric flow rate (m³/s) and cumulative gas volume (m³).}
+  \recordfield{Manual revisions}{Used the dry standard flow example in ISO 16911-1. It reports m³/s at 273.15 K and 101.325 kPa. The standard’s reference conditions apply to that example. The reply’s ambiguous abbreviation for flow was omitted.}
+  \recordfield{Corresponding part of the work}{Notation and units reference. \href{https://www.iso.org/obp/ui/\#iso:std:iso:16911:-1:ed-1:v1:en}{ISO 16911-1:2013, terms and symbols} and \href{https://goldbook.iupac.org/terms/view/V06643}{IUPAC, volume fraction}.}
+\end{reportbox}
+\begin{reportbox}
+  \recordfield{Corresponding record}{04}
+  \recordfield{Content adopted}{Retained Wan et al. as background for using a process indicator when batch lengths differ. The paper led us to distinguish aligning comparable stages from measuring the duration of a gap.}
+  \recordfield{Manual revisions}{Checked Wan et al.’s abstract: their own approach extends trajectories using short-window models. In our calibration, cumulative oxygen volume tracks progress and the local delivery rate converts a volume increment into an estimated time interval. This calculation is specific to our meter data.}
+  \recordfield{Corresponding part of the work}{Data preprocessing, “Time Calibration from Cumulative Oxygen Delivery.” \href{https://doi.org/10.1016/j.isatra.2013.12.020}{Wan, Marjanovic and Lennox (2014), pp. 584–590}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{05}
+  \recordfield{Content adopted}{Retained the 2016 specifications and the manufacturer’s definition of pixel saturation.}
+  \recordfield{Manual revisions}{Checked the PDF itself. Features appear on printed p. 2 (PDF p. 10). The specification rows for optical resolution and integration time continue onto printed p. 20 (PDF p. 28). A full pixel well limits the measurable signal. The nominal exposure range alone does not establish that a particular peak was clipped.}
+  \recordfield{Corresponding part of the work}{Problem 1 instrument reference. \href{https://www.oceanoptics.com/wp-content/uploads/2024/12/USB4000-Operating-Instructions.pdf}{USB4000 manual, pp. 1–2 and 19–20} and \href{https://www.oceanoptics.com/resources/glossary/}{Ocean Optics glossary, Pixel Saturation}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{06}
+  \recordfield{Content adopted}{Retained one flame-baseline paper and one peak-preserving smoothing paper.}
+  \recordfield{Manual revisions}{Arias et al. compared baseline removal methods on flame spectra. The nonlinear diffusion paper evaluated peak preservation with a simulated Gaussian peak and also examined an NMR spectrum. Corrected its DOI to 10.1016/j.chemolab.2016.06.007. Neither study sets a smoothing window for this converter.}
+  \recordfield{Corresponding part of the work}{Problem 1 methods reading. \href{https://doi.org/10.1364/AO.51.006111}{Arias et al. (2012)} and \href{https://doi.org/10.1016/j.chemolab.2016.06.007}{nonlinear diffusion filtering study (2016)}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{07}
+  \recordfield{Content adopted}{Retained the distinction between the sampling path and the instrument. Replaced the cited timing clause after checking the EPA document.}
+  \recordfield{Manual revisions}{Section 6 of the cited EPA edition ends at §6.2. For stationary-source monitoring, HJ 76-2017 §3.4 times system response from calibration-gas injection at the probe to 90\% of nominal. Instrument response starts when the reading begins to change and ends at 90\% on a rising step or 10\% on a falling step.}
+  \recordfield{Corresponding part of the work}{Problem 2 response-time terminology. \href{https://www.epa.gov/sites/production/files/2019-06/documents/performance_specification_2_0.pdf}{EPA Performance Specification 2, §6} and \href{https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/201801/W020180108591018226127.pdf}{HJ 76-2017, §3.4}.}
+\end{reportbox}
+\begin{reportbox}
+  \recordfield{Corresponding record}{08}
+  \recordfield{Content adopted}{Retained the signal-alignment example and the ASTM guide. Treated the field delay values as installation-specific.}
+  \recordfield{Manual revisions}{Checked the signal pair in An et al. The single-heat correlation uses flame spectra and off-gas CO. An oxygen-flow-to-CO offset spans a different path. The observed offset alone does not quantify separate contributions from reaction, transport and analyzer response.}
+  \recordfield{Corresponding part of the work}{Problem 2 timing references. \href{https://www.mdpi.com/2076-3417/16/6/3059}{An et al., §3.2.2} and \href{https://store.astm.org/d7278-21.html}{ASTM D7278-21, §1.2}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{09}
+  \recordfield{Content adopted}{Retained Gao et al. for the gas-flow target and An et al. for delay correction and an explicit heat-level split.}
+  \recordfield{Manual revisions}{Checked §3.3.4 of An et al. Oxygen consumption accompanies spectral features in the input, and off-gas measurements contribute to the target. Recorded unseen-heat testing only where the paper specifies the split.}
+  \recordfield{Corresponding part of the work}{Problem 3 background on online inputs and prediction targets. \href{https://doi.org/10.1177/03019233241273473}{Gao et al.} and \href{https://www.mdpi.com/2076-3417/16/6/3059}{An et al., §§3.3.1–3.3.4}.}
+\end{reportbox}
+
+\begin{reportbox}
+  \recordfield{Corresponding record}{10}
+  \recordfield{Content adopted}{Retained the group-splitting definition. Used the converter study identified in Record 09 for the industrial example.}
+  \recordfield{Manual revisions}{In An et al., §3.3.1, six heats from Converter A formed the training set and one complete heat from Converter A formed the test set. This tests transfer to a new heat on the same converter. Predicting later samples of a heat already used for training answers a different question.}
+  \recordfield{Corresponding part of the work}{Problem 3 evaluation reference. \href{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html}{GroupKFold documentation} and \href{https://www.mdpi.com/2076-3417/16/6/3059}{An et al., §3.3.1}.}
+\end{reportbox}
+\end{document}
+
