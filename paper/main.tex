@@ -1164,51 +1164,38 @@ At $q=4.74\,\mathrm{m^3/s}$, the retained model gives a transport delay of 36.70
 
 \subsection{Sensitivity to the Probe Reading Interval}
 Table~\ref{tab:q3-cadence} schedules probe readings by counting received
-rows. In Table~\ref{tab:sensitivity-probe}, we replay the fused predictor
-on the same ten heats and schedule readings by elapsed time on the calibrated
-clock. At each scheduled time, we use the next available record in the same
-segment, counting each record only once. We select the feedback parameters
-again within the training heats and average errors and reading counts over
-four starting phases. For each gas, MAE may increase by at most 10\%
-relative to the 0.5~s reference, both on average and in at least eight
-individual heats. We increase the shared reading interval through the
-tested values until either gas fails.
+rows. To assess how far apart readings can be in elapsed time, we replay
+the fused predictor on the same ten heats using the calibrated clock.
+At each scheduled time we take the next available record in the same
+segment and count it only once. We reselect the feedback parameters on
+the training heats and average errors and reading counts over four starting
+phases. Figure~\ref{fig:sensitivity-probe} shows how we select a common
+interval for both gases. For each gas, the mean MAE across heats must
+stay within 10\% of its 0.5~s reference (dashed line), and at least eight
+of the ten heats must meet the same limit relative to their own reference
+(counts beneath the curves).
 
-\begin{table}[H]\centering\small
-\caption{Probe intervals on the calibrated clock}\label{tab:sensitivity-probe}
-\setlength{\tabcolsep}{2pt}
-\begin{tabularx}{\linewidth}{*{8}{>{\centering\arraybackslash}X}}\toprule
-\multirow{2}{*}{Period (s)} & \multicolumn{2}{c}{MAE ($\mathrm{m^3/s}$)} & \multicolumn{2}{c}{Change (\%)} & \multicolumn{2}{c}{Heats within 10\%} & \multirow{2}{*}{Readings}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
- & CO$_2$ & CO & CO$_2$ & CO & CO$_2$ & CO & \\\midrule
-0.5 & 0.997 & 2.695 & 0.00 & 0.00 & 10 & 10 & 13,438.50\\
-1 & 0.993 & 2.701 & $-0.38$ & 0.24 & 10 & 10 & 7,375.50\\
-2 & 1.005 & 2.726 & 0.84 & 1.15 & 10 & 10 & 3,777.50\\
-3 & 1.017 & 2.766 & 2.06 & 2.62 & 9 & 10 & 2,531.00\\
-5 & 1.014 & 2.780 & 1.73 & 3.15 & 10 & 10 & 1,522.25\\
-7.5 & 1.024 & 2.821 & 2.70 & 4.66 & 10 & 10 & 1,015.50\\
-10 & 1.041 & 2.871 & 4.48 & 6.54 & 10 & 9 & 762.50\\
-12.5 & 1.059 & 2.873 & 6.20 & 6.60 & 9 & 8 & 609.75\\
-\textbf{15} & \textbf{1.066} & \textbf{2.912} & \textbf{6.99} & \textbf{8.07} & \textbf{8} & \textbf{8} & \textbf{508.50}\\
-30 & 1.135 & 3.151 & 13.89 & 16.93 & 3 & 1 & 254.75\\
-60 & 1.234 & 3.474 & 23.76 & 28.90 & 3 & 1 & 128.25\\
-120 & 1.307 & 3.911 & 31.17 & 45.12 & 1 & 0 & 64.75\\
-Off & 1.385 & 4.559 & 38.99 & 69.19 & 1 & 1 & 0.00\\
-\bottomrule\end{tabularx}
-\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth]{figures/probe_interval_decision.pdf}
+\caption{Prediction error by calibrated probe reading interval}
+\label{fig:sensitivity-probe}
+\end{figure}
 
-Under the row-based schedule in Table~\ref{tab:q3-cadence}, the nominal
-15~s interval raised mean CO MAE by 9.71\%, and six heats stayed within
-the 10\% limit. When readings were scheduled on the calibrated time axis
-and the feedback parameters were selected again, CO MAE rose by 8.07\%
-and eight heats met the limit (Table~\ref{tab:sensitivity-probe}). Both
-percentages use the 0.5~s baseline for their respective protocols.
-At the same calibrated interval, CO$_2$ MAE rose by 6.99\%, with eight
-heats within tolerance. CO$_2$ exceeded the limit in Heats~5 and~9,
-and CO in Heats~6 and~10. At 30~s the mean increases reached 13.89\%
-and 16.93\%, respectively. Thus 15~s was the longest tested interval
-that met the criterion for both gases on the calibrated time axis.
-It reduced main-blow readings by 96.22\% relative to 0.5~s.
+At 15~s, mean MAE increased by 6.99\% for CO$_2$ and 8.07\% for CO.
+Exactly eight heats met the limit for each gas. CO$_2$ exceeded it in
+Heats~5 and~9, and CO in Heats~6 and~10. At the next tested interval
+of 30~s, the mean increases reached 13.89\% and 16.93\%, and only three
+heats met the limit for CO$_2$ and one for CO. The 60~s and 120~s
+intervals and the probe-off setting also exceeded the mean error limit
+for both gases. We therefore selected 15~s, the longest tested interval
+that met both requirements for both gases. It reduced main-blow probe
+readings by 96.22\% relative to the calibrated 0.5~s schedule.
+
+The choice depends on how readings are scheduled. Under the nominal
+15~s schedule in Table~\ref{tab:q3-cadence}, mean CO MAE rose by 9.71\%,
+but only six heats met the individual limit. Each comparison uses the
+0.5~s reference for its own schedule.
 
 \subsection{Sensitivity to Gas Arrival-Time Alignment}
 Finally, we tested whether the ranking of the two probe-off predictors
@@ -1421,7 +1408,7 @@ Table~\ref{tab:sensitivity-ablation}
  & \AppName{sensitivity_ablation/}\newline
    \AppName{summary.csv} \\
 \addlinespace[2pt]
-Table~\ref{tab:sensitivity-probe}
+Fig.~\ref{fig:sensitivity-probe}
  & \AppName{sensitivity_oof/}\newline
    \AppName{build.py} (setup)\newline
    \AppName{sensitivity_probe/}\newline
