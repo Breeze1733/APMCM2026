@@ -76,19 +76,20 @@ After accounting for the slower trend with oxygen dose, we fit a
 4.85~m\textsuperscript{3}/s}.
 
 For Problem 3, we predict downstream CO$_2$ and CO flow from flame spectra,
-interpolating measured gas flows at estimated arrival times to obtain training targets.
-A \textbf{ridge regression} on oxygen delivery supplies
-the baseline, and spectral features available at issue time help predict
-its error. In \textbf{leave-one-heat-out validation}, we pool nine heats for
-training and test on the remaining heat in turn. All ten folds selected
+interpolating measured flows at estimated arrivals for training.
+\textbf{Ridge regression} on oxygen delivery supplies the baseline;
+current and past spectra inform its residual correction.
+In \textbf{leave-one-heat-out validation}, we pool nine heats and test
+on the tenth. Every fold selected
 \textbf{kernel ridge regression} for the CO$_2$ correction.
 With the probe off, \textbf{mean
 absolute errors were 1.385~m\textsuperscript{3}/s for CO$_2$ and
 4.559~m\textsuperscript{3}/s for CO}, with median estimated lead times of
-\textbf{34.2--38.1~s} across heats. In replay, reading the probe once every
-60 received rows used \textbf{1.68\% of reading opportunities} and
-\textbf{reduced the respective errors by 17.5\% and 28.8\%} relative to
-probe-off operation.
+\textbf{34.2--38.1~s} across heats. In calibrated-time replay,
+\textbf{15~s} was the longest tested interval meeting the error criterion
+for both gases. Relative to \textbf{0.5~s}, it cut probe readings by
+\textbf{96.22\%} while increasing CO$_2$ and CO MAE
+by \textbf{6.99\% and 8.07\%}.
 
 \keywords{flue-gas flow prediction, time calibration, low-rank spectral model, nonnegative cubic B-splines, flow-dependent transport model, kernel ridge regression}
 
@@ -256,13 +257,13 @@ Symbol & Definition & Unit\\
 \(Q_g(t)\) & Volume of gas \(g\) emitted since the segment began & \(\mathrm{m^3}\)\\
 \(t_s\) & Source time corresponding to detector time \(t\) & s\\
 \(\tau_{\mathrm{ss}}(q)\) & Transport delay at constant lance flow \(q\) & s\\
-\(u,\ u_t,\ v\) & Issue time, source time matched to \(t\), and later issue time & s\\
+\(u,\ u_t\) & Forecast issue time and source time matched to a reading at \(t\) & s\\
 \(O_u,\ S_u\) & Oxygen and spectral feature vectors available by time \(u\) & Feature-specific\\
 \(B_g(O_u),\ R_g(S_u,O_u)\) & Oxygen-based prediction and predicted residual for gas \(g\) & \(\mathrm{m^3/s}\)\\
 \(w_g(u)\) & Weight applied to the predicted residual & --\\
 \(\widehat q^{\,0}_{g,u},\ \widehat q_{g,u}\) & Gas flow predicted at \(u\) before and after feedback correction & \(\mathrm{m^3/s}\)\\
 \(y_g(t),\ e_g(t)\) & Analyzer reading at \(t\) and its difference from the matched prediction & \(\mathrm{m^3/s}\)\\
-\(b_g(v)\) & Estimated bias applied at issue time \(v\) & \(\mathrm{m^3/s}\)\\
+\(b_g(t)\) & Bias correction applied to gas \(g\) at time \(t\) & \(\mathrm{m^3/s}\)\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1134,8 +1135,9 @@ ways of correcting the same oxygen-based prediction. All four predictors
 in Table~\ref{tab:sensitivity-ablation} are scored on the same 12,538
 main-blow predictions matched to analyzer readings. We first calculate
 MAE within each held-out heat, then average the ten MAEs with equal weight.
-The fused predictor (Equation~\eqref{eq:q3-fused}) uses the calibrated
-times, common wavelength bands and detector corrections described earlier.
+We used calibrated times to align training targets and score predictions.
+At issue time, the fused predictor (Equation~\eqref{eq:q3-fused}) used
+only spectra and oxygen readings available up to that time.
 The projection of the current frame onto the spectral basis from Question~1
 was selected for CO$_2$ when Heat~4, 7 or~8 was held out, and for CO when
 Heat~6 was held out. The comparison model uses only oxygen features to
