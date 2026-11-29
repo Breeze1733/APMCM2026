@@ -16,8 +16,8 @@ work/
     Q2/                    Oxygen and gas curves, relationships, and delay
     Q3/                    Prediction, frozen frames, and causal validation
     Sensitivity_Analysis/
-      Answer-Q2/           Mixing-time experiment
-      Answer-Q3/           Spectral ablation, probe replay, arrival-time shifts
+      Q2/                  Mixing-time experiment
+      Q3/                  Spectral ablation, probe replay, arrival-time shifts
 ```
 
 The `scripts/` directories contain executable code and `results/` contains the reported numerical evidence. The manuscript carries the presentation figures. The supporting archive retains the Q2 six-curve PDF used by `verify_q2.py`. The AI Tool Use Report accompanies the manuscript separately.
@@ -42,7 +42,7 @@ Replay the archived Q3 predictions and the arrival-time experiment directly from
 
 ```powershell
 python -B src/Q3/scripts/run_q3.py --evaluate-only
-python -B src/Sensitivity_Analysis/Answer-Q3/scripts/arrival_shift.py
+python -B src/Sensitivity_Analysis/Q3/scripts/arrival_shift.py
 ```
 
 The arrival-time replay writes `summary.csv`, `by_heat.csv`, and a regenerated Fig. 10 to `.cache/sensitivity/arrival_shift/`.
@@ -74,9 +74,9 @@ Run after the model pipeline or against the supplied Q3 predictions and verified
 
 ```powershell
 $sa = 'src/Sensitivity_Analysis'
-$q3 = "$sa/Answer-Q3/scripts"
+$q3 = "$sa/Q3/scripts"
 
-python -B "$sa/Answer-Q2/scripts/delay_sensitivity.py"
+python -B "$sa/Q2/scripts/delay_sensitivity.py"
 python -B "$q3/sensitivity_ablation/run_ablation.py"
 python -B "$q3/sensitivity_oof/build.py" outer-project
 python -B "$q3/sensitivity_oof/build.py" baseline
@@ -100,7 +100,7 @@ Paths are relative to `src/`. The map identifies the numerical evidence for the 
 | §7, Tables 4–5 and Figs. 5–6 | `Q2/scripts/run_q2.py` | `Q2/results/curves.csv`, `Q2/results/oxygen_relations_cross_heat.csv`, `Q2/results/oxygen_relations_peak_increment.csv`, and `Q2/results/delay_table.csv`. For Table 4 use `dx=100, dt=20`. Fig. 5 is `Q2/figures/fig_q2_01_all10_6curves_2x3.pdf`. |
 | §8, Table 6 and Figs. 7–8 | `Q3/scripts/run_q3.py --evaluate-only` | `Q3/results/q3_cadence.csv` and `Q3/results/q3_final_by_heat.csv`. |
 | §9.1, Fig. 9 | `Q3/scripts/run_q3.py --evaluate-only` | `Q3/results/q3_final_by_heat.csv`. |
-| §9.1 and §9.4, Fig. 10 and Table 9 | `Sensitivity_Analysis/Answer-Q3/scripts/arrival_shift.py` | `Sensitivity_Analysis/Answer-Q3/results/arrival_shift/summary.csv` and `Sensitivity_Analysis/Answer-Q3/results/arrival_shift/by_heat.csv`. |
-| §9.1, Table 7 | `Sensitivity_Analysis/Answer-Q3/scripts/sensitivity_ablation/run_ablation.py` | `Sensitivity_Analysis/Answer-Q3/results/sensitivity_ablation/summary.csv` and `Sensitivity_Analysis/Answer-Q3/results/sensitivity_ablation/effects.csv`. |
-| §9.2, Fig. 11 | `Sensitivity_Analysis/Answer-Q2/scripts/delay_sensitivity.py` | In `Sensitivity_Analysis/Answer-Q2/results/sensitivity/`, see `profiles_mean.csv`, `delay_band.csv` and `free_fits.csv`. |
-| §9.3, Table 8 | `Sensitivity_Analysis/Answer-Q3/scripts/sensitivity_probe/run_probe.py` | In `Sensitivity_Analysis/Answer-Q3/results/sensitivity_probe/`, see `expanded_table.csv`, `expanded_by_heat.csv`, and `expanded_parameters.csv`. `Sensitivity_Analysis/Answer-Q3/scripts/sensitivity_probe/cpu_replay.py` evaluates fitted observer trajectories. |
+| §9.1 and §9.4, Fig. 10 and Table 9 | `Sensitivity_Analysis/Q3/scripts/arrival_shift.py` | `Sensitivity_Analysis/Q3/results/arrival_shift/summary.csv` and `Sensitivity_Analysis/Q3/results/arrival_shift/by_heat.csv`. |
+| §9.1, Table 7 | `Sensitivity_Analysis/Q3/scripts/sensitivity_ablation/run_ablation.py` | `Sensitivity_Analysis/Q3/results/sensitivity_ablation/summary.csv` and `Sensitivity_Analysis/Q3/results/sensitivity_ablation/effects.csv`. |
+| §9.2, Fig. 11 | `Sensitivity_Analysis/Q2/scripts/delay_sensitivity.py` | In `Sensitivity_Analysis/Q2/results/sensitivity/`, see `profiles_mean.csv`, `delay_band.csv` and `free_fits.csv`. |
+| §9.3, Table 8 | `Sensitivity_Analysis/Q3/scripts/sensitivity_probe/run_probe.py` | In `Sensitivity_Analysis/Q3/results/sensitivity_probe/`, see `expanded_table.csv`, `expanded_by_heat.csv`, and `expanded_parameters.csv`. `Sensitivity_Analysis/Q3/scripts/sensitivity_probe/cpu_replay.py` evaluates fitted observer trajectories. |
