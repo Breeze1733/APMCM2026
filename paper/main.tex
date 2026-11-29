@@ -48,12 +48,12 @@
 
 \end{center}
 
-In converter steelmaking, gas transport delays the analyzer readings of
-CO$_2$ and CO. Using flame spectra and oxygen delivery records from ten
-industrial heats, we reconstruct the spectra and gas flows on a common
-time axis calibrated from oxygen meter updates. We then account for
-transport delay to predict downstream gas flow from the flame spectra
-and assess how probe reading frequency affects prediction accuracy.
+In converter steelmaking, flame spectra track reactions at the furnace mouth,
+while a downstream analyzer measures CO$_2$ and CO flow. Because some samples
+may be missing, we use oxygen meter increments for \textbf{time calibration},
+placing the retained records from ten heats on the prescribed 0.5~s grid.
+We then account for gas transport delay to predict downstream flow from flame
+spectra and assess how probe reading frequency affects accuracy.
 
 For Problem 1, we distinguish detector spikes from emission lines by checking
 whether a narrow peak recurs in adjacent frames. When the detector saturates,
@@ -64,24 +64,23 @@ using intact channels. Interpolating the fitted mode amplitudes over time yields
 clipped bands, relative reconstruction errors ranged from \textbf{1.13\% to
 4.77\%}, compared with \textbf{19.0\% to 57.6\%} for a \textbf{tensor-product spline}.
 
-For Problem 2, we fit \textbf{nonnegative cubic B-splines} to oxygen volume
-increments and gas flow readings, then integrate the fitted flows to obtain \textbf{six
-continuous flow and volume curves per heat}. \textbf{CO$_2$ flow peaked
-before CO flow in every heat}. At the two peaks, the median shares of the
-total main-blow oxygen dose already delivered were \textbf{24.5\% and
-69.0\%}, respectively. During steady oxygen
+For Problem 2, we exclude brief gas spikes and dropouts before fitting
+\textbf{nonnegative cubic B-splines} to gas readings and oxygen increments.
+The fitted flows and their integrals yield \textbf{six continuous curves per heat}.
+\textbf{CO$_2$ flow peaked before CO flow in every heat}, at median oxygen-dose
+fractions of \textbf{24.5\% and 69.0\%}, respectively. During steady oxygen
 delivery, \textbf{CO$_2$ accumulated fastest early in the blow and CO later}.
 After accounting for the slower trend with oxygen dose, we fit a
 \textbf{flow-dependent transport model} to short-term fluctuations. The estimated delay \textbf{fell from
 57.71 to 36.23~s} as lance flow rose from \textbf{2.35 to
 4.85~m\textsuperscript{3}/s}.
 
-For Problem 3, we predict downstream CO$_2$ and CO flow from flame
-spectra. For each training spectrum, we linearly interpolate measured
-flows at the gas parcel's estimated arrival time.
+For Problem 3, we predict downstream CO$_2$ and CO flow from flame spectra,
+interpolating measured gas flows at estimated arrival times to obtain training targets.
 A \textbf{ridge regression} on oxygen delivery supplies
 the baseline, and spectral features available at issue time help predict
-its error. In \textbf{leave-one-heat-out validation}, every fold selected
+its error. In \textbf{leave-one-heat-out validation}, we pool nine heats for
+training and test on the remaining heat in turn. All ten folds selected
 \textbf{kernel ridge regression} for the CO$_2$ correction.
 With the probe off, \textbf{mean
 absolute errors were 1.385~m\textsuperscript{3}/s for CO$_2$ and
@@ -91,7 +90,7 @@ absolute errors were 1.385~m\textsuperscript{3}/s for CO$_2$ and
 \textbf{reduced the respective errors by 17.5\% and 28.8\%} relative to
 probe-off operation.
 
-\keywords{converter steelmaking, flame spectroscopy, spectral reconstruction, gas transport delay, flue-gas prediction}
+\keywords{flue-gas flow prediction, time calibration, low-rank spectral model, nonnegative cubic B-splines, flow-dependent transport model, kernel ridge regression}
 
 \end{abstract}
 \endgroup
@@ -1031,8 +1030,7 @@ The preceding comparison examined the benefit of probe feedback.
 Here we keep the probe off and compare spectrum-only and spectrum--oxygen
 predictions against identical measurements.
 Each fold trains on nine heats and scores predictions on the tenth using
-the matching rule in Section~\ref{sec:real-time-gas}. The 12,538 scored
-issue times correspond to 11,228 distinct analyzer readings.
+the matching rule in Section~\ref{sec:real-time-gas}. We matched 12,538 predictions to 11,228 distinct analyzer readings.
 Figure~\ref{fig:sens-heats} pairs the two errors for each heat. The
 largest CO error identifies a case for closer examination.
 \begin{figure}[H]
@@ -1068,12 +1066,21 @@ still underpredicted CO at 746 of those times.
 
 \begingroup
 \linespread{1.22}\selectfont
-The Heat~1 comparison changes both the inputs and the model structure.
-To examine what the spectra contribute beyond oxygen delivery, we
-compare two corrections to the same oxygen baseline on all 12,538
-scored main-blow issue times. Each heat receives equal weight. The fused predictor (Model~B, Equation~\eqref{eq:q3-fused}) uses the calibrated clock from preprocessing and the common bands and bad-pixel treatment from Question~1. The projection of the current spectrum onto the spectral basis from Question~1 was selected for CO$_2$ in folds holding out Heats~4, 7 and~8, and for CO in the fold holding out Heat~6. The oxygen-only control removes spectral features and the brightness-dependent correction weight. Both residual fits select among 34 learner configurations and nine
-correction weights within the training heats. The last two rows of
-Table~\ref{tab:sensitivity-ablation} compare their held-out errors.
+The Heat~1 comparison changes both the inputs and the fitted model.
+To assess what spectra add to the oxygen measurements, we compare two
+ways of correcting the same oxygen-based prediction. All four predictors
+in Table~\ref{tab:sensitivity-ablation} are scored on the same 12,538
+main-blow predictions matched to analyzer readings. We first calculate
+MAE within each held-out heat, then average the ten MAEs with equal weight.
+The fused predictor (Equation~\eqref{eq:q3-fused}) uses the calibrated
+times, common wavelength bands and detector corrections described earlier.
+The projection of the current frame onto the spectral basis from Question~1
+was selected for CO$_2$ when Heat~4, 7 or~8 was held out, and for CO when
+Heat~6 was held out. The comparison model uses only oxygen features to
+predict the residual and omits brightness-dependent weighting. For each
+residual model, we used the training heats to select among 34 learner
+configurations and nine correction weights. The last two rows compare
+the resulting predictions.
 
 \begin{table}[H]\centering\small
 \caption{Probe-off prediction errors}\label{tab:sensitivity-ablation}
@@ -1081,12 +1088,19 @@ Table~\ref{tab:sensitivity-ablation} compare their held-out errors.
 Predictor & CO$_2$ MAE (\(\mathrm{m^3/s}\)) & CO MAE (\(\mathrm{m^3/s}\))\\\midrule
 Spectrum only & 1.906 & 5.205\\
 Oxygen baseline & 1.539 & 4.386\\
-Oxygen baseline + oxygen-only residual & 1.542 & 4.410\\
-Oxygen baseline + spectral residual & 1.385 & 4.559\\\bottomrule
+Baseline + correction from oxygen & 1.542 & 4.410\\
+Baseline + correction using spectra & 1.385 & 4.559\\\bottomrule
 \end{tabular}
 \end{table}
 
-Relative to the oxygen-only residual in Table~\ref{tab:sensitivity-ablation}, the fused predictor lowered CO$_2$ MAE by 10.18\% and raised CO MAE by 3.38\%. Each gas improved in six heats, so neither met the full-blow criterion of a mean reduction of at least 5\% with improvement in at least seven heats. The clearest CO$_2$ gain occurred in the middle stage (cumulative oxygen dose $600$ to below $2{,}400\,\mathrm{m^3}$), where MAE fell by 17.78\% in the ten-heat mean and decreased in eight heats.
+Relative to the correction based on oxygen features alone, the fused
+predictor in Table~\ref{tab:sensitivity-ablation} lowered CO$_2$ MAE by
+10.18\% and raised CO MAE by 3.38\%. Over the main blow, we required at
+least a 5\% reduction in mean MAE and lower MAE in at least seven heats.
+Each gas improved in six heats, so neither met both conditions. The clearest
+CO$_2$ gain occurred in the middle stage (600 to below
+\(2{,}400\,\mathrm{m^3}\) of cumulative oxygen): mean MAE fell by
+17.78\%, with lower errors in eight heats.
 
 \subsection{Sensitivity to the Mixing Time}
 To distinguish mixing from transport, we fixed the mixing time $T$ at nine values from 0 to 80~s and refitted the transport parameters, holding out one heat at a time. Figure~\ref{fig:sensitivity-delay} compares
@@ -1108,7 +1122,16 @@ Raising the upper bound on $T$ from 20 to 80~s shifted more of the response time
 At $q=4.74\,\mathrm{m^3/s}$, the retained model gives a transport delay of 36.70~s (95\% bootstrap interval 33.10--50.63~s). A step change reaches half its final response at $\tau_{\mathrm{ss}}(q)+T\ln 2=50.56$~s (46.84--56.06~s). This interval is about 9.2~s wide, compared with 17.53~s for transport delay alone. Increasing $q$ from 2.35 to $4.74\,\mathrm{m^3/s}$ shortens transport by 21.02~s (8.58--51.49~s).
 
 \subsection{Sensitivity to the Probe Reading Interval}
-Table~\ref{tab:q3-cadence} reports the row-based schedule. Table~\ref{tab:sensitivity-probe} gives the errors and total main-blow reading counts for the same ten heats when we replayed Model~B with probe feedback on the calibrated clock. Each scheduled reading used the next available record in the same segment, counting a record only once. We reselected the feedback parameters within the training heats and averaged errors and reading counts over four starting phases. For each gas, the accepted increase in MAE relative to 0.5~s was at most 10\% both on average and in at least eight individual heats. We extended the shared interval through consecutive tested periods until either gas failed.
+Table~\ref{tab:q3-cadence} schedules probe readings by counting received
+rows. In Table~\ref{tab:sensitivity-probe}, we replay the fused predictor
+on the same ten heats and schedule readings by elapsed time on the calibrated
+clock. At each scheduled time, we use the next available record in the same
+segment, counting each record only once. We select the feedback parameters
+again within the training heats and average errors and reading counts over
+four starting phases. For each gas, MAE may increase by at most 10\%
+relative to the 0.5~s reference, both on average and in at least eight
+individual heats. We increase the shared reading interval through the
+tested values until either gas fails.
 
 \begin{table}[H]\centering\small
 \caption{Probe intervals on the calibrated clock}\label{tab:sensitivity-probe}
@@ -1133,13 +1156,18 @@ Off & 1.385 & 4.559 & 38.99 & 69.19 & 1 & 1 & 0.00\\
 \bottomrule\end{tabularx}
 \end{table}
 
-The highlighted 15~s row in Table~\ref{tab:sensitivity-probe} is the
-longest calibrated-clock schedule that met the criterion for both gases.
-Mean MAE rose by 6.99\% for CO$_2$ and 8.07\% for CO, with eight heats
-within tolerance for each gas. Under row-based scheduling
-(Table~\ref{tab:q3-cadence}), the nominal 15~s schedule raised CO MAE by
-9.71\%, and only six heats met the limit. Each percentage uses the
-0.5~s reference for its own protocol. CO$_2$ exceeded the limit in Heats~5 and~9, and CO in Heats~6 and~10. At 30~s the mean increases reached 13.89\% and 16.93\%, respectively. The 15~s period met both gases' limits on these ten heats and reduced main-blow readings by 96.22\% relative to 0.5~s.
+Under the row-based schedule in Table~\ref{tab:q3-cadence}, the nominal
+15~s interval raised mean CO MAE by 9.71\%, and six heats stayed within
+the 10\% limit. When readings were scheduled on the calibrated time axis
+and the feedback parameters were selected again, CO MAE rose by 8.07\%
+and eight heats met the limit (Table~\ref{tab:sensitivity-probe}). Both
+percentages use the 0.5~s baseline for their respective protocols.
+At the same calibrated interval, CO$_2$ MAE rose by 6.99\%, with eight
+heats within tolerance. CO$_2$ exceeded the limit in Heats~5 and~9,
+and CO in Heats~6 and~10. At 30~s the mean increases reached 13.89\%
+and 16.93\%, respectively. Thus 15~s was the longest tested interval
+that met the criterion for both gases on the calibrated time axis.
+It reduced main-blow readings by 96.22\% relative to 0.5~s.
 
 \subsection{Sensitivity to Gas Arrival-Time Alignment}
 Finally, we tested whether the ranking of the two probe-off predictors
@@ -1149,7 +1177,7 @@ delays about 4.2~s apart. We therefore shifted each scoring time by up to
 5~s while keeping the predictions and fitted transport parameters fixed.
 For each shift we matched the nearest measured row in the same main blow
 within 0.5~s, choosing the earlier row in a tie. Table~\ref{tab:sens-shift}
-compares errors on the 11,813 issue times matched under all five shifts.
+compares errors on the 11,813 predictions matched to a reading under all five shifts.
 Positive shifts select later analyzer readings.
 
 \begin{table}[H]\centering\small
@@ -1170,8 +1198,7 @@ The fused predictor retained the lower ten-heat mean MAE for both gases
 at every shift. Its largest absolute change from the zero-shift score
 was \(0.040\,\mathrm{m^3/s}\) for CO$_2$ and \(0.048\,\mathrm{m^3/s}\)
 for CO. Individual heats were less consistent: CO error improved in
-six or seven heats depending on the shift. These results describe local
-sensitivity to the scoring match on the common sample. For Heat~5,
+six or seven heats depending on the shift. For Heat~5,
 only 234 of the original 553 issue times were matched under every shift.
 
 \begingroup
