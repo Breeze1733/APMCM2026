@@ -1174,31 +1174,25 @@ six or seven heats depending on the shift. These results describe local
 sensitivity to the scoring match on the common sample. For Heat~5,
 only 234 of the original 553 issue times were matched under every shift.
 
+\begingroup
+\titlespacing{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 \section{Model Evaluation and Further Discussion}
 
-注：本部分的标题需要根据你的内容进行调整，例如：如果你没有写进一步讨论的话，就直接把标题写成模型的评价。（优缺点一定要写）
-
-
 \subsection{Strengths}
+\textbf{Recovery of clipped peaks.} The low-rank model estimates peak intensities from unsaturated channels. Against known intensities before artificial clipping, its relative \(L^2\) error was 1.13--4.77\% across ten heats, versus 19.0--57.6\% for the tensor-product cubic spline.
 
-这里写论文或者模型的优点
+\textbf{Forecasts ahead of analyzer readings.} Furnace-mouth signals predict gas flow at its expected analyzer arrival. Oxygen-meter updates estimate elapsed time across gaps, and higher lance flow shortens the fitted delay. Median estimated lead times ranged from 34.2 to 38.1~s across held-out heats.
 
+\textbf{Sensor fusion with fewer readings.} Oxygen consumption sets the baseline gas-flow prediction, spectra refine it, and delayed analyzer readings correct the bias. In calibrated-clock replay, a 15~s interval cut main-blow readings by 96.22\% relative to 0.5~s. Against that same baseline, mean MAE rose by 6.99\% for CO$_2$ and 8.07\% for CO at 15~s, versus 38.99\% and 69.19\%, respectively, with the probe off. At 15~s, each gas stayed within 10\% in eight of the ten heats.
 
 \subsection{Weaknesses}
+\textbf{Uncertainty in transport delay.} Separating transport from mixing depends on the upper bound on mixing time \(T\). Raising it from 20 to 80~s shortened the fitted delay by 8.82~s at \(4.74\,\mathrm{m^3/s}\). Mean held-out error rose, so we retained the 20~s bound under the preset selection rule.
 
-这里写缺点：缺点写的个数一般要比优点少
-
+\textbf{Uneven gains from spectra.} With the probe off, adding spectra to the oxygen-only residual model raised mean CO MAE by 3.38\% over the main blow. For CO$_2$, the largest improvement came during the middle blow. To test whether these findings extend beyond the ten heats that informed model design, we should freeze the settings and evaluate the model on new heats with recorded timestamps.
 
 \subsection{Further Discussion}
-
-进行进一步的讨论，这里可以写模型的改进和拓展：
-
-
-模型的改进：主要是针对模型中缺点有哪些可以改进的地方；
-
-
-模型的拓展：将原题的要求进行扩展，进一步讨论模型的实用性和可行性。
-
+\textbf{Further tests and applications.} Synchronized upstream and downstream measurements during lance-flow changes at several flow levels could distinguish transit time from mixing. An adaptive schedule could trigger readings using only changes in furnace-mouth spectra or predicted gas flow available at the decision time. Comparing its MAE with that of the fixed 15~s schedule at the same reading budget would test whether adaptive timing improves accuracy. With a locally fitted delay, the approach could extend to electric arc furnaces with extractive off-gas analyzers.
+\par\endgroup
 
 \section{Conclusion}
 
