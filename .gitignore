@@ -17,6 +17,7 @@
 /paper/**/*.xdv
 
 # Python 本地环境和缓存
+.cache/
 .venv/
 __pycache__/
 *.py[cod]
@@ -30,10 +31,3 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 *.swp
-
-# 赛题 PDF 与本地大体积缓存（原始 Data/ 已作为仓库共享数据集入库）
-2026 APMCM Problem B.pdf
-.cache/
-
-# 暂时ignore掉论文主体，以避免每次提交产生无用更改，每次更新需要自己手动重新编译本地留存
-paper/main.pdf

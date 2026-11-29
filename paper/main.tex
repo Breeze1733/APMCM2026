@@ -1472,7 +1472,11 @@ Fig.~\ref{fig:heat1-co}
 \subsection[Core algorithms]{Core Algorithm Implementations}
 \label{app:algorithms}
 
-\captionsetup[lstlisting]{labelfont=bf,labelsep=space,font=small}
+\newcommand{\AppListingHeading}[2]{%
+  \par\addvspace{1.15\baselineskip}%
+  \captionsetup{justification=raggedright,singlelinecheck=false,font={small,bf},labelsep=quad,skip=3pt}%
+  \captionof{lstlisting}{#1}\label{#2}%
+  \nopagebreak[4]}
 \newfontfamily\AppCodeFont{Consolas}
 \definecolor{AppKeyword}{HTML}{005CC5}
 \definecolor{AppBuiltin}{HTML}{6F42C1}
@@ -1492,46 +1496,51 @@ Fig.~\ref{fig:heat1-co}
   frame=single,framerule=.4pt,rulecolor=\color{AppFrame},
   backgroundcolor=\color{AppBackground},columns=fullflexible,
   keepspaces=true,tabsize=4,showstringspaces=false,breaklines=true,
-  breakatwhitespace=false,breakindent=1em,captionpos=b,
-  abovecaptionskip=4pt,belowcaptionskip=2pt,aboveskip=3pt,belowskip=5pt
+  breakatwhitespace=false,breakindent=1em,
+  aboveskip=3pt,belowskip=5pt
 }
 
-Listings~\ref{lst:app-grid}--\ref{lst:app-feedback} reproduce the four
+Listings~\ref{lst:app-grid}--\ref{lst:app-feedback} reproduce the five
 core functions from the supporting source files. Line numbers refer to
 the corresponding Python files.
 
-\par\addvspace{.6\baselineskip}
-For the estimated row times in each segment, \AppName{assign_ticks} assigns
-the grid indices that minimize the sum of squared time differences in Eq.~\eqref{eq:grid-assignment}.
+\AppListingHeading{Mapping Observations to the Half-Second Grid}{lst:app-grid}
+Within each segment, each observation receives a distinct half-second grid index.
+The indices preserve the order of the observations and minimize the sum of squared
+differences between estimated row times and grid times in Eq.~\eqref{eq:grid-assignment}.
 \par{\small Source \AppName{Q0/scripts/half_second_grid.py}}
-\lstinputlisting[style=appendixpython,caption={Mapping Observations to the Half-Second Grid},
-  label={lst:app-grid},firstline=12,lastline=30,firstnumber=12]{../src/Q0/scripts/half_second_grid.py}
+\lstinputlisting[style=appendixpython,firstline=12,lastline=30,firstnumber=12]{../src/Q0/scripts/half_second_grid.py}
 
 
-\par\addvspace{.6\baselineskip}
-\AppName{certify_temporal_surface} limits the slope at each node to keep
-the interior cubic B\'ezier controls in Eq.~\eqref{eq:bezier-controls} nonnegative.
+\AppListingHeading{Nonnegative spectral interpolation}{lst:app-spectrum}
+To keep the reconstructed spectrum nonnegative between observations, we reduce
+the slope at a node only as far as needed to keep the cubic B\'ezier controls
+in Eq.~\eqref{eq:bezier-controls} nonnegative.
 \par{\small Source \AppName{Q1/scripts/reconstruct.py}}
-\lstinputlisting[style=appendixpython,caption={Nonnegative spectral interpolation},
-  label={lst:app-spectrum},firstline=232,lastline=265,firstnumber=232]{../src/Q1/scripts/reconstruct.py}
+\lstinputlisting[style=appendixpython,firstline=232,lastline=265,firstnumber=232]{../src/Q1/scripts/reconstruct.py}
 
 
-\par\addvspace{.6\baselineskip}
-From the oxygen records and fitted transport parameters,
-\AppName{_backward_fast} inverts Eq.~\eqref{eq:q2-transport} for source times,
-returning NaN outside the observed support.
+\AppListingHeading{Source time from the transport delay}{lst:app-transport}
+For each analyzer reading, we use the oxygen records and fitted transport
+parameters to solve Eq.~\eqref{eq:q2-transport} for the corresponding source time.
+If that time falls outside the observed interval, the result is recorded as missing.
 \par{\small Source \AppName{Q2/scripts/delay_q2.py}}
-\lstinputlisting[style=appendixpython,caption={Source time from the transport delay},
-  label={lst:app-transport},firstline=174,lastline=182,firstnumber=174]{../src/Q2/scripts/delay_q2.py}
+\lstinputlisting[style=appendixpython,firstline=174,lastline=182,firstnumber=174]{../src/Q2/scripts/delay_q2.py}
 
 
-\par\addvspace{.6\baselineskip}
-\AppName{observer_column} matches each valid probe reading to the probe-off
-prediction at the corresponding source time and updates the bias for that gas
-as in Eq.~\eqref{eq:q3-feedback}.
+\AppListingHeading{Prediction from Flame Spectra and Oxygen Delivery}{lst:app-fused}
+For each gas, the probe-off prediction in Eq.~\eqref{eq:q3-fused} adds a
+weighted spectral correction to the oxygen baseline and sets negative values
+to zero. The selected weight may depend on spectral brightness.
+\par{\small Source \AppName{Q3/scripts/fusion_q3.py}}
+\lstinputlisting[style=appendixpython,firstline=290,lastline=295,firstnumber=290]{../src/Q3/scripts/fusion_q3.py}
+
+\AppListingHeading{Prediction with Intermittent Probe Feedback}{lst:app-feedback}
+Each valid probe reading is compared with the probe-off prediction at the
+corresponding source time. The difference updates the bias used to correct
+the current prediction for that gas in Eq.~\eqref{eq:q3-feedback}.
 \par{\small Source \AppName{Q3/scripts/common_q3.py}}
-\lstinputlisting[style=appendixpython,caption={Prediction with Intermittent Probe Feedback},
-  label={lst:app-feedback},firstline=102,lastline=130,firstnumber=102]{../src/Q3/scripts/common_q3.py}
+\lstinputlisting[style=appendixpython,firstline=102,lastline=130,firstnumber=102]{../src/Q3/scripts/common_q3.py}
 
 
 \endgroup

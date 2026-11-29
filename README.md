@@ -1,7 +1,11 @@
+# APMCM 2026
+
 | 目录 | 内容 |
 | --- | --- |
 | `backup/` | 中间产物备份 |
-| `Data/` | 赛题原始 10 炉次 `.xlsb` 数据集 |
-| `paper/` | LaTeX 论文、模板和编译脚本。入口为 `paper/main.tex`，论文引用的图放在 `paper/figures/`。 |
-| `src/` | 数据处理、建模、求解和绘图代码。 |
-| `docs/` | 赛题、比赛说明、参考资料和实验记录。 |
+| `Data/` | 赛题原始数据集 |
+| `paper/` | LaTeX 论文、模板和编译脚本，'main.pdf'为论文产物 |
+| `skills/` | AI 交互技能包 |
+| `src/` | 数据处理、建模、求解和绘图代码 |
+| `2026 APMCM Problem B.pdf` | 赛题文件 |
+| `Bapmcm26301827fj.rar` | 论文支撑材料包 |
