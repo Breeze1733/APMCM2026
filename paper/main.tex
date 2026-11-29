@@ -7,6 +7,7 @@
 \usepackage{url}
 \newcommand{\refcite}[1]{\textsuperscript{\cite{#1}}}
 \usepackage{float}
+\usepackage{tikz}
 \AddToHook{env/figure/after}{\vspace{-8.7pt}}
 
 \title{Predicting Converter Flue-Gas Flow\\from Flame Spectra and Oxygen Delivery}
@@ -1362,27 +1363,37 @@ of the Fifteenth International Conference on Machine Learning}, 515--521, 1998.
   {Supporting Materials Directory and Reproducibility Map}
 \label{app:materials}
 
-Extract the supporting archive as \AppName{src/}. For a full rerun, place the
-ten official workbooks, including the updated Attachment~1, in a sibling
-\AppName{Data/} directory. The workbooks and the AI Tool Use Report are
-supplied separately. Paths below are relative to the extracted archive root.
-See \AppName{README.md} for commands and dependencies.
+The optional supporting archive for this paper, \AppName{Bapmcm26301827fj.rar},
+contains the programs, derived data and results used in this paper.
+All paths in this appendix are relative to the archive root, where
+\AppName{README.md} gives setup instructions and reproduction commands.
 
-\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,frame=none,
-  backgroundcolor=\color{white},aboveskip=5pt,belowskip=5pt]
-README.md
-requirements.txt
-Q0/
-Q1/
-Q2/
-Q3/
-Sensitivity_Analysis/
-  Q2/
-  Q3/
-\end{lstlisting}
+\noindent\begin{tikzpicture}[
+  x=1cm,y=-0.34cm,
+  branch/.style={draw=black!50,line width=.45pt},
+  entry/.style={anchor=west,inner sep=0pt,font=\footnotesize\ttfamily},
+  note/.style={anchor=west,inner sep=0pt,font=\footnotesize,text=black!75}]
+  \node[entry,font=\footnotesize\ttfamily\bfseries] at (0,0) {Bapmcm26301827fj.rar};
+  \draw[branch] (.12,.48) -- (.12,7);
+  \foreach \row in {1,...,7} \draw[branch] (.12,\row) -- (.43,\row);
+  \draw[branch] (.61,7.48) -- (.61,9);
+  \foreach \row in {8,9} \draw[branch] (.61,\row) -- (.92,\row);
+  \newcommand{\AppTreeRow}[4]{%
+    \node[entry] at (#2,#1) {\detokenize{#3}};
+    \node[note] at (5.15,#1) {#4};}
+  \AppTreeRow{1}{.52}{README.md}{Setup and reproduction commands}
+  \AppTreeRow{2}{.52}{requirements.txt}{Python dependencies}
+  \AppTreeRow{3}{.52}{Q0/}{Time Calibration from Cumulative Oxygen Delivery}
+  \AppTreeRow{4}{.52}{Q1/}{Continuous Reconstruction of Flame Spectra}
+  \AppTreeRow{5}{.52}{Q2/}{Oxygen Input, Gas Emissions and Delay}
+  \AppTreeRow{6}{.52}{Q3/}{Real-Time Flue-Gas Prediction}
+  \AppTreeRow{7}{.52}{Sensitivity_Analysis/}{Prediction Error and Sensitivity Analysis}
+  \AppTreeRow{8}{1.01}{Q2/}{Sensitivity to the Mixing Time}
+  \AppTreeRow{9}{1.01}{Q3/}{Probe feedback and gas arrival-time alignment}
+\end{tikzpicture}\par
 
-Table~\ref{tab:app-reproduction} lists scripts under \AppName{scripts/} and
-evidence under \AppName{results/} within each module. Directory lines apply to
+In each module, scripts are in \AppName{scripts/} and numerical results are in
+\AppName{results/}. In Table~\ref{tab:app-reproduction}, directory lines apply to
 the filenames below them. The \AppName{figures/} directory is relative to the
 module. Figure~\ref{fig:q3-workflow} illustrates the prediction pipeline.
 
@@ -1399,19 +1410,19 @@ module. Figure~\ref{fig:q3-workflow} illustrates the prediction pipeline.
 \toprule
 Paper item & Reproduction entry & Evidence file \\
 \midrule
-\AppModule{Q0/}{Time calibration}
+\AppModule{Q0/}{Time Calibration from Cumulative Oxygen Delivery}
 Table~\ref{tab:q0-calibration}\newline
 Figs.~\ref{fig:q0-sampling-overview}--\ref{fig:q0-flow-comparison}
  & \AppName{report_half_second.py}
  & \AppName{q0_half_second_calibration_summary.csv}\newline
    \AppName{q0_half_second_row_mapping.csv} \\
-\AppModule{Q1/}{Spectral reconstruction}
+\AppModule{Q1/}{Continuous Reconstruction of Flame Spectra}
 Tables~\ref{tab:q1-repair-counts}--\ref{tab:q1-recovery}\newline
 Figs.~\ref{fig:q1-spike-line}--\ref{fig:q1-surfaces}
  & \AppName{run_q1.py}\newline \AppName{plotting.py}
  & \AppName{q1_validation_metrics.json}\newline
    \AppName{q1_summary_table.csv} \\
-\AppModule{Q2/}{Oxygen and gas modeling}
+\AppModule{Q2/}{Oxygen Input, Gas Emissions and Delay}
 Tables~\ref{tab:q2-oxygen-relations}--\ref{tab:q2-flow-delay}\newline
 Figs.~\ref{fig:q2-six}--\ref{fig:q2-peak-dose}
  & \AppName{run_q2.py}
@@ -1421,19 +1432,19 @@ Figs.~\ref{fig:q2-six}--\ref{fig:q2-peak-dose}
    \AppName{delay_table.csv}\newline
    \AppName{figures/}\newline
    \AppName{fig_q2_01_all10_6curves_2x3.pdf} \\
-\AppModule{Q3/}{Gas-flow prediction}
+\AppModule{Q3/}{Real-Time Flue-Gas Prediction}
 Table~\ref{tab:q3-cadence}\newline
 Fig.~\ref{fig:q3-heat-feedback} and Fig.~\ref{fig:sens-heats}
  & \AppName{run_q3.py}\newline \AppName{--evaluate-only}
  & \AppName{q3_cadence.csv}\newline
    \AppName{q3_final_by_heat.csv} \\
-\AppModule{Sensitivity_Analysis/Q2/}{Mixing-time sensitivity}
+\AppModule{Sensitivity_Analysis/Q2/}{Sensitivity to the Mixing Time}
 Fig.~\ref{fig:sensitivity-delay}
  & \AppName{delay_sensitivity.py}
  & \AppName{sensitivity/}\newline
    \AppName{profiles_mean.csv}\newline
    \AppName{delay_band.csv} \\
-\AppModule{Sensitivity_Analysis/Q3/}{Prediction sensitivity}
+\AppModule{Sensitivity_Analysis/Q3/}{Prediction Error and Sensitivity Analysis}
 Table~\ref{tab:sensitivity-ablation}
  & \AppName{sensitivity_ablation/}\newline
    \AppName{run_ablation.py}
@@ -1491,36 +1502,36 @@ core functions from the supporting source files. Line numbers refer to
 the corresponding Python files.
 
 \par\addvspace{.6\baselineskip}
-Given calibrated segment times, \AppName{assign_ticks} returns ordered
-integer ticks that minimize time displacement in Eq.~\eqref{eq:grid-assignment}.
+For the estimated row times in each segment, \AppName{assign_ticks} assigns
+the grid indices that minimize the sum of squared time differences in Eq.~\eqref{eq:grid-assignment}.
 \par{\small Source \AppName{Q0/scripts/half_second_grid.py}}
-\lstinputlisting[style=appendixpython,caption={Half-second grid assignment},
+\lstinputlisting[style=appendixpython,caption={Mapping Observations to the Half-Second Grid},
   label={lst:app-grid},firstline=12,lastline=30,firstnumber=12]{../src/Q0/scripts/half_second_grid.py}
 
 
 \par\addvspace{.6\baselineskip}
-Given the fitted nodal spectral model, \AppName{certify_temporal_surface}
-stores slope-limited Hermite coefficients that satisfy Eq.~\eqref{eq:bezier-controls}.
+\AppName{certify_temporal_surface} limits the slope at each node to keep
+the interior cubic B\'ezier controls in Eq.~\eqref{eq:bezier-controls} nonnegative.
 \par{\small Source \AppName{Q1/scripts/reconstruct.py}}
 \lstinputlisting[style=appendixpython,caption={Nonnegative spectral interpolation},
   label={lst:app-spectrum},firstline=232,lastline=265,firstnumber=232]{../src/Q1/scripts/reconstruct.py}
 
 
 \par\addvspace{.6\baselineskip}
-From times, oxygen volumes and transport parameters,
+From the oxygen records and fitted transport parameters,
 \AppName{_backward_fast} inverts Eq.~\eqref{eq:q2-transport} for source times,
 returning NaN outside the observed support.
 \par{\small Source \AppName{Q2/scripts/delay_q2.py}}
-\lstinputlisting[style=appendixpython,caption={Transport-time inversion},
+\lstinputlisting[style=appendixpython,caption={Source time from the transport delay},
   label={lst:app-transport},firstline=174,lastline=182,firstnumber=174]{../src/Q2/scripts/delay_q2.py}
 
 
 \par\addvspace{.6\baselineskip}
-Given soft predictions, probe readings, and their source indices,
-\AppName{observer_column} corrects one gas channel using exponential or
-Ornstein--Uhlenbeck feedback as in Eq.~\eqref{eq:q3-feedback}.
+\AppName{observer_column} matches each valid probe reading to the probe-off
+prediction at the corresponding source time and updates the bias for that gas
+as in Eq.~\eqref{eq:q3-feedback}.
 \par{\small Source \AppName{Q3/scripts/common_q3.py}}
-\lstinputlisting[style=appendixpython,caption={Delayed probe feedback},
+\lstinputlisting[style=appendixpython,caption={Prediction with Intermittent Probe Feedback},
   label={lst:app-feedback},firstline=102,lastline=130,firstnumber=102]{../src/Q3/scripts/common_q3.py}
 
 
