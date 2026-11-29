@@ -1021,18 +1021,62 @@ latest available bias correction.
 \par\endgroup
 \clearpage
 \section{Sensitivity Analysis}
+\label{sec:sensitivity}
 
-在国赛论文写作视频中（\url{https://www.bilibili.com/video/BV1Na411w7c2/}），我介绍过怎么写模型的分析和检验这个部分：
+\paragraph{Transport delay and mixing.}
+To distinguish mixing from transport, we fixed the mixing time $T$ at nine values from 0 to 80~s and refitted the transport parameters, holding out one heat at a time. For the flow-dependent model, the mean residual RMSE of oxygen-equivalent gas flow ($q_{\mathrm{CO_2}}+q_{\mathrm{CO}}/2$) on held-out heats reached its minimum at $T=30$~s ($0.5341\,\mathrm{m^3/s}$). Training error reached its minimum at 40~s (Figure~\ref{fig:sensitivity-delay}a).
 
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/sensitivity_delay.pdf}
+\caption{Left, residual RMSE on training heats (dashed) and held-out heats (solid), with equal weight per heat. Right, fitted transport delay and pointwise 95\% intervals from 500 whole-heat bootstrap samples. The dot marks $q=4.74\,\mathrm{m^3/s}$.}
+\label{fig:sensitivity-delay}\end{figure}
 
-模型的分析 ：在建模比赛中模型分析主要有两种，一个是灵敏度(性)分析，另一个是误差分析。灵敏度分析是研究与分析一个系统（或模型）的状态或输出变化对系统参数或周围条件变化的敏感程度的方法。其通用的步骤是：控制其他参数不变的情况下，改变模型中某个重要参数的值，然后观察模型的结果的变化情况。误差分析是指分析模型中的误差来源，或者估算模型中存在的误差，一般用于预测问题或者数值计算类问题。
+Raising the upper bound on $T$ from 20 to 80~s shifted more of the response time to mixing. In the ten-heat fit, $T$ rose from 20.00 to 41.24~s while transport delay at $q=4.74\,\mathrm{m^3/s}$ fell from 36.70 to 27.88~s. Adoption required improvement in at least seven heats and a mean reduction of at least 1\%. With $T$ chosen by each training fold, seven heats improved, but mean held-out RMSE rose from 0.5377 to $0.5398\,\mathrm{m^3/s}$. We therefore retained the 20~s bound and the original transport parameters for all ten prediction folds.
 
+At $q=4.74\,\mathrm{m^3/s}$, the retained model gives a transport delay of 36.70~s (95\% bootstrap interval 33.10--50.63~s). A step change reaches half its final response at $\tau_{\mathrm{ss}}(q)+T\ln 2=50.56$~s (46.84--56.06~s). This interval is 9.21~s wide, compared with 17.53~s for transport delay alone. Increasing $q$ from 2.35 to $4.74\,\mathrm{m^3/s}$ shortens transport by 21.02~s (8.58--51.49~s).
 
-模型的检验：模型检验可以分为两种，一种是使用模型之前应该进行的检验，例如层次分析法中一致性检验，灰色预测中的准指数规律的检验，这部分内容应该放在模型的建立部分；另一种是使用了模型后对模型的结果进行检验，数模中最常见的是稳定性检验，实际上这里的稳定性检验和前面的灵敏度分析非常类似，等会大家看到例子就明白了。
+\paragraph{Spectral information beyond oxygen input.}
+With the probe off, all four predictors were scored at the same 12,538 main-blow issue times. We averaged absolute errors first within each held-out heat, then across heats. The fused predictor (Model~B, Equation~\eqref{eq:q3-fused}) uses the calibrated clock from preprocessing and the common bands and bad-pixel treatment from Question~1. Its current-frame projection from Question~1 was selected for CO$_2$ in folds holding out Heats~4, 7 and~8, and for CO in the fold holding out Heat~6. The oxygen-only control removes spectral features and brightness gating. Both residual fits compare 34 learner configurations and nine residual weights, selecting feature representations within the training heats.
 
+\begin{table}[H]\centering\small
+\caption{Gas-flow MAE with the probe off ($\mathrm{m^3/s}$).}\label{tab:sensitivity-ablation}
+\begin{tabular}{@{}lrr@{}}\toprule
+Predictor & CO$_2$ & CO\\\midrule
+Spectrum only (A, reference) & 1.906 & 5.205\\
+Oxygen first layer & 1.539 & 4.386\\
+Oxygen first layer + oxygen-only residual & 1.542 & 4.410\\
+Oxygen first layer + spectral residual (full B) & 1.385 & 4.559\\\bottomrule
+\end{tabular}\par{\footnotesize Models A and B differ in both inputs and fitted structure.}
+\end{table}
 
-在美赛的写作中，写的最多的就是灵敏度分析（Sensitivity Analysis），因此这里我们的标题就直接取得是灵敏度分析；如果你既要写灵敏度分析，又要写误差分析（Error Analysis），那么你可以把标题改成： Sensitivity Analysis and Error Analysis
+Relative to the oxygen-only residual in Table~\ref{tab:sensitivity-ablation}, full B lowered CO$_2$ MAE by 10.18\% and raised CO MAE by 3.38\%. Each gas improved in six heats, so neither met the full-blow criterion of a mean reduction of at least 5\% with improvement in at least seven heats. The clearest CO$_2$ gain occurred in the middle stage (cumulative oxygen dose $600$ to below $2{,}400\,\mathrm{m^3}$), where MAE fell by 17.78\% in the ten-heat mean and decreased in eight heats.
 
+\paragraph{Probe reading interval.}
+Table~\ref{tab:q3-cadence} reports the row-based schedule. Here we replayed Model~B with probe feedback on the calibrated clock. Each scheduled reading used the next available record in the same segment, counting a record only once. We reselected the feedback parameters within the training heats and averaged results over four starting phases. For each gas, the accepted increase in MAE relative to 0.5~s was at most 10\% both on average and in at least eight individual heats. We extended the shared interval through consecutive tested periods until either gas failed.
+
+\begin{table}[H]\centering\small
+\caption{Probe interval, gas-flow error and total main-blow readings over ten heats on the calibrated clock. Counts are averaged over the four phases.}\label{tab:sensitivity-probe}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+& \multicolumn{2}{c}{MAE ($\mathrm{m^3/s}$)} & \multicolumn{2}{c}{Change (\%)} & \multicolumn{2}{c}{Heats within 10\%} &\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Period (s) & CO$_2$ & CO & CO$_2$ & CO & CO$_2$ & CO & Readings\\\midrule
+0.5 & 0.997 & 2.695 & 0.00 & 0.00 & 10 & 10 & 13,438.50\\
+1 & 0.993 & 2.701 & $-0.38$ & 0.24 & 10 & 10 & 7,375.50\\
+2 & 1.005 & 2.726 & 0.84 & 1.15 & 10 & 10 & 3,777.50\\
+3 & 1.017 & 2.766 & 2.06 & 2.62 & 9 & 10 & 2,531.00\\
+5 & 1.014 & 2.780 & 1.73 & 3.15 & 10 & 10 & 1,522.25\\
+7.5 & 1.024 & 2.821 & 2.70 & 4.66 & 10 & 10 & 1,015.50\\
+10 & 1.041 & 2.871 & 4.48 & 6.54 & 10 & 9 & 762.50\\
+12.5 & 1.059 & 2.873 & 6.20 & 6.60 & 9 & 8 & 609.75\\
+\textbf{15} & \textbf{1.066} & \textbf{2.912} & \textbf{6.99} & \textbf{8.07} & \textbf{8} & \textbf{8} & \textbf{508.50}\\
+30 & 1.135 & 3.151 & 13.89 & 16.93 & 3 & 1 & 254.75\\
+60 & 1.234 & 3.474 & 23.76 & 28.90 & 3 & 1 & 128.25\\
+120 & 1.307 & 3.911 & 31.17 & 45.12 & 1 & 0 & 64.75\\
+Off & 1.385 & 4.559 & 38.99 & 69.19 & 1 & 1 & 0.00\\
+\bottomrule\end{tabular}
+\end{table}
+
+At 15~s, mean CO MAE rose by 9.71\% under row-based scheduling, and 6 of 10 heats stayed within the 10\% limit. With the calibrated clock and reselected feedback parameters, CO MAE rose by 8.07\% and 8 of 10 heats met the limit. Each increase is relative to that protocol's own 0.5~s baseline. On the calibrated clock, CO$_2$ MAE rose by 6.99\% at 15~s, also within the limit in 8 of 10 heats (Table~\ref{tab:sensitivity-probe}). CO$_2$ exceeded the limit in Heats~5 and~9, and CO in Heats~6 and~10. At 30~s the mean increases reached 13.89\% and 16.93\%, respectively. The 15~s period met both gases' limits on these ten heats and reduced main-blow readings by 96.22\% relative to 0.5~s.
 
 \section{Model Evaluation and Further Discussion}
 
