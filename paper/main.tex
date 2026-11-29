@@ -106,7 +106,7 @@ probe-off operation.
 \setcounter{page}{1}
 
 \begingroup
-\linespread{1.28}\selectfont
+\linespread{1.32}\selectfont
 \titlespacing*{\section}{0pt}{2ex}{1.4ex}
 \titlespacing*{\subsection}{0pt}{1.8ex}{0.9ex}
 \section{Introduction}
@@ -172,6 +172,8 @@ check this relationship against lag estimates from sliding windows.
 
 \subsection{Question 3: Predicting Flue-Gas Flow in Real Time}
 
+\begingroup
+\linespread{1.38}\selectfont
 A spectrum recorded at the converter mouth and a simultaneous analyzer
 reading describe different gas parcels. We therefore use the delay model
 from Question~2 to pair each spectrum with the downstream reading expected
@@ -183,6 +185,8 @@ heats and hold out each of the ten heats in turn. When the probe is read
 intermittently, each reading can be matched to its earlier prediction.
 The resulting error can correct subsequent predictions, allowing us to
 assess how much accuracy is retained as the interval between readings grows.
+
+\par\endgroup
 
 \par\endgroup
 \section{Assumptions and Justifications}
@@ -284,6 +288,7 @@ respectively.
 \caption{Main-blow record counts and duration estimates}
 \label{fig:q0-sampling-overview}
 \end{figure}
+\newpage
 Heat~5, highlighted in red, has the fewest records (752, compared with
 1,311--1,479 for the other nine heats) and the largest difference between
 duration estimates. Its 751 row intervals give \(375.5\,\mathrm{s}\)
@@ -445,6 +450,8 @@ clipped intensity from the unsaturated channels. These
 distinctions motivate a model that uses spectral patterns shared across
 frames and treats clipped readings separately.
 
+\begingroup
+\linespread{1.20}\selectfont
 For each heat, we first exclude persistently defective channels and edge
 channels that duplicate a neighbor's readings. In the remaining channels,
 we look for abrupt changes between adjacent wavelengths, drawing on the
@@ -459,6 +466,7 @@ intensity by taking the square root of the sum of their squares. The fitted surf
 Figure~\ref{fig:q1-spike-line} compares the measured and reconstructed
 spectra of Heat~7 at 220.5~s (top row). The lower panels follow the two
 marked wavelengths through seven consecutive frames from 219 to 222~s.
+\par\endgroup
 
 \begin{figure}[H]
 \centering
@@ -715,8 +723,12 @@ blows, mean holdout RMSE was \(1.4833\), \(0.0578\) and \(0.1241\)
 corresponding errors for the baseline based on piecewise cubic Hermite interpolation were \(1.7064\),
 \(0.0686\) and \(0.1520\,\mathrm{m^3/s}\).
 
+\vspace{-8pt}
 \subsection{Four Gas Indicators as Functions of Oxygen Consumption}
+\vspace{-4pt}
 
+\begingroup
+\linespread{1.20}\selectfont
 To test how well cumulative oxygen consumption predicts gas flow across
 heats, we predict each main blow using data from the other nine heats.
 For each main blow, denote the oxygen volume delivered since its start by
@@ -733,6 +745,7 @@ target with a straight-line fit against oxygen dose on the same 13,107
 recorded main-blow rows. Mean absolute
 error (MAE) and the coefficient of determination (\(R^2\)) are averaged
 over heats, giving each heat equal weight.
+\par\endgroup
 \begin{table}[H]
 \centering
 \caption{Gas indicators predicted from cumulative oxygen consumption}
@@ -872,9 +885,11 @@ Equation~\eqref{eq:q2-transport} also supplies the source-to-detector
 time correspondence needed to pair flame spectra with gas readings in
 Question~3.
 
+\vspace{-5pt}
 \section{Real-Time Flue-Gas Prediction}
 \label{sec:real-time-gas}
 
+\vspace{-9pt}
 \subsection{Time Alignment and Cross-Heat Validation}
 
 A flame spectrum is available when the gas is still at the converter mouth.
@@ -893,6 +908,8 @@ corresponding Q2 delay range. At most one heat met both conditions in
 any combination. We therefore use the Q2 transport relation in
 Equation~\eqref{eq:q2-transport} to align the training and evaluation records.
 
+\begingroup
+\linespread{1.19}\selectfont
 We hold out each entire heat once. For offline alignment in each fold,
 we use the Q2 transport
 parameters estimated from the other nine heats to map each source time to
@@ -913,6 +930,7 @@ learners and tuning parameters within the training heats before scoring
 the held-out heat. At 50 replay cutoffs, we separately altered future
 frames and analyzer readings withheld by the probe schedule. In both
 checks, the maximum absolute change in predictions already issued was zero.
+\par\endgroup
 
 \subsection{Prediction from Flame Spectra and Oxygen Delivery}
 
@@ -1052,6 +1070,8 @@ interval was 15~s for CO$_2$ and 0.5~s for CO.
 
 \begingroup
 \linespread{1.26}\selectfont
+\begingroup
+\linespread{1.32}\selectfont
 Across the ten held-out heats, the spectrum--oxygen model predicted
 downstream gas flow with the probe off. Median estimated lead times
 ranged from 34.2 to 38.1~s across heats, with ten-heat MAEs of 1.385
@@ -1072,9 +1092,11 @@ Each fold trains on nine heats and scores predictions on the tenth using
 the matching rule in Section~\ref{sec:real-time-gas}. We matched 12,538 predictions to 11,228 distinct analyzer readings.
 Figure~\ref{fig:sens-heats} pairs the two errors for each heat. The
 largest CO error identifies a case for closer examination.
+\par\endgroup
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/q3_errors_across_heats.pdf}
+\includegraphics[width=.92\linewidth]{figures/q3_errors_across_heats.pdf}
 \caption{Probe-off error by held-out heat}
 \label{fig:sens-heats}
 \end{figure}
@@ -1091,7 +1113,7 @@ The shaded interval corresponds to predictions issued when the oxygen
 meter recorded between 600 and \(2{,}400\,\mathrm{m^3}\) (upper limit excluded).
 \begin{figure}[H]
 \centering
-\includegraphics[width=.94\linewidth]{figures/q3_heat1_co_arrival.pdf}
+\includegraphics[width=.90\linewidth]{figures/q3_heat1_co_arrival.pdf}
 \caption{Measured and predicted CO flow in Heat~1}
 \label{fig:heat1-co}
 \end{figure}
@@ -1133,6 +1155,8 @@ Baseline + correction using spectra & 1.385 & 4.559\\\bottomrule
 \end{tabular}
 \end{table}
 
+\begingroup
+\linespread{1.32}\selectfont
 Relative to the correction based on oxygen features alone, the fused
 predictor in Table~\ref{tab:sensitivity-ablation} lowered CO$_2$ MAE by
 10.18\% and raised CO MAE by 3.38\%. Over the main blow, we required at
@@ -1149,6 +1173,8 @@ training and held-out residual RMSE for oxygen-equivalent gas flow in
 panel (a), giving each heat equal weight. Panel (b) shows the fitted
 transport delay and pointwise 95\% intervals from 500 whole-heat bootstrap
 samples; the marker identifies \(q=4.74\,\mathrm{m^3/s}\).
+
+\par\endgroup
 
 \begin{figure}[H]\centering
 \includegraphics[width=.93\linewidth]{figures/mixing_delay_restyled.pdf}
@@ -1177,7 +1203,7 @@ of the ten heats must meet the same limit relative to their own reference
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.90\linewidth]{figures/probe_interval_decision.pdf}
+\includegraphics[width=.78\linewidth]{figures/probe_interval_decision.pdf}
 \caption{Prediction error by calibrated probe reading interval}
 \label{fig:sensitivity-probe}
 \end{figure}
