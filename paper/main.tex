@@ -355,7 +355,18 @@ the constraint that \(s_i\) cannot decrease. We bound the fitted values
 between zero and the total number of skipped slots and round to integers.
 Each original row retains its spectrum and meter readings;
 \(k_i-k_{i-1}-1\) records the number of empty slots before it.
-Across all heats, 13,589 observations occupy 15,417 grid slots.
+Figure~\ref{fig:q0-grid-example} compares the two assignments for
+records 192--195 of Heat~5, using record~192 as the time origin in both rows.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{figures/q0_half_second_gap.pdf}
+\caption{Record positions on the half-second grid}
+\label{fig:q0-grid-example}
+\end{figure}
+Records 193 and 194 are adjacent in the workbook. Row-based timing places
+them \(0.5\,\mathrm{s}\) apart; calibration places them \(2.0\,\mathrm{s}\)
+apart. The three open circles mark inferred empty slots between the two
+observations. Across all heats, 13,589 observations occupy 15,417 grid slots.
 Table~\ref{tab:q0-calibration} compares the main-blow duration and mean
 oxygen flow under the two time assignments. For each heat, the oxygen
 volume is the same in both calculations. Empty slots are reported as a
@@ -509,10 +520,27 @@ Here \(B_\ell\) are cubic B-spline basis functions on the wavelengths
 recorded for each heat, and \(\beta_{\ell k}\) are their coefficients.
 Each \(v_k\) describes a wavelength-dependent intensity pattern shared
 across frames. Its coefficient \(c_{sk}(t)\), called a score, gives the
-contribution of that pattern at time \(t\). Fitting the scores to intact
-channels therefore gives an estimate inside a damaged band.
+contribution of that pattern at time \(t\). Figure~\ref{fig:q1-band-recovery}
+illustrates the reconstruction for record~526 of Heat~1. Panel~(a) marks
+632 adjacent channels clipped artificially in this frame. Panel~(b)
+shows two of the 20 fitted modes, with the same band shaded. Both modes
+also vary outside the band, where intact readings help determine their
+scores for this frame.
 
-We scale each channel by its estimated noise standard deviation and fit the spectral
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/q1_band_recovery_redblue.pdf}
+\caption{Reconstruction of an artificially clipped spectral band}
+\label{fig:q1-band-recovery}
+\end{figure}
+In panel~(c), clipping flattens the measured peak near \(770\,\mathrm{nm}\).
+The reconstruction recovers the peak above the clipping threshold and
+closely follows the original spectrum on either side. Over the highlighted
+band (\(659.93\)--\(868.26\,\mathrm{nm}\)), the relative \(L^2\) error
+against the original readings is \(1.00\%\) for this frame.
+
+To fit the modes in Equation~\eqref{eq:spectral-surface}, we scale each
+channel by its estimated noise standard deviation and fit the spectral
 basis by iteratively reweighted singular value decomposition, increasing
 the rank from 4 to 10 and finally to 20. To obtain each continuous
 wavelength function \(v_k(\lambda)\) in Equation~\eqref{eq:spectral-surface},
@@ -1227,14 +1255,17 @@ only 234 of the original 553 issue times were matched under every shift.
 \subsection{Weaknesses}
 \begin{itemize}[topsep=2pt,itemsep=2pt,parsep=0pt]
 \item \textbf{Delay sensitivity to mixing.} The mixing-time bound affects the fitted transport delay. Raising it from 20 to 80~s shortened the delay by 8.82~s at \(4.74\,\mathrm{m^3/s}\). Mean held-out error rose, so we retained the 20~s bound under the preset rule.
-\item \textbf{Uneven spectral gains.} With the probe off, spectra raised mean main-blow CO MAE by 3.38\% over the oxygen-only residual model. The largest improvement in CO$_2$ prediction came at mid-blow. Since these ten heats shaped the model, we need new heats with recorded timestamps to test the frozen settings.
+\item \textbf{Uneven spectral gains.} With the probe off, the spectral residual model had 3.38\% higher mean main-blow CO MAE than the oxygen-only residual model. For CO$_2$, its largest improvement came at mid-blow. The benefit of the spectral correction thus varied by gas and stage.
 \end{itemize}
 
-\subsection{Further Discussion}
-\begin{itemize}[topsep=2pt,itemsep=2pt,parsep=0pt]
-\item \textbf{Model Improvements.} Synchronized upstream and downstream signals during changes at several lance flow rates could test the transport--mixing split. Changes already seen in spectra or predicted flow could guide probe timing. Comparing its MAE with the fixed 15~s schedule at the same reading budget would test whether adaptive timing improves accuracy.
-\item \textbf{Model Extensions.} For end-point control, CO$_2$ and CO forecasts could feed a carbon estimator calibrated on measured end-point values. With the delay refitted for an electric arc furnace, the approach could use real-time furnace signals to predict off-gas flow and delayed extractive readings to correct bias intermittently.
-\end{itemize}
+\subsection{Model Improvements}
+\begin{enumerate}[topsep=2pt,itemsep=2pt,parsep=0pt]
+\item \textbf{Separate transport delay from mixing time.} At several lance-flow levels, synchronized records of a distinct upstream change and the downstream response would provide two timing measurements. The response onset would help constrain the transit time, and the subsequent rise would help constrain the mixing time. After refitting, we would vary the mixing-time bound again and check both the shift in estimated delay and the prediction error on held-out heats.
+\item \textbf{Select the spectral correction by blowing stage.} The current predictor selects a correction weight for each gas. We would also allow this weight to vary by stage, using only information available when the forecast is issued. A weight of zero would retain the oxygen-based prediction. We would fix the weights using training heats, then compare stage-specific MAE on new, timestamped heats against both the current predictor and the oxygen-only residual model. The test is whether the change preserves the mid-blow CO$_2$ improvement while reducing CO error.
+\end{enumerate}
+
+\subsection{Model Extensions}
+Changes in incoming spectra or predicted gas flow could trigger a probe reading. Comparing this policy with the fixed 15~s schedule at the same reading budget would test whether choosing when to sample improves accuracy. For end-point control, the gas forecasts could feed a carbon estimator calibrated against measured end-point carbon content. Transfer to an electric arc furnace would require paired furnace spectra and downstream gas readings to recalibrate both the transport delay and the prediction model, followed by validation on separate heats.
 \par\endgroup
 
 \section{Conclusion}
