@@ -760,10 +760,22 @@ oxygen update rates using local medians and median absolute deviations,
 scale the rates by the heat's median and fit a delayed response with a
 nonnegative gain and first-order mixing.
 
-Let \(t\) denote detector time and \(t_s\) the corresponding source time.
-We model transport by the amount of oxygen delivered during transit,
-with effective volume \(V_e\), fixed delay \(\tau_0\) and flow offset
-\(q_0\). At constant lance flow \(q\), the integral gives the steady-flow delay \(\tau_{\mathrm{ss}}(q)\):
+Figure~\ref{fig:q2-sampling-path} shows the two observation points. The
+spectrometer records the flame at the converter mouth at source time
+\(t_s\). The probe draws gas from the off-gas duct into a separate sample
+line, and the analyzer records the corresponding gas flow at time \(t\).
+\begin{figure}[H]
+\centering
+\includegraphics[width=.83\linewidth]{figures/q2_flame_observation_gas_sampling.pdf}
+\caption{Flame observation and flue-gas sampling}
+\label{fig:q2-sampling-path}
+\end{figure}
+The interval \(t-t_s\) includes a fixed delay \(\tau_0\) and a transit
+time that varies with flow. Since gas velocity along the sampling path
+was unmeasured, we use lance flow \(q(u)\) plus a fitted offset \(q_0\)
+as its proxy. Integrating this rate over the flow-dependent interval
+gives the effective volume \(V_e\). For constant \(q\), the same relation
+yields the steady-flow delay \(\tau_{\mathrm{ss}}(q)\):
 \begin{equation}\label{eq:q2-transport}
  \int_{t_s}^{t-\tau_0}\!\bigl(q(u)+q_0\bigr)\,du=V_e,
  \qquad \tau_{\mathrm{ss}}(q)=\tau_0+\frac{V_e}{q+q_0}.
