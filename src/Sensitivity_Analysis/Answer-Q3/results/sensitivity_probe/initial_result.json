@@ -1,0 +1,9 @@
+{
+  "joint_prefix_seconds": 15.0,
+  "scored": 12538,
+  "off_exact_folds": 10,
+  "independent_cpu_checked_phase_gas_cells": 720,
+  "max_phase_mae_error": 2.1316282072803006e-14,
+  "hardware": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "precision": "float64"
+}

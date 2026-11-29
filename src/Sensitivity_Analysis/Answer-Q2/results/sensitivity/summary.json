@@ -1,0 +1,52 @@
+{
+  "adopted_ceiling_s": 20,
+  "baseline_mean": 0.5376897632080013,
+  "expanded_mean": 0.5398052581763346,
+  "relative_reduction": -0.003934415555378434,
+  "improved_heats": 7,
+  "params": {
+    "tau0": 16.030195404809028,
+    "V_eff": 97.96393869690749,
+    "q0": 0.0001953292654248768,
+    "T_lag": 19.99975325897462
+  },
+  "tau_474": 36.69684137445701,
+  "tau_474_interval_s": [
+    33.09704641350211,
+    50.63291139240506
+  ],
+  "half_response_s": 50.559613957809844,
+  "half_response_interval_s": [
+    46.844800151283295,
+    56.05703643820313
+  ],
+  "low_high_flows": [
+    2.35,
+    4.74
+  ],
+  "low_minus_high_s": 21.0166717857009,
+  "low_minus_high_interval_s": [
+    8.582458030343837,
+    51.49474818206302
+  ],
+  "delta_435_474_s": 1.8527885113434053,
+  "delta_435_474_interval_s": [
+    0.7565837334497303,
+    4.539502400698389
+  ],
+  "bootstrap_draws": 500,
+  "seed": 2026,
+  "unchanged_fold_parameters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "max_baseline_rmse_abs_difference": 4.862055202892179e-11
+}

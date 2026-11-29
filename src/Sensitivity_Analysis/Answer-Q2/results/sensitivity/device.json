@@ -1,0 +1,12 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.12.1+cu130",
+  "cuda": "13.0",
+  "device": "cuda:0",
+  "precision": "float64",
+  "small_sample_heats": 2,
+  "small_sample_candidates": 64,
+  "cpu_seconds": 0.0060933999993721955,
+  "gpu_seconds": 0.007951900000080059,
+  "max_abs_error": 1.9949319973733282e-17
+}

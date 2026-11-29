@@ -1,0 +1,26 @@
+{
+  "source_sha256": {
+    "1": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+    "2": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+    "3": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+    "4": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+    "5": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+    "6": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+    "7": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+    "8": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+    "9": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+    "10": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
+  },
+  "frozen_measured_counts": [
+    1414,
+    1225,
+    1337,
+    1348,
+    553,
+    1248,
+    1355,
+    1303,
+    1376,
+    1379
+  ]
+}
