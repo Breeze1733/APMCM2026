@@ -11,7 +11,7 @@ import numpy as np
 sys.dont_write_bytecode = True
 PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parents[1]
-CACHE = ROOT / ".cache/q0-hyx"
+CACHE = ROOT / ".cache/q0"
 from timebase_q0 import list_attachments, prepare_segments, read_for_preprocessing
 from features_q0 import BlindQueryInput, FullQueryInput
 

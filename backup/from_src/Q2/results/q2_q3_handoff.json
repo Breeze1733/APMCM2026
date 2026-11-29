@@ -1,0 +1,166 @@
+{
+  "schema_version": 2,
+  "model": "fused_half_second_open_bound_D1_plug",
+  "offline_only_warning": "Calibrated Q0 half-second ticks and spline reconstructions are for offline training/alignment only; real-time Q3 inference must use causal receipt-time features.",
+  "global_D1_plug": {
+    "tau0": 16.030195404809028,
+    "V_eff": 97.96393869690749,
+    "q0": 0.0001953292654248768,
+    "T_lag": 19.99975325897462
+  },
+  "online_causal_feature_names": [
+    "t_receipt_s",
+    "cum_o2_m3",
+    "co2_m3_s",
+    "co_m3_s",
+    "q_o2_backward_6s_m3_s",
+    "conditional_tau_ss_s"
+  ],
+  "causal_prefix_verification": {
+    "checked_cutoffs": 250,
+    "bit_mismatches": 0,
+    "passed": true
+  },
+  "heats": [
+    {
+      "att": 1,
+      "heat_no": "6B03205",
+      "time_source": "ticks",
+      "n_rows": 1479,
+      "duration_s": 764.0,
+      "end_cum_o2_m3": 3393.5,
+      "fold_D1_plug": {
+        "tau0": 16.030195404809028,
+        "V_eff": 97.96393869690749,
+        "q0": 0.0001953292654248768,
+        "T_lag": 19.99975325897462
+      }
+    },
+    {
+      "att": 2,
+      "heat_no": "6B03206",
+      "time_source": "ticks",
+      "n_rows": 1311,
+      "duration_s": 740.5,
+      "end_cum_o2_m3": 3321.13,
+      "fold_D1_plug": {
+        "tau0": 16.0,
+        "V_eff": 100.0,
+        "q0": 0.0,
+        "T_lag": 20.0
+      }
+    },
+    {
+      "att": 3,
+      "heat_no": "6B03270",
+      "time_source": "ticks",
+      "n_rows": 1413,
+      "duration_s": 750.5,
+      "end_cum_o2_m3": 3331.19,
+      "fold_D1_plug": {
+        "tau0": 0.0,
+        "V_eff": 180.0,
+        "q0": 0.00025,
+        "T_lag": 20.0
+      }
+    },
+    {
+      "att": 4,
+      "heat_no": "6B03271",
+      "time_source": "ticks",
+      "n_rows": 1420,
+      "duration_s": 770.5,
+      "end_cum_o2_m3": 3427.18,
+      "fold_D1_plug": {
+        "tau0": 16.04297885744587,
+        "V_eff": 97.88502485032737,
+        "q0": 0.0002763415835028097,
+        "T_lag": 19.999906560548396
+      }
+    },
+    {
+      "att": 5,
+      "heat_no": "6C02057",
+      "time_source": "ticks",
+      "n_rows": 752,
+      "duration_s": 763.5,
+      "end_cum_o2_m3": 3393.75,
+      "fold_D1_plug": {
+        "tau0": 7.213842449642352e-05,
+        "V_eff": 160.8915953622793,
+        "q0": 1.5118635335462408e-05,
+        "T_lag": 19.999659107832457
+      }
+    },
+    {
+      "att": 6,
+      "heat_no": "6C02058",
+      "time_source": "ticks",
+      "n_rows": 1343,
+      "duration_s": 752.0,
+      "end_cum_o2_m3": 3340.44,
+      "fold_D1_plug": {
+        "tau0": 19.140094560640854,
+        "V_eff": 79.16537164499425,
+        "q0": 0.00043460360140990797,
+        "T_lag": 19.998138725478512
+      }
+    },
+    {
+      "att": 7,
+      "heat_no": "6C02059",
+      "time_source": "ticks",
+      "n_rows": 1435,
+      "duration_s": 768.0,
+      "end_cum_o2_m3": 3405.98,
+      "fold_D1_plug": {
+        "tau0": 15.82232070865509,
+        "V_eff": 99.7469227042395,
+        "q0": 0.0001751014056761806,
+        "T_lag": 19.99982606216945
+      }
+    },
+    {
+      "att": 8,
+      "heat_no": "6C02060",
+      "time_source": "ticks",
+      "n_rows": 1373,
+      "duration_s": 746.5,
+      "end_cum_o2_m3": 3306.63,
+      "fold_D1_plug": {
+        "tau0": 5.9085096457168934e-05,
+        "V_eff": 164.6710228570332,
+        "q0": 7.533109902963657e-05,
+        "T_lag": 19.999640764345685
+      }
+    },
+    {
+      "att": 9,
+      "heat_no": "6C02107",
+      "time_source": "ticks",
+      "n_rows": 1459,
+      "duration_s": 767.5,
+      "end_cum_o2_m3": 3406.13,
+      "fold_D1_plug": {
+        "tau0": 16.0,
+        "V_eff": 100.0,
+        "q0": 0.0,
+        "T_lag": 20.0
+      }
+    },
+    {
+      "att": 10,
+      "heat_no": "6C02108",
+      "time_source": "ticks",
+      "n_rows": 1461,
+      "duration_s": 785.5,
+      "end_cum_o2_m3": 3489.32,
+      "fold_D1_plug": {
+        "tau0": 2.823347192085369,
+        "V_eff": 159.93717235982396,
+        "q0": 0.0007307085929500556,
+        "T_lag": 19.99997100961388
+      }
+    }
+  ]
+}

@@ -29,7 +29,7 @@ from templates_q0 import DENSE, build
 
 PACKAGE = Path(__file__).resolve().parents[1]
 RESULTS = PACKAGE / "results"
-CACHE = PACKAGE.parents[1] / ".cache" / "q0-hyx"
+CACHE = PACKAGE.parents[1] / ".cache" / "q0"
 FIGURES = PACKAGE / "figures"
 NAMES = (
     "fig_q0_01_all10_missingness_and_templates.pdf",

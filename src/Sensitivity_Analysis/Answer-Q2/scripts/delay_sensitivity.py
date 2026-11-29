@@ -4,26 +4,22 @@ import json
 import sys
 from dataclasses import asdict
 from pathlib import Path
-from time import perf_counter
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import torch
 from scipy.optimize import minimize
 from threadpoolctl import threadpool_limits
 
-ROOT = Path(__file__).resolve().parents[3]
-Q2 = ROOT / "Answer-Q2"
-OUT = Q2 / "scratch/sensitivity/run"
+SRC = Path(__file__).resolve().parents[3]
+Q2 = SRC / "Q2"
+OUT = SRC.parent / ".cache/sensitivity/delay"
 sys.path.insert(0, str(Q2 / "scripts"))
-sys.path.insert(0, str(ROOT / "Answer-Q0"))
 import delay_q2 as d
 from data_io_q2 import load_grid_segments
 from reconstruct_q2 import fit_segment_r1
-from src.Q1.scripts import data_io as raw
 
 FIXED_T = [0, 5, 10, 15, 20, 30, 40, 60, 80]
 ORIGINAL_T = [0, 4, 12, 20]
@@ -36,56 +32,17 @@ def write_json(name, obj):
 
 
 def load_heats():
-    raw.DATA_DIR = ROOT / "2026 APMCM Problem B/Data"
-    ticks = ROOT / "Answer-Q0/src/Q0/results/q0_half_second_row_mapping.csv"
+    ticks = SRC / "Q0/results/q0_half_second_row_mapping.csv"
     segments = [s for s in load_grid_segments(ticks) if s.segment_id == 0]
     assert len(segments) == 10 and all(s.time_source == "ticks" for s in segments)
     fits = {(s.att, 0): fit_segment_r1(s, refine_gas=True) for s in segments}
     return d.build_heat_series(segments, fits)
 
 
-def tensor(x):
-    return torch.as_tensor(x, device="cuda", dtype=torch.float64)
-
-
-def gpu_bank(heats, params):
-    """Evaluate transport, mixing recurrence and residual projection in FP64 on CUDA."""
-    result = np.empty((len(heats), len(params), 3))
-    for hi, heat in enumerate(heats):
-        t, v, q, proj, inverse, y = map(tensor, (heat.t, heat.v, heat.q_norm, heat.Pm, heat.H, heat.y_res))
-        mask = torch.as_tensor(heat.mask, device="cuda")
-        for first in range(0, len(params), 256):
-            p = tensor(params[first:first + 256])
-            tau, volume, q0, mix = p.T[:, :, None]
-            shift = t[None, :] - tau
-            index = (shift / heat.dt).clamp(0, len(t)-1)
-            left = index.long().clamp(max=len(t)-2)
-            frac = index - left
-            integral = v + q0 * (t - t[0])
-            target = v[left] + frac * (v[left+1]-v[left]) + q0 * shift - volume
-            right = torch.searchsorted(integral.contiguous(), target.contiguous(), right=True).clamp(1, len(t)-1)
-            lo = integral.gather(1, right-1)
-            span = integral.gather(1, right)-lo
-            source_idx = (right-1) + torch.where(span > 0, (target-lo)/span, 0.0)
-            valid = (shift >= 0) & ((volume == 0) | (target >= integral[:, :1]))
-            source_idx = torch.where(valid, torch.where(volume == 0, index, source_idx), 0.0).clamp(0, len(t)-1)
-            l = source_idx.long().clamp(max=len(t)-2)
-            qs = q[l] + (source_idx-l)*(q[l+1]-q[l])
-            # Doubling scan of qf[j] = (1-a) qs[j] + a qf[j-1], qf[0]=qs[0].
-            a = torch.where(mix > 0, torch.exp(-heat.dt/mix), 0.0)
-            qf = (1-a)*qs
-            qf[:, 0] = qs[:, 0]
-            stride, power = 1, a
-            while stride < len(t):
-                qf[:, stride:] = qf[:, stride:] + power*qf[:, :-stride]
-                stride *= 2
-                power = power.square()
-            x = qf[:, mask]
-            residual = x - (x @ inverse.T) @ proj.T
-            stats = torch.stack((residual.square().mean(1), (residual*y).mean(1), y.square().mean().expand(len(p))), 1)
-            stats[~valid[:, mask].all(1)] = float("nan")
-            result[hi, first:first+len(p)] = stats.cpu().numpy()
-    return result
+def stat_bank(heats, family, params):
+    """Use the production FP64 transport, mixing, and residual projection."""
+    grid = [native(family, p) for p in params]
+    return np.stack(d._precompute_bank(heats, family, grid), axis=-1)
 
 
 def native(family, params):
@@ -165,28 +122,13 @@ def run():
     heats = load_heats()
     original_grids = d._build_grids()
     print("Calibrated workbook reconstruction complete", flush=True)
-    sample = [d.Plug(0,0,0,0), d.Plug(16,100,0,20), d.Plug(8,160,1.5,5), d.Plug(80,360,3,80)] * 16
-    sample_params = np.array([row("D1_plug", p) for p in sample])
-    gpu_bank(heats[:1], sample_params[:3])
-    start = perf_counter()
-    expected = np.array([[d._sufficient_stats(h,"D1_plug",p) for p in sample] for h in heats[:2]])
-    cpu_s = perf_counter()-start
-    start = perf_counter()
-    actual = gpu_bank(heats[:2],sample_params)
-    gpu_s = perf_counter()-start
-    np.testing.assert_allclose(actual,expected,atol=1e-11,rtol=1e-9,equal_nan=True)
-    device = dict(gpu=torch.cuda.get_device_name(0), torch=torch.__version__, cuda=torch.version.cuda,
-                  device="cuda:0", precision="float64", small_sample_heats=2,small_sample_candidates=len(sample),
-                  cpu_seconds=cpu_s, gpu_seconds=gpu_s, max_abs_error=float(np.nanmax(abs(actual-expected))))
-    write_json("device.json",device)
-    print(device, flush=True)
     grids, banks = {}, {}
     for fam in FAMILIES:
         original = np.array([row(fam,p) for p in original_grids[fam]])
         new = [list(p[:3])+[m] for p in original if p[3]==0 for m in FIXED_T if m not in ORIGINAL_T]
         grids[fam] = np.vstack((original,new))
         # The original parameter ordering is retained in argmin tie breaks.
-        stats = gpu_bank(heats, grids[fam][:len(original)])
+        stats = stat_bank(heats, fam, grids[fam][:len(original)])
         banks[fam] = d._stats_to_mse_gain_r(*np.moveaxis(stats,2,0))[0]
     baselines, old_chosen = [], {}
     reference = pd.read_csv(Q2 / "results/delay_models_loho.csv").set_index(["att","model"])
@@ -212,7 +154,7 @@ def run():
     print("Baseline passed",avg.to_dict(),flush=True)
     for fam in FAMILIES:
         start=banks[fam].shape[1]
-        stats=gpu_bank(heats,grids[fam][start:])
+        stats=stat_bank(heats, fam, grids[fam][start:])
         banks[fam]=np.hstack((banks[fam],d._stats_to_mse_gain_r(*np.moveaxis(stats,2,0))[0]))
     free_rows, profile, starts = [], [], []
     for held in [h.att for h in heats]+[0]:

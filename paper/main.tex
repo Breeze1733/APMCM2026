@@ -717,7 +717,7 @@ Target & \multicolumn{1}{r}{Oxygen-curve MAE} & \multicolumn{1}{r}{Oxygen-curve 
 CO$_2$ flow & \(1.53\,\mathrm{m^3/s}\) & 0.849 & $-0.029$\\
 CO flow & \(3.92\,\mathrm{m^3/s}\) & 0.912 & 0.725\\
 Cumulative CO$_2$ & \(367.89\,\mathrm{m^3}\) & 0.972 & 0.966\\
-Cumulative CO & \(934.48\,\mathrm{m^3}\) & 0.962 & 0.823\\
+Cumulative CO & \(934.48\,\mathrm{m^3}\) & 0.961 & 0.823\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -744,7 +744,7 @@ calculate the gas volume emitted per unit of oxygen delivered while \(q(t)>0\):
 At nearly steady lance flow, cumulative CO$_2$ rises steeply early in
 the blow and more slowly after its flow peak. CO accumulates fastest
 later, when its flow is high. Integrating the predicted CO flow gives
-a held-out \(R^2\) of 0.962 for cumulative CO, compared with 0.823 for
+a held-out \(R^2\) of 0.961 for cumulative CO, compared with 0.823 for
 the linear fit.
 
 \subsection{Flue-Gas Delay at Different Lance Flow Rates}
@@ -1284,32 +1284,125 @@ DOI: 10.1016/j.compchemeng.2008.12.012.
 
 \section{Appendices}
 
-\subsection*{Appendix 1}
+\subsection*{Appendix A\quad Supporting Materials Directory and Reproducibility Map}
 
-\subsection*{Appendix 2}
+\begingroup\linespread{1.05}\selectfont
 
-本部分是附录部分，美赛对于附录不是特别看重，今年还限制了论文的页数（从第二页开始编号，不能超过25页）。
+Extract \path{src/} as a directory. For a full rerun, place the ten official
+workbooks in a sibling \path{Data/} directory, using the updated Attachment~1.
+The supporting archive excludes the raw competition data. The AI Tool Use
+Report is provided separately. The commands and environment are in
+\path{src/README.md} and \path{src/requirements.txt}.
 
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,frame=none,aboveskip=2pt,belowskip=3pt]
+src/
+  README.md and requirements.txt
+  Q0/  Q1/  Q2/  Q3/       scripts and results
+  Sensitivity_Analysis/
+    Answer-Q2/             mixing-time scripts and results
+    Answer-Q3/             CPU ablation, probe, and arrival-time replay
+\end{lstlisting}
 
-一般新起一页列出附录。
+Start with Q0 for a full rerun or use the frozen Q3 predictions to regenerate
+the prediction scores and the arrival-shift comparison. In the map below,
+paths are relative to the stage directory under \path{src/}. \textbf{Mixing}
+uses \path{Sensitivity_Analysis/Answer-Q2/}, and \textbf{Replay} uses
+\path{Sensitivity_Analysis/Answer-Q3/}. The listed files provide the numerical inputs and results for the cited
+figures and tables. Figure~\ref{fig:q3-workflow} illustrates the Q3 pipeline.
 
+\begingroup
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.172\linewidth}
+    >{\raggedright\arraybackslash}p{.265\linewidth}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{.095\linewidth}@{}}
+\toprule
+Paper location & Entry point & Output file & Stage \\
+\midrule
+\mbox{\S5}, Table~\ref{tab:q0-calibration}, Figs.~\ref{fig:q0-sampling-overview}--\ref{fig:q0-flow-comparison}
+ & \path{scripts/report_half_second.py}
+ & \path{results/q0_half_second_calibration_summary.csv}\newline
+   \path{results/q0_half_second_row_mapping.csv}
+ & Q0 \\
+\addlinespace[2pt]
+\mbox{\S6}, Tables~\ref{tab:q1-repair-counts}--\ref{tab:q1-recovery}, Figs.~\ref{fig:q1-spike-line}--\ref{fig:q1-surfaces}
+ & \path{scripts/run_q1.py}\newline \path{scripts/plotting.py}
+ & \path{results/q1_validation_metrics.json}\newline
+   \path{results/q1_summary_table.csv}
+ & Q1 \\
+\addlinespace[2pt]
+\mbox{\S7}, Tables~\ref{tab:q2-oxygen-relations}--\ref{tab:q2-flow-delay}, Figs.~\ref{fig:q2-six}--\ref{fig:q2-peak-dose}
+ & \path{scripts/run_q2.py}
+ & \path{results/curves.csv}\newline
+   \path{results/oxygen_relations_cross_heat.csv}\newline
+   \path{results/oxygen_relations_peak_increment.csv}\newline
+   \path{results/delay_table.csv}\newline
+   \path{figures/fig_q2_01_all10_6curves_2x3.pdf}
+ & Q2 \\
+\addlinespace[2pt]
+\mbox{\S8--9}, Table~\ref{tab:q3-cadence}, Figs.~\ref{fig:q3-workflow}--\ref{fig:sens-heats}
+ & \path{scripts/run_q3.py}
+ & \path{results/q3_cadence.csv}\newline
+   \path{results/q3_final_by_heat.csv}
+ & Q3 \\
+\addlinespace[2pt]
+\mbox{\S9.1, 9.4}, Fig.~\ref{fig:heat1-co}, Table~\ref{tab:sens-shift}
+ & \path{scripts/arrival_shift.py}
+ & \path{results/arrival_shift/summary.csv}\newline
+   \path{results/arrival_shift/by_heat.csv}
+ & Replay \\
+\addlinespace[2pt]
+\mbox{\S9.1}, Table~\ref{tab:sensitivity-ablation}
+ & \path{scripts/sensitivity_ablation/run_ablation.py}
+ & \path{results/sensitivity_ablation/summary.csv}
+ & Replay \\
+\addlinespace[2pt]
+\mbox{\S9.2}, Fig.~\ref{fig:sensitivity-delay}
+ & \path{scripts/delay_sensitivity.py}
+ & \path{results/sensitivity/profiles_mean.csv}\newline
+   \path{results/sensitivity/delay_band.csv}
+ & Mixing \\
+\addlinespace[2pt]
+\mbox{\S9.3}, Table~\ref{tab:sensitivity-probe}
+ & \path{scripts/sensitivity_oof/build.py}\newline
+   \path{scripts/sensitivity_probe/run_probe.py}\newline
+   \path{scripts/sensitivity_probe/cpu_replay.py}
+ & \path{results/sensitivity_probe/expanded_table.csv}
+ & Replay \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\endgroup
 
-在不超过页数限制的条件下，附录中可以包括下面内容：
+\clearpage
+\subsection*{Appendix B\quad Core Algorithm Implementations}
 
+\begingroup\linespread{1.05}\selectfont
+\lstset{basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true,
+        showstringspaces=false,breakatwhitespace=false}
+\noindent Given calibrated segment times, \texttt{assign\_ticks} returns the ordered
+integer ticks that minimize the displacement in Eq.~\eqref{eq:grid-assignment}.
+\lstinputlisting[language=Python,firstline=12,lastline=30,breaklines=true]{../src/Q0/scripts/half_second_grid.py}
 
-你们写的代码；
+\noindent Given the nodal spectral model, \texttt{certify\_temporal\_surface} stores
+slope-limited Hermite coefficients satisfying the control-point condition
+in Eq.~\eqref{eq:bezier-controls}.
+\lstinputlisting[language=Python,firstline=232,lastline=265,breaklines=true]{../src/Q1/scripts/reconstruct.py}
 
+\clearpage
+\noindent Given oxygen readings and update times, \texttt{fit\_oxygen\_intervals}
+returns the nonnegative flow fit to the observed increments in
+Eq.~\eqref{eq:q2-oxygen-fit}.
+\lstinputlisting[language=Python,firstline=98,lastline=107,breaklines=true]{../src/Q2/scripts/reconstruct_q2.py}
 
-某一问题的详细证明或求解过程；
-
-
-自己在网上找到的数据；
-
-
-比较大的流程图；
-
-
-较繁杂的图表或计算结果。
-
+\noindent Given soft predictions, probe readings, and their source indices,
+\texttt{observer\_column} returns one gas channel corrected by the delayed
+bias update in Eq.~\eqref{eq:q3-feedback}.
+\lstinputlisting[language=Python,firstline=102,lastline=130,breaklines=true]{../src/Q3/scripts/common_q3.py}
+\endgroup
 
 \end{document}

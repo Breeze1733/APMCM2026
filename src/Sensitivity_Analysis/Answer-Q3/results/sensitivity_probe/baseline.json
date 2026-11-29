@@ -1,9 +1,9 @@
 {
-  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
-  "torch": "2.12.1+cu130",
-  "cuda": "13.0",
+  "architecture": "AMD64",
+  "threads": 4,
+  "precision": "float64",
   "old_table_rows": 12,
   "old_heat_gas_period_cells": 120,
-  "max_frame_error": 7.105427357601002e-15,
-  "max_mae_error": 8.881784197001252e-16
+  "max_frame_error": 0.0,
+  "max_mae_error": 2.220446049250313e-16
 }

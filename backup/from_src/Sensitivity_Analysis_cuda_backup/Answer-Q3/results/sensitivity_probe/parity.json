@@ -1,0 +1,16 @@
+{
+  "heat": 1,
+  "period": 5,
+  "rows": 1479,
+  "columns": 16,
+  "cpu_seconds": 0.00011340000037307618,
+  "gpu_seconds": 0.001596600000084436,
+  "max_frame_error": 0.0,
+  "five_period_phase_averaged_loss_max_error": 0.0,
+  "gpu_timing": "warm; resident inputs, includes parameters upload and results download",
+  "rule_tests": [
+    "regular half-second grid",
+    "gaps and segment restart",
+    "non-contiguous joint set and off exclusion"
+  ]
+}

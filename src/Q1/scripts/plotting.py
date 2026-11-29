@@ -1,6 +1,6 @@
 """Generate publication-grade Q1 3D spectral surfaces and diagnostic figures.
 
-Outputs (all 300 DPI under paper/figures/q1-hyx/):
+Outputs (all under src/Q1/figures/):
   - q1_3d_att01_6B03205.pdf .. q1_3d_att10_6C02108.pdf (10 continuous 3D surfaces)
   - q1_3d_all10_overview.pdf (2x5 comparative overview sheet)
   - q1_diag_pre_post_anomalies.pdf (hot pixel, cosmic spark, broadband saturation + true 3-prior spectra, duplicate edges)
@@ -25,8 +25,8 @@ from scipy.interpolate import BSpline
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[3]
-RAW_DIR = ROOT / ".cache" / "q1-hyx" / "raw"
-MODEL_DIR = ROOT / ".cache" / "q1-hyx" / "models"
+RAW_DIR = ROOT / ".cache" / "q1" / "raw"
+MODEL_DIR = ROOT / ".cache" / "q1" / "models"
 DOC_DIR = PKG_ROOT / "results"
 FIG_DIR = PKG_ROOT / "figures"
 

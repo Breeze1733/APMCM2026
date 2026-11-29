@@ -3,34 +3,32 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-WORK = ROOT/'Answer-Q3/scratch/ablation'
+SRC = Path(__file__).resolve().parents[4]
+ROOT = SRC.parent
+WORK = ROOT/'.cache/sensitivity/ablation'
 RESULTS = WORK/'rerun_results'
 CACHE = WORK/'cache'
-sys.path[:0] = [str(ROOT/'Answer-Q3/scripts'), str(ROOT/'Answer-Q2/scripts'),
-                str(ROOT/'Answer-Q1/src/Q1/scripts')]
+sys.path[:0] = [str(SRC/'Q3/scripts'), str(SRC/'Q2/scripts'), str(SRC/'Q1/scripts')]
 import common_q3 as c
 import data_bridge_q3 as bridge
 import fusion_q3 as b
 import numpy as np
-from data_io import read_xlsb_measurements
+from data_io import list_attachments, read_xlsb_measurements
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'sensitivity_oof'))
 from hgb_bins import enable
 enable()
 
 
-def upstream(path):
-    group, name = path.split('/')[1], Path(path).name
-    dirs = {'Q0': 'Answer-Q0/src/Q0', 'Q1': 'Answer-Q1/src/Q1', 'Q2': 'Answer-Q2'}
-    return (ROOT / dirs[group] / 'results' / name).read_bytes()
-
-
 def load_raw():
     out = {}
+    sources = list_attachments()
+    q1 = json.loads(bridge.upstream("src/Q1/results/q1_q3_handoff.json"))
+    expected = {row["att_idx"]: row["source_sha256"] for row in q1["targets"]}
     for i in c.IDS:
-        source, = (ROOT/'2026 APMCM Problem B/Data').glob(f'Attachment {i}. *.xlsb')
+        source = sources[i]
         number, heat, z, provenance = read_xlsb_measurements(source)
-        assert number == i
+        if number != i or provenance["source_sha256"] != expected[i]:
+            raise ValueError(f"Workbook {source.name} does not match the Q1 data contract.")
         out[i] = dict(wl=z['wavelengths'],frames=z['intensity'],oxygen=z['cum_o2'],
                       gas=np.column_stack((z['co2'],z['co'])),sequence=z['sequence'],
                       group=heat[:2],source_sha256=provenance['source_sha256'])
@@ -40,7 +38,6 @@ def load_raw():
 def prepare():
     CACHE.mkdir(parents=True,exist_ok=True)
     RESULTS.mkdir(parents=True,exist_ok=True)
-    bridge.upstream = upstream
     raw = load_raw()
     targets = c.build_fold_inner_targets(raw,bridge.OfflineAlignment(raw),bridge.load_contracts())
     counts = c.self_test_targets(targets)

@@ -15,7 +15,8 @@
           "n_empty": 50,
           "n_grid_ticks": 1529,
           "duration_s": 764.0,
-          "n_gaps_ge_2s": 0,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 1.0
         }
       ],
@@ -61,7 +62,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.4180537999927765,
+      "preparation_seconds": 0.4462122000004456,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 588.588507098032,
@@ -1327,7 +1328,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 4.746531600001617,
+        "runtime_s": 4.5742269000002125,
         "artifact": {
           "filename": "att01_6B03205_routeB.npz",
           "bytes": 52693866,
@@ -2118,7 +2119,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 1.7676210000063293,
+        "runtime_s": 1.7747256999973615,
         "artifact": {
           "filename": "att01_6B03205_routeA.npz",
           "bytes": 75862517,
@@ -2140,7 +2141,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 21.54380400000082,
+      "heat_elapsed_s": 19.211782600003062,
       "q3": {
         "group": {
           "train_ids": [
@@ -2191,8 +2192,8 @@
           }
         }
       },
-      "q3_seconds": 4.923254900000757,
-      "peak_rss_mib": 605.8203125
+      "q3_seconds": 3.7364911000004213,
+      "peak_rss_mib": 606.34375
     },
     {
       "att_idx": 2,
@@ -2208,7 +2209,8 @@
           "n_empty": 171,
           "n_grid_ticks": 1482,
           "duration_s": 740.5,
-          "n_gaps_ge_2s": 8,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -2254,7 +2256,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.5100971000065329,
+      "preparation_seconds": 0.3271893999990425,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 588.5636405623192,
@@ -3595,7 +3597,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 2.9870426999987103,
+        "runtime_s": 2.7036663999970187,
         "artifact": {
           "filename": "att02_6B03206_routeB.npz",
           "bytes": 46802657,
@@ -4447,7 +4449,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 1.5712634999945294,
+        "runtime_s": 1.6775959999977204,
         "artifact": {
           "filename": "att02_6B03206_routeA.npz",
           "bytes": 67252134,
@@ -4469,7 +4471,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 15.04391810001107,
+      "heat_elapsed_s": 14.969826399999874,
       "q3": {
         "group": {
           "train_ids": [
@@ -4524,8 +4526,8 @@
           }
         }
       },
-      "q3_seconds": 1.247320700000273,
-      "peak_rss_mib": 589.62109375
+      "q3_seconds": 1.6455827999998291,
+      "peak_rss_mib": 580.703125
     },
     {
       "att_idx": 3,
@@ -4541,7 +4543,8 @@
           "n_empty": 89,
           "n_grid_ticks": 1502,
           "duration_s": 750.5,
-          "n_gaps_ge_2s": 6,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -4587,7 +4590,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.5290315999882296,
+      "preparation_seconds": 0.3659454000007827,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 588.4214966366808,
@@ -5853,7 +5856,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 3.2979449999984354,
+        "runtime_s": 2.838925100000779,
         "artifact": {
           "filename": "att03_6B03270_routeB.npz",
           "bytes": 50359815,
@@ -6664,7 +6667,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 1.6420263000036357,
+        "runtime_s": 1.32162039999821,
         "artifact": {
           "filename": "att03_6B03270_routeA.npz",
           "bytes": 72479858,
@@ -6686,7 +6689,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 15.436075899997377,
+      "heat_elapsed_s": 15.121161799997935,
       "q3": {
         "group": {
           "train_ids": [
@@ -6737,8 +6740,8 @@
           }
         }
       },
-      "q3_seconds": 0.6736808000132442,
-      "peak_rss_mib": 609.4140625
+      "q3_seconds": 0.7094314999994822,
+      "peak_rss_mib": 607.97265625
     },
     {
       "att_idx": 4,
@@ -6754,7 +6757,8 @@
           "n_empty": 122,
           "n_grid_ticks": 1542,
           "duration_s": 770.5,
-          "n_gaps_ge_2s": 4,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -6800,7 +6804,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.32940709999820683,
+      "preparation_seconds": 0.3485818000008294,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 588.6582674739221,
@@ -8141,7 +8145,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 3.538703699974576,
+        "runtime_s": 2.6720564999995986,
         "artifact": {
           "filename": "att04_6B03271_routeB.npz",
           "bytes": 50657393,
@@ -8942,7 +8946,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 1.436233300002641,
+        "runtime_s": 1.6696387000010873,
         "artifact": {
           "filename": "att04_6B03271_routeA.npz",
           "bytes": 72838662,
@@ -8964,7 +8968,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 15.19509310000285,
+      "heat_elapsed_s": 14.510327400003007,
       "q3": {
         "group": {
           "train_ids": [
@@ -9019,8 +9023,8 @@
           }
         }
       },
-      "q3_seconds": 0.8682644000073196,
-      "peak_rss_mib": 618.81640625
+      "q3_seconds": 0.8799696999994921,
+      "peak_rss_mib": 611.41015625
     },
     {
       "att_idx": 5,
@@ -9037,7 +9041,8 @@
           "n_empty": 776,
           "n_grid_ticks": 1528,
           "duration_s": 763.5,
-          "n_gaps_ge_2s": 117,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 35,
           "max_bracket_s": 10.0
         },
         {
@@ -9046,7 +9051,8 @@
           "n_empty": 44,
           "n_grid_ticks": 67,
           "duration_s": 33.0,
-          "n_gaps_ge_2s": 9,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 2,
           "max_bracket_s": 3.0
         }
       ],
@@ -9217,7 +9223,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.24194930000521708,
+      "preparation_seconds": 0.2399583000005805,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6247164174499,
@@ -10835,7 +10841,7 @@
             }
           }
         },
-        "runtime_s": 1.7059917000005953,
+        "runtime_s": 1.5827602000026673,
         "artifact": {
           "filename": "att05_6C02057_routeB.npz",
           "bytes": 27849240,
@@ -12026,7 +12032,7 @@
             }
           }
         },
-        "runtime_s": 0.8803725000034319,
+        "runtime_s": 0.9335909000001266,
         "artifact": {
           "filename": "att05_6C02057_routeA.npz",
           "bytes": 39781979,
@@ -12048,7 +12054,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 14.927237000010791,
+      "heat_elapsed_s": 15.476095000001806,
       "q3": {
         "group": {
           "train_ids": [
@@ -12105,8 +12111,8 @@
           }
         }
       },
-      "q3_seconds": 0.7528620000084629,
-      "peak_rss_mib": 602.68359375
+      "q3_seconds": 0.9550803999991331,
+      "peak_rss_mib": 589.51953125
     },
     {
       "att_idx": 6,
@@ -12122,7 +12128,8 @@
           "n_empty": 162,
           "n_grid_ticks": 1505,
           "duration_s": 752.0,
-          "n_gaps_ge_2s": 10,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 1,
           "max_bracket_s": 3.0
         }
       ],
@@ -12176,7 +12183,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.38439269999798853,
+      "preparation_seconds": 0.4430248999997275,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6126338098732,
@@ -14656,7 +14663,7 @@
             }
           }
         },
-        "runtime_s": 3.13305199999013,
+        "runtime_s": 3.1906643000002077,
         "artifact": {
           "filename": "att06_6C02058_routeB.npz",
           "bytes": 47934328,
@@ -16747,7 +16754,7 @@
             }
           }
         },
-        "runtime_s": 1.6009683000011137,
+        "runtime_s": 1.348623600002611,
         "artifact": {
           "filename": "att06_6C02058_routeA.npz",
           "bytes": 68892221,
@@ -16769,7 +16776,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 20.76670410000952,
+      "heat_elapsed_s": 18.75607740000123,
       "q3": {
         "group": {
           "train_ids": [
@@ -16826,8 +16833,8 @@
           }
         }
       },
-      "q3_seconds": 0.5816696999972919,
-      "peak_rss_mib": 747.046875
+      "q3_seconds": 0.5598649000021396,
+      "peak_rss_mib": 752.328125
     },
     {
       "att_idx": 7,
@@ -16844,7 +16851,8 @@
           "n_empty": 102,
           "n_grid_ticks": 1537,
           "duration_s": 768.0,
-          "n_gaps_ge_2s": 3,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         },
         {
@@ -16853,7 +16861,8 @@
           "n_empty": 3,
           "n_grid_ticks": 123,
           "duration_s": 61.0,
-          "n_gaps_ge_2s": 0,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 1.0
         }
       ],
@@ -16918,7 +16927,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.5334816999966279,
+      "preparation_seconds": 0.4200100000016391,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6865523414135,
@@ -18399,7 +18408,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 4.795996799992281,
+        "runtime_s": 3.051156200002879,
         "artifact": {
           "filename": "att07_6C02059_routeB.npz",
           "bytes": 55433225,
@@ -19411,7 +19420,7 @@
           },
           "wide_clip_regional": {}
         },
-        "runtime_s": 1.8581887000036659,
+        "runtime_s": 1.6264012999999977,
         "artifact": {
           "filename": "att07_6C02059_routeA.npz",
           "bytes": 79758604,
@@ -19433,7 +19442,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 22.475884199986467,
+      "heat_elapsed_s": 18.794939300005353,
       "q3": {
         "group": {
           "train_ids": [
@@ -19490,8 +19499,8 @@
           }
         }
       },
-      "q3_seconds": 0.519131599998218,
-      "peak_rss_mib": 821.515625
+      "q3_seconds": 0.5204483000015898,
+      "peak_rss_mib": 797.55859375
     },
     {
       "att_idx": 8,
@@ -19507,7 +19516,8 @@
           "n_empty": 121,
           "n_grid_ticks": 1494,
           "duration_s": 746.5,
-          "n_gaps_ge_2s": 3,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -19553,7 +19563,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.48168109999096487,
+      "preparation_seconds": 0.3735104000006686,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6512201138302,
@@ -21011,7 +21021,7 @@
             }
           }
         },
-        "runtime_s": 3.2839591999945696,
+        "runtime_s": 2.8683885999998893,
         "artifact": {
           "filename": "att08_6C02060_routeB.npz",
           "bytes": 48995237,
@@ -21972,7 +21982,7 @@
             }
           }
         },
-        "runtime_s": 1.6408874999906402,
+        "runtime_s": 1.5896624000015436,
         "artifact": {
           "filename": "att08_6C02060_routeA.npz",
           "bytes": 70429770,
@@ -21994,7 +22004,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 19.144658100005472,
+      "heat_elapsed_s": 18.993132200001128,
       "q3": {
         "group": {
           "train_ids": [
@@ -22051,8 +22061,8 @@
           }
         }
       },
-      "q3_seconds": 0.5202335000067251,
-      "peak_rss_mib": 752.90625
+      "q3_seconds": 0.7436387000016111,
+      "peak_rss_mib": 748.21484375
     },
     {
       "att_idx": 9,
@@ -22068,7 +22078,8 @@
           "n_empty": 77,
           "n_grid_ticks": 1536,
           "duration_s": 767.5,
-          "n_gaps_ge_2s": 2,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -22114,7 +22125,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.5466634000040358,
+      "preparation_seconds": 0.3848731999969459,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6173052680462,
@@ -23782,7 +23793,7 @@
             }
           }
         },
-        "runtime_s": 3.3941776000137907,
+        "runtime_s": 3.181773799999064,
         "artifact": {
           "filename": "att09_6C02107_routeB.npz",
           "bytes": 52036583,
@@ -25103,7 +25114,7 @@
             }
           }
         },
-        "runtime_s": 1.7316726999997627,
+        "runtime_s": 1.55182970000169,
         "artifact": {
           "filename": "att09_6C02107_routeA.npz",
           "bytes": 74837484,
@@ -25125,7 +25136,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 20.411048499983735,
+      "heat_elapsed_s": 19.14924919999612,
       "q3": {
         "group": {
           "train_ids": [
@@ -25182,8 +25193,8 @@
           }
         }
       },
-      "q3_seconds": 0.5477816999919014,
-      "peak_rss_mib": 776.16015625
+      "q3_seconds": 0.5319157999983872,
+      "peak_rss_mib": 766.484375
     },
     {
       "att_idx": 10,
@@ -25199,7 +25210,8 @@
           "n_empty": 111,
           "n_grid_ticks": 1572,
           "duration_s": 785.5,
-          "n_gaps_ge_2s": 3,
+          "long_gap_threshold_s": 2.5,
+          "n_long_gaps_gt_2p5s": 0,
           "max_bracket_s": 2.0
         }
       ],
@@ -25245,7 +25257,7 @@
           }
         ]
       },
-      "preparation_seconds": 0.5008809999999357,
+      "preparation_seconds": 0.36940250000043306,
       "common_centroids": {
         "Na": {
           "raw_centroid_nm": 589.6301953676017,
@@ -26829,7 +26841,7 @@
             }
           }
         },
-        "runtime_s": 3.5040943999920273,
+        "runtime_s": 2.9919876999992994,
         "artifact": {
           "filename": "att10_6C02108_routeB.npz",
           "bytes": 52107347,
@@ -28000,7 +28012,7 @@
             }
           }
         },
-        "runtime_s": 1.7751503999897977,
+        "runtime_s": 1.4772965000011027,
         "artifact": {
           "filename": "att10_6C02108_routeA.npz",
           "bytes": 74940024,
@@ -28022,7 +28034,7 @@
         "selected": "routeB",
         "paired": {}
       },
-      "heat_elapsed_s": 20.425332400001935,
+      "heat_elapsed_s": 17.85494199999812,
       "q3": {
         "group": {
           "train_ids": [
@@ -28079,14 +28091,14 @@
           }
         }
       },
-      "q3_seconds": 0.5897032999928342,
-      "peak_rss_mib": 768.8984375
+      "q3_seconds": 0.5341812999977265,
+      "peak_rss_mib": 751.4609375
     }
   ],
   "compute": {
-    "total_seconds_before_report_serialization": 188.1429988000018,
-    "production_reconstruction_both_routes_seconds": 54.767517699932796,
-    "sampled_process_peak_rss_mib": 821.765625,
+    "total_seconds_before_report_serialization": 180.64602939999895,
+    "production_reconstruction_both_routes_seconds": 48.34529900000416,
+    "sampled_process_peak_rss_mib": 797.80859375,
     "threads": [
       {
         "library": "openblas",
@@ -28101,7 +28113,7 @@
         "threads": 2
       }
     ],
-    "peak_process_working_set_mib": 826.29296875
+    "peak_process_working_set_mib": 809.1875
   },
   "registration": {
     "Na": {
@@ -28159,12 +28171,12 @@
     "q3_causal_isolated": true
   },
   "source_fingerprints": {
-    "data_io.py": "aef154c1463d1a87871bd68f3a5c5f7c925206f64b33f3c26e4d47dedb6e2391",
+    "data_io.py": "850a68bbd9c9113dd0a625b3c4ad88273fe4a929aa8ceeb04aff5902719ad5a1",
     "anomalies.py": "b871eca2eb3843c39c1fdf82e29ecf03a271aebeaf851f8091023b413a272ea6",
     "reconstruct.py": "90e9ccdcc14e3e46e1d71f1cceaefaa88a656be805ca35b805d081a9bdf0999a",
     "causal_q3.py": "246f6842db835a6db1cceb4b776f1714aaa3552beffa01cd6e7b8a6ca23349f1",
     "validate.py": "94a739b46487f4bc38abf9fc23abf2e03c538080ec6d3deceb7621735a326980",
-    "run_q1.py": "56af9423091c715191aa0e9154e927d181e73df84aa38dab2e65424c8ab36288"
+    "run_q1.py": "d265a4d917515587f2686d43ad7ec8838d1f5e529cf2843a33f32c468460c7d3"
   },
   "global_temporal_comparison": {
     "selected": 0.0001,

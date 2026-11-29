@@ -19,7 +19,7 @@ from validate import (ablations, benchmark, fixture, peak_metrics, residual_metr
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[3]
-MODELS = ROOT/".cache/q1-hyx/models"
+MODELS = ROOT/".cache/q1/models"
 REPORTS = PKG_ROOT/"results"
 LAMBDAS = (.0005,.0002,.0001)
 LONG_GAP_SECONDS = 2.5  # Unified with Q2 data_io_q2.LONG_GAP_SECONDS (dt > 2.5 s, i.e. >= 3.0 s on 0.5 s grid)

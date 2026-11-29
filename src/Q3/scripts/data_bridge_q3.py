@@ -40,7 +40,7 @@ def upstream(path):
 def raw_streams():
     streams = {}
     for h in IDS:
-        path, = (ROOT / ".cache/q1-hyx/raw").glob(f"att{h:02d}_*.npz")
+        path, = (ROOT / ".cache/q1/raw").glob(f"att{h:02d}_*.npz")
         with np.load(path, allow_pickle=False) as z:
             streams[h] = dict(wl=z["wavelengths"], frames=z["intensity"],
                               oxygen=z["cum_o2"], gas=np.column_stack((z["co2"], z["co"])),

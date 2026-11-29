@@ -15,12 +15,10 @@
     {
       "check": "protected_paths.before",
       "status": "PASS",
-      "threshold": "git exits 0 and reports 0 changes",
+      "threshold": "Readable inputs with unchanged SHA-256 digests during verification",
       "measured": {
-        "count": 0,
-        "entries": [],
-        "exit_code": 0,
-        "stderr": "warning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied"
+        "entries": 52,
+        "changed": []
       }
     },
     {
@@ -28,11 +26,11 @@
       "status": "PASS",
       "threshold": "end-to-end < 120 s, max alignment < 3 s, worker and sampled tree RSS < 1 GB (decimal)",
       "measured": {
-        "worker_lifecycle_s": 48.46491130000504,
-        "end_to_end_s": 48.679944200004684,
-        "peak_rss_bytes": 450834432,
-        "sampled_tree_peak_rss_bytes": 478027776,
-        "max_alignment_s": 0.08821440000610892,
+        "worker_lifecycle_s": 67.76474080000116,
+        "end_to_end_s": 67.92880619999778,
+        "peak_rss_bytes": 549040128,
+        "sampled_tree_peak_rss_bytes": 567668736,
+        "max_alignment_s": 0.12156390000018291,
         "reported_pass": true
       }
     },
@@ -41,11 +39,11 @@
       "status": "PASS",
       "threshold": "end-to-end < 120 s, max alignment < 3 s, worker and sampled tree RSS < 1 GB (decimal)",
       "measured": {
-        "worker_lifecycle_s": 39.931274000002304,
-        "end_to_end_s": 40.03082590000122,
-        "peak_rss_bytes": 447422464,
-        "sampled_tree_peak_rss_bytes": 478392320,
-        "max_alignment_s": 0.10547070000029635,
+        "worker_lifecycle_s": 56.761694400000124,
+        "end_to_end_s": 56.918434300001536,
+        "peak_rss_bytes": 544681984,
+        "sampled_tree_peak_rss_bytes": 564035584,
+        "max_alignment_s": 0.10804459999781102,
         "reported_pass": true
       }
     },
@@ -1472,120 +1470,64 @@
     {
       "check": "figures.fig_q0_01_all10_missingness_and_templates",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 1181600,
-        "format": "PNG",
-        "pixels": [
-          3600,
-          2760
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 387734,
+        "pages": 1
       }
     },
     {
       "check": "figures.fig_q0_02_att5_warping_paths_and_gap_heatmap",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 659236,
-        "format": "PNG",
-        "pixels": [
-          3540,
-          2670
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 141377,
+        "pages": 1
       }
     },
     {
       "check": "figures.fig_q0_03_blind_deletion_4mode_benchmark",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 2030617,
-        "format": "PNG",
-        "pixels": [
-          3900,
-          4680
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 154095,
+        "pages": 1
       }
     },
     {
       "check": "figures.fig_q0_04_slope_distortion_and_p0_failure_boundary",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 681350,
-        "format": "PNG",
-        "pixels": [
-          3960,
-          2790
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 87820,
+        "pages": 1
       }
     },
     {
       "check": "figures.fig_q0_05_cross_modal_corroboration_and_landmarks",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 443220,
-        "format": "PNG",
-        "pixels": [
-          4050,
-          2520
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 49441,
+        "pages": 1
       }
     },
     {
       "check": "figures.fig_q0_06_att5_att6_zoomed_burst_diagnostics",
       "status": "PASS",
-      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "threshold": "Single-page PDF with searchable labels",
       "measured": {
-        "bytes": 622573,
-        "format": "PNG",
-        "pixels": [
-          4620,
-          2670
-        ],
-        "dpi": [
-          299.9994,
-          299.9994
-        ],
-        "decoded": true
+        "bytes": 62108,
+        "pages": 1
       }
     },
     {
       "check": "protected_paths.after",
       "status": "PASS",
-      "threshold": "git exits 0 and reports 0 changes",
+      "threshold": "Readable inputs with unchanged SHA-256 digests during verification",
       "measured": {
-        "count": 0,
-        "entries": [],
-        "exit_code": 0,
-        "stderr": "warning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied"
+        "entries": 52,
+        "changed": []
       }
     }
   ]

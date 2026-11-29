@@ -78,7 +78,7 @@ def supervisor():
 if __name__=="__main__" and "--worker" not in sys.argv:
     # One producer owns the manifest/CSV generation at a time. The OS
     # releases this advisory lock if the supervisor exits unexpectedly.
-    lock_dir=PACKAGE.parents[1]/".cache/q0-hyx"
+    lock_dir=PACKAGE.parents[1]/".cache/q0"
     lock_dir.mkdir(parents=True,exist_ok=True)
     with (lock_dir/"q0_run.lock").open("a+b") as lock:
         lock.seek(0)

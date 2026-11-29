@@ -1,4 +1,5 @@
 """Run the fused half-second Q2 pipeline: reconstruction, mechanisms, open-bound delay & Q3 handoff."""
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -34,9 +35,19 @@ from reconstruct_q2 import evaluate_reconstruction, fit_segment_r1
 
 
 PACKAGE = Path(__file__).resolve().parents[1]
+ROOT = PACKAGE.parents[1]
 RESULTS = PACKAGE / "results"
 FIGURES = PACKAGE / "figures"
 SIGNAL_COLS = ("q_O2", "V_O2", "q_CO2", "q_CO", "Q_CO2", "Q_CO")
+
+
+def _mapping_provenance(mapping):
+    if mapping is None:
+        return None, None
+    path = Path(mapping).resolve()
+    name = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name
+    with path.open("rb") as stream:
+        return name, hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def _json_ready(value):
@@ -158,11 +169,13 @@ def run(mapping=None, output=None, *, run_nominal_check=True):
         q3_handoff = build_q3_handoff(segments, delay_res)
 
     elapsed = perf_counter() - t0
+    mapping_path, mapping_sha256 = _mapping_provenance(mapping)
     summary = dict(
         schema_version=2,
         pipeline="fused_half_second_open_bound_q2",
         time_source="ticks" if mapping is not None else "nominal",
-        mapping_path=str(mapping) if mapping is not None else None,
+        mapping_path=mapping_path,
+        mapping_sha256=mapping_sha256,
         n_segments=len(segments),
         n_grid_rows=int(len(curves)),
         n_observed_rows=int(curves.observed.sum()),

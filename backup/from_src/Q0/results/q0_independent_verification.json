@@ -1,0 +1,1592 @@
+{
+  "summary": {
+    "total_checks": 68,
+    "passed": 63,
+    "failed": 4,
+    "info": 1,
+    "failed_checks": [
+      "paths.literal_finiteness",
+      "paths.pre_projection_monotonicity",
+      "grid.invariance.pairs",
+      "grid.invariance.heat_balanced_groups"
+    ]
+  },
+  "checks": [
+    {
+      "check": "protected_paths.before",
+      "status": "PASS",
+      "threshold": "git exits 0 and reports 0 changes",
+      "measured": {
+        "count": 0,
+        "entries": [],
+        "exit_code": 0,
+        "stderr": "warning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied"
+      }
+    },
+    {
+      "check": "recorded_budget.cold",
+      "status": "PASS",
+      "threshold": "end-to-end < 120 s, max alignment < 3 s, worker and sampled tree RSS < 1 GB (decimal)",
+      "measured": {
+        "worker_lifecycle_s": 48.46491130000504,
+        "end_to_end_s": 48.679944200004684,
+        "peak_rss_bytes": 450834432,
+        "sampled_tree_peak_rss_bytes": 478027776,
+        "max_alignment_s": 0.08821440000610892,
+        "reported_pass": true
+      }
+    },
+    {
+      "check": "recorded_budget.warm",
+      "status": "PASS",
+      "threshold": "end-to-end < 120 s, max alignment < 3 s, worker and sampled tree RSS < 1 GB (decimal)",
+      "measured": {
+        "worker_lifecycle_s": 39.931274000002304,
+        "end_to_end_s": 40.03082590000122,
+        "peak_rss_bytes": 447422464,
+        "sampled_tree_peak_rss_bytes": 478392320,
+        "max_alignment_s": 0.10547070000029635,
+        "reported_pass": true
+      }
+    },
+    {
+      "check": "training.benchmark",
+      "status": "PASS",
+      "threshold": "0 leaking or untraceable rows",
+      "measured": {
+        "rows": 6188,
+        "by_kind": {
+          "replicate": 3536,
+          "heat_mean": 2288,
+          "heat_balanced_mean": 364
+        },
+        "aggregate_rows_traced": 2652,
+        "violations": []
+      }
+    },
+    {
+      "check": "training.endpoint_loss",
+      "status": "PASS",
+      "threshold": "0 leaking or untraceable rows",
+      "measured": {
+        "rows": 494,
+        "by_kind": {
+          "replicate": 234,
+          "heat_mean": 234,
+          "heat_balanced_mean": 26
+        },
+        "aggregate_rows_traced": 260,
+        "violations": []
+      }
+    },
+    {
+      "check": "training.endpoint_subset",
+      "status": "PASS",
+      "threshold": "exact row equality with benchmark subset",
+      "measured": {
+        "endpoint_rows": 494
+      }
+    },
+    {
+      "check": "training.manifest",
+      "status": "PASS",
+      "threshold": "all declared templates exclude target and Att 5",
+      "measured": {
+        "templates_checked": 684,
+        "violations": []
+      }
+    },
+    {
+      "check": "raw.inventory",
+      "status": "PASS",
+      "threshold": "10 unique attachment IDs 1..10",
+      "measured": {
+        "files": 10,
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "check": "raw.sha256",
+      "status": "PASS",
+      "threshold": "all 10 digests identical across all sources",
+      "measured": {
+        "by_heat": {
+          "1": {
+            "raw": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+            "Q1": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+            "Q0_handoff": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+            "summary": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c",
+            "manifest": "8c73aaefadb9c8d8c3f83b193d9b4583dcfdfb239446c69b7eacd4120820783c"
+          },
+          "10": {
+            "raw": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+            "Q1": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+            "Q0_handoff": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+            "summary": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e",
+            "manifest": "06d915ba1c186da76b60a110bddf51b9a52944f623ad9e55eef02bc40cd4d90e"
+          },
+          "2": {
+            "raw": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+            "Q1": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+            "Q0_handoff": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+            "summary": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46",
+            "manifest": "6a0558bcf4d02316e805fd566d441a21ff14f8c151d09dffc5a786608cf84c46"
+          },
+          "3": {
+            "raw": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+            "Q1": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+            "Q0_handoff": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+            "summary": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54",
+            "manifest": "f8e48e3dfa90b6b4031746781913e85cfe07c7ad5c69c049f027163a141b9a54"
+          },
+          "4": {
+            "raw": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+            "Q1": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+            "Q0_handoff": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+            "summary": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a",
+            "manifest": "ecf62c1c46a0ef94a6151d86f66e7c44b2a6005337c7d84735debcffed7a619a"
+          },
+          "5": {
+            "raw": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+            "Q1": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+            "Q0_handoff": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+            "summary": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59",
+            "manifest": "f8b4e18a408a61bf1fed4303f9554ae1d4aec0a643da076cc1ddffe89a1a5d59"
+          },
+          "6": {
+            "raw": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+            "Q1": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+            "Q0_handoff": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+            "summary": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e",
+            "manifest": "06da7f31ab390489a3efecd0b9047c4851ebfee12a09e86a284ba59fb178940e"
+          },
+          "7": {
+            "raw": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+            "Q1": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+            "Q0_handoff": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+            "summary": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5",
+            "manifest": "c86b2a668c62e3089249e4e1b9ffd284351919c2a244c11ef86ed89ed5febba5"
+          },
+          "8": {
+            "raw": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+            "Q1": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+            "Q0_handoff": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+            "summary": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072",
+            "manifest": "f135704ec92aa9418ae3d8c03b7c31ef4af27976b35fabf8430c5a8cdbfd0072"
+          },
+          "9": {
+            "raw": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+            "Q1": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+            "Q0_handoff": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+            "summary": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56",
+            "manifest": "30e817ac542c4ca852730c9c39ea72eea39199c7750acdb24fd5d8e9305cfb56"
+          }
+        }
+      }
+    },
+    {
+      "check": "segmentation.heat_1",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1479,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1479,
+        "raw_rows": 1479,
+        "seg0": [
+          0,
+          1478
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_10",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1461,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1461,
+        "raw_rows": 1461,
+        "seg0": [
+          0,
+          1460
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_2",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1311,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1311,
+        "raw_rows": 1311,
+        "seg0": [
+          0,
+          1310
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_3",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1413,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1413,
+        "raw_rows": 1413,
+        "seg0": [
+          0,
+          1412
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_4",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1420,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1420,
+        "raw_rows": 1420,
+        "seg0": [
+          0,
+          1419
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_5",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 752,
+        "exclusions": [
+          {
+            "segment": 1,
+            "first": 752,
+            "last": 774,
+            "break_increment_m3": 54.909999999999854
+          }
+        ]
+      },
+      "measured": {
+        "seg0_rows": 752,
+        "raw_rows": 775,
+        "seg0": [
+          0,
+          751
+        ],
+        "excluded_rows": 23,
+        "excluded": [
+          {
+            "segment": 1,
+            "first": 752,
+            "last": 774,
+            "break_increment_m3": 54.909999999999854
+          }
+        ]
+      }
+    },
+    {
+      "check": "segmentation.heat_6",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1343,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1343,
+        "raw_rows": 1343,
+        "seg0": [
+          0,
+          1342
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_7",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1435,
+        "exclusions": [
+          {
+            "segment": 1,
+            "first": 1435,
+            "last": 1554,
+            "break_increment_m3": 30.2199999999998
+          }
+        ]
+      },
+      "measured": {
+        "seg0_rows": 1435,
+        "raw_rows": 1555,
+        "seg0": [
+          0,
+          1434
+        ],
+        "excluded_rows": 120,
+        "excluded": [
+          {
+            "segment": 1,
+            "first": 1435,
+            "last": 1554,
+            "break_increment_m3": 30.2199999999998
+          }
+        ]
+      }
+    },
+    {
+      "check": "segmentation.heat_8",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1373,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1373,
+        "raw_rows": 1373,
+        "seg0": [
+          0,
+          1372
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "segmentation.heat_9",
+      "status": "PASS",
+      "threshold": {
+        "seg0_rows": 1459,
+        "exclusions": []
+      },
+      "measured": {
+        "seg0_rows": 1459,
+        "raw_rows": 1459,
+        "seg0": [
+          0,
+          1458
+        ],
+        "excluded_rows": 0,
+        "excluded": []
+      }
+    },
+    {
+      "check": "handoff.offline_boundary",
+      "status": "PASS",
+      "threshold": "offline_only true and explicit Q3 prohibition covering all four data products",
+      "measured": {
+        "offline_only": true,
+        "q3_online_prohibition": "Q3 online inference must not consume Q0 paths, full-heat scales, endpoints or two-sided clocks."
+      }
+    },
+    {
+      "check": "handoff.heat_contract",
+      "status": "PASS",
+      "threshold": "10 seg0 heats, correct training IDs, duration priors, operational sources and frozen config",
+      "measured": {
+        "heats": 10,
+        "violations": [],
+        "segment_provenance": "Q1 oxygen and gas break map checked by Q2 extract_segments; all paths restricted to seg0.",
+        "config": "q0c1-primitive2-band90-jump42-cow24-opt25"
+      }
+    },
+    {
+      "check": "bundle.npz_sha256",
+      "status": "PASS",
+      "threshold": "a918ebf47d08d96929cd2901d0d6a8dacf9ea482152968c70c9647d7864e791d",
+      "measured": {
+        "sha256": "a918ebf47d08d96929cd2901d0d6a8dacf9ea482152968c70c9647d7864e791d"
+      }
+    },
+    {
+      "check": "oxygen_removal.h5_observed",
+      "status": "PASS",
+      "threshold": "four retained channels, fresh indices, max difference <= 1e-9 s",
+      "measured": {
+        "fields": [
+          "co2",
+          "co",
+          "r_na_tot",
+          "r_k_tot"
+        ],
+        "retained": 752,
+        "training_ids": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "fit_status": {
+          "B0_RowLinear": "ok",
+          "P2a_COW_Pure": "ok",
+          "P2a_COW_Anchored": "ok",
+          "P1_Blind": "ok",
+          "P2b_Blind": "ok"
+        },
+        "max_error_s": {
+          "B0_RowLinear": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P1_Blind": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "oxygen_removal.h1_att5_rhythm_realistic_0",
+      "status": "PASS",
+      "threshold": "four retained channels, fresh indices, max difference <= 1e-9 s",
+      "measured": {
+        "fields": [
+          "co2",
+          "co",
+          "r_na_tot",
+          "r_k_tot"
+        ],
+        "retained": 752,
+        "training_ids": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "fit_status": {
+          "B0_RowLinear": "ok",
+          "P2a_COW_Pure": "ok",
+          "P2a_COW_Anchored": "ok",
+          "P1_Blind": "ok",
+          "P2b_Blind": "ok"
+        },
+        "max_error_s": {
+          "B0_RowLinear": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P1_Blind": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "deleted_perturbation.h1_att5_rhythm_realistic_0",
+      "status": "PASS",
+      "threshold": "all retained channels identical and every blind path changes by exactly 0.0 s",
+      "measured": {
+        "retained": 752,
+        "deleted": 727,
+        "changed_scalars": 2908,
+        "retained_identical": true,
+        "max_change_s": {
+          "B0_RowLinear": 0.0,
+          "Gas_DTW": 0.0,
+          "Opt_DTW": 0.0,
+          "P1_Blind": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "oxygen_removal.h6_contiguous_blackout_plateau_0",
+      "status": "PASS",
+      "threshold": "four retained channels, fresh indices, max difference <= 1e-9 s",
+      "measured": {
+        "fields": [
+          "co2",
+          "co",
+          "r_na_tot",
+          "r_k_tot"
+        ],
+        "retained": 1288,
+        "training_ids": [
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10
+        ],
+        "fit_status": {
+          "B0_RowLinear": "ok",
+          "P2a_COW_Pure": "ok",
+          "P2a_COW_Anchored": "ok",
+          "P1_Blind": "ok",
+          "P2b_Blind": "ok"
+        },
+        "max_error_s": {
+          "B0_RowLinear": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P1_Blind": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "deleted_perturbation.h6_contiguous_blackout_plateau_0",
+      "status": "PASS",
+      "threshold": "all retained channels identical and every blind path changes by exactly 0.0 s",
+      "measured": {
+        "retained": 1288,
+        "deleted": 55,
+        "changed_scalars": 220,
+        "retained_identical": true,
+        "max_change_s": {
+          "B0_RowLinear": 0.0,
+          "Gas_DTW": 0.0,
+          "Opt_DTW": 0.0,
+          "P1_Blind": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "oxygen_removal.h9_stage_uneven_sparse_forward_2026",
+      "status": "PASS",
+      "threshold": "four retained channels, fresh indices, max difference <= 1e-9 s",
+      "measured": {
+        "fields": [
+          "co2",
+          "co",
+          "r_na_tot",
+          "r_k_tot"
+        ],
+        "retained": 709,
+        "training_ids": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          10
+        ],
+        "fit_status": {
+          "B0_RowLinear": "ok",
+          "P2a_COW_Pure": "ok",
+          "P2a_COW_Anchored": "ok",
+          "P1_Blind": "ok",
+          "P2b_Blind": "ok"
+        },
+        "max_error_s": {
+          "B0_RowLinear": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P1_Blind": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "deleted_perturbation.h9_stage_uneven_sparse_forward_2026",
+      "status": "PASS",
+      "threshold": "all retained channels identical and every blind path changes by exactly 0.0 s",
+      "measured": {
+        "retained": 709,
+        "deleted": 750,
+        "changed_scalars": 3000,
+        "retained_identical": true,
+        "max_change_s": {
+          "B0_RowLinear": 0.0,
+          "Gas_DTW": 0.0,
+          "Opt_DTW": 0.0,
+          "P1_Blind": 0.0,
+          "P2a_COW_Pure": 0.0,
+          "P2a_COW_Anchored": 0.0,
+          "P2b_Blind": 0.0
+        }
+      }
+    },
+    {
+      "check": "scores.coverage",
+      "status": "PASS",
+      "threshold": "one replicate row per case and method",
+      "measured": {
+        "rows": 3536,
+        "cases": 272,
+        "missing": 0,
+        "unexpected": 0
+      }
+    },
+    {
+      "check": "scores.truth_and_injected_labels",
+      "status": "PASS",
+      "threshold": "exact retained times and injected labels",
+      "measured": {
+        "cases": 272,
+        "violations": []
+      }
+    },
+    {
+      "check": "scores.replicate_RMSE",
+      "status": "PASS",
+      "threshold": "absolute, elapsed-weighted and relative differences < 1e-6 s",
+      "measured": {
+        "comparisons": 10608,
+        "jointly_unavailable": 15,
+        "max_absolute_difference": 4.895266556559363e-07,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "scores.declared_endpoints",
+      "status": "PASS",
+      "threshold": "observed and parent times and signed endpoint/span errors within 1e-6 s",
+      "measured": {
+        "comparisons": 21216,
+        "jointly_unavailable": 15,
+        "max_absolute_difference": 4.920284482068382e-07,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "scores.aggregate_RMSE",
+      "status": "PASS",
+      "threshold": "within-heat means then equal heat weights, differences < 1e-6 s",
+      "measured": {
+        "comparisons": 7956,
+        "jointly_unavailable": 30,
+        "max_absolute_difference": 4.895266556559363e-07,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "scores.injected_events",
+      "status": "PASS",
+      "threshold": "missing duration >= 4 s, midpoint tolerance <= 2 s, F1 difference < 1e-8",
+      "measured": {
+        "comparisons": 14124,
+        "jointly_unavailable": 0,
+        "max_absolute_difference": 4.871795189487216e-10,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "scores.event_counts",
+      "status": "INFO",
+      "threshold": "pooled counts across finite replicate predictions",
+      "measured": {
+        "by_suite": {
+          "1": {
+            "TP": 873,
+            "FP": 2004,
+            "FN": 2195
+          },
+          "2": {
+            "TP": 244,
+            "FP": 3518,
+            "FN": 224
+          },
+          "3": {
+            "TP": 3718,
+            "FP": 7178,
+            "FN": 9009
+          },
+          "4": {
+            "TP": 1244,
+            "FP": 8737,
+            "FN": 3228
+          }
+        },
+        "unavailable_predictions": 5
+      }
+    },
+    {
+      "check": "scores.physical_window_slopes",
+      "status": "PASS",
+      "threshold": "5/10/20 s pre/post window statistics, difference < 1e-6",
+      "measured": {
+        "comparisons": 127116,
+        "jointly_unavailable": 0,
+        "max_absolute_difference": 4.9037538474294706e-08,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "paths.inventory",
+      "status": "PASS",
+      "threshold": "all expected manifest families and NPZ arrays, no orphan keys",
+      "measured": {
+        "entries": 796,
+        "npz_arrays": 3302,
+        "missing_entries": [],
+        "unexpected_entries": [],
+        "missing_arrays": [],
+        "unexpected_arrays": []
+      }
+    },
+    {
+      "check": "paths.raw_and_handoff",
+      "status": "PASS",
+      "threshold": "all intact signals, evaluator axes, handoff paths, methods and fold endpoints agree",
+      "measured": {
+        "intact_heats": 10,
+        "entries": 796,
+        "mismatches": []
+      }
+    },
+    {
+      "check": "paths.handoff_brackets",
+      "status": "PASS",
+      "threshold": "all Q2 lower/upper bracket paths within 1e-9 s",
+      "measured": {
+        "comparisons": 20,
+        "jointly_unavailable": 0,
+        "max_absolute_difference": 0.0,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "paths.literal_finiteness",
+      "status": "FAIL",
+      "threshold": "0 NaN/Inf in every exported slot",
+      "measured": {
+        "final_slots": 8956,
+        "finite_final": 8946,
+        "pre_projection": 1126,
+        "finite_pre": 1126,
+        "nan_values": 1010,
+        "inf_values": 0,
+        "declared_absences": [
+          {
+            "entry": "h202_constant_0",
+            "method": "O2_Template_Inv",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0",
+            "method": "O2_Only_DTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0",
+            "method": "P1_SC_WMDTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0",
+            "method": "Symmetric_DTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0",
+            "method": "P2b_Full",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0_grid05",
+            "method": "O2_Template_Inv",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0_grid05",
+            "method": "O2_Only_DTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0_grid05",
+            "method": "P1_SC_WMDTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0_grid05",
+            "method": "Symmetric_DTW",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          },
+          {
+            "entry": "h202_constant_0_grid05",
+            "method": "P2b_Full",
+            "status": "unresolved:oxygen_span",
+            "nan_values": 101
+          }
+        ],
+        "unexpected_invalid": []
+      }
+    },
+    {
+      "check": "paths.usable_geometry",
+      "status": "PASS",
+      "threshold": "correct shape, finite values and diff >= -1e-12 s for all returned paths",
+      "measured": {
+        "final_slots": 8956,
+        "finite_final": 8946,
+        "pre_projection": 1126,
+        "finite_pre": 1126,
+        "declared_absences": 10,
+        "invalid": [],
+        "reversed_paths": []
+      }
+    },
+    {
+      "check": "paths.pre_projection_monotonicity",
+      "status": "FAIL",
+      "threshold": "literal diff >= -1e-12 s applied to exported diagnostics before monotone projection",
+      "measured": {
+        "paths": 1126,
+        "reversed_paths": 562,
+        "reversed_edges": 71707,
+        "examples": [
+          {
+            "path": "h1_att5_rhythm_realistic_0/pre_P2b_Full",
+            "reversed_edges": 95,
+            "min_step_s": -6.58878698849378
+          },
+          {
+            "path": "h1_att5_rhythm_updates_only_0/pre_P2b_Full",
+            "reversed_edges": 51,
+            "min_step_s": -5.766137643836885
+          },
+          {
+            "path": "h1_att5_rhythm_realistic_255/pre_P2b_Full",
+            "reversed_edges": 91,
+            "min_step_s": -12.03115297372392
+          },
+          {
+            "path": "h1_att5_rhythm_updates_only_255/pre_P2b_Full",
+            "reversed_edges": 54,
+            "min_step_s": -7.985155515836709
+          },
+          {
+            "path": "h1_contiguous_blackout_plateau_0/pre_P2b_Full",
+            "reversed_edges": 119,
+            "min_step_s": -8.155870039610932
+          },
+          {
+            "path": "h1_contiguous_blackout_transition_up_0/pre_P2b_Full",
+            "reversed_edges": 112,
+            "min_step_s": -6.747302551337725
+          },
+          {
+            "path": "h1_contiguous_blackout_transition_down_0/pre_P2b_Full",
+            "reversed_edges": 116,
+            "min_step_s": -13.706321033525569
+          },
+          {
+            "path": "h1_contiguous_blackout_near_boundary_0/pre_P2b_Full",
+            "reversed_edges": 120,
+            "min_step_s": -6.747302551337725
+          },
+          {
+            "path": "h1_endpoint_loss_head_0/pre_P2b_Full",
+            "reversed_edges": 126,
+            "min_step_s": -7.852773949203538
+          },
+          {
+            "path": "h1_endpoint_loss_tail_0/pre_P2b_Full",
+            "reversed_edges": 112,
+            "min_step_s": -8.108908547133296
+          }
+        ]
+      }
+    },
+    {
+      "check": "paths.endpoints",
+      "status": "PASS",
+      "threshold": "starts at 0, ends within 1e-9 s of retained P0 or median training endpoint on declared axis",
+      "measured": {
+        "tested": 10072,
+        "max_error_s": 1.1368683772161603e-13,
+        "violations": []
+      }
+    },
+    {
+      "check": "grid.delta_reproduction",
+      "status": "PASS",
+      "threshold": "coarse/fine RMSE and injected F1 delta errors < 1e-8",
+      "measured": {
+        "comparisons": 8086,
+        "jointly_unavailable": 20,
+        "max_absolute_difference": 4.440892098500626e-16,
+        "mismatches": 0,
+        "examples": []
+      }
+    },
+    {
+      "check": "grid.flag_reproduction",
+      "status": "PASS",
+      "threshold": "every reported pair and heat-balanced group has the independently reproduced flag",
+      "measured": {
+        "pairs": 3666,
+        "groups": 377,
+        "discrepancies": []
+      }
+    },
+    {
+      "check": "grid.invariance.pairs",
+      "status": "FAIL",
+      "threshold": "absolute RMSE delta <= 1 s and absolute F1 delta <= 0.05 for each evaluable comparison",
+      "measured": {
+        "counts": {
+          "PASS": 2218,
+          "FAIL": 1443,
+          "unavailable": 5
+        },
+        "total": 3666,
+        "by_method": {
+          "B0_RowLinear": {
+            "PASS": 282
+          },
+          "Gas_DTW": {
+            "PASS": 110,
+            "FAIL": 172
+          },
+          "Opt_DTW": {
+            "FAIL": 242,
+            "PASS": 40
+          },
+          "P1_Blind": {
+            "FAIL": 179,
+            "PASS": 103
+          },
+          "P2a_COW_Pure": {
+            "PASS": 232,
+            "FAIL": 50
+          },
+          "P2a_COW_Anchored": {
+            "FAIL": 34,
+            "PASS": 248
+          },
+          "P2b_Blind": {
+            "FAIL": 204,
+            "PASS": 78
+          },
+          "P0_IVS_Clock": {
+            "PASS": 282
+          },
+          "O2_Template_Inv": {
+            "PASS": 257,
+            "FAIL": 24,
+            "unavailable": 1
+          },
+          "O2_Only_DTW": {
+            "PASS": 171,
+            "FAIL": 110,
+            "unavailable": 1
+          },
+          "P1_SC_WMDTW": {
+            "PASS": 193,
+            "FAIL": 88,
+            "unavailable": 1
+          },
+          "Symmetric_DTW": {
+            "FAIL": 145,
+            "PASS": 136,
+            "unavailable": 1
+          },
+          "P2b_Full": {
+            "FAIL": 195,
+            "PASS": 86,
+            "unavailable": 1
+          }
+        }
+      }
+    },
+    {
+      "check": "grid.invariance.heat_balanced_groups",
+      "status": "FAIL",
+      "threshold": "absolute RMSE delta <= 1 s and absolute F1 delta <= 0.05 for each evaluable comparison",
+      "measured": {
+        "counts": {
+          "PASS": 245,
+          "FAIL": 127,
+          "unavailable": 5
+        },
+        "total": 377
+      }
+    },
+    {
+      "check": "gaps.att5.all10",
+      "status": "PASS",
+      "threshold": "15 unique raw PLC intervals with dV > 15 m3, all row edges and volumes match",
+      "measured": {
+        "raw_intervals": {
+          "37": [
+            47,
+            48,
+            34.02000000000001
+          ],
+          "138": [
+            199,
+            200,
+            18.949999999999932
+          ],
+          "141": [
+            203,
+            204,
+            18.899999999999977
+          ],
+          "163": [
+            235,
+            236,
+            18.989999999999895
+          ],
+          "183": [
+            260,
+            262,
+            28.690000000000055
+          ],
+          "198": [
+            282,
+            283,
+            24.09999999999991
+          ],
+          "208": [
+            296,
+            297,
+            18.910000000000082
+          ],
+          "216": [
+            307,
+            309,
+            19.039999999999964
+          ],
+          "269": [
+            379,
+            381,
+            28.29000000000019
+          ],
+          "289": [
+            406,
+            407,
+            18.720000000000027
+          ],
+          "339": [
+            471,
+            472,
+            23.51000000000022
+          ],
+          "344": [
+            477,
+            479,
+            18.76000000000022
+          ],
+          "350": [
+            488,
+            490,
+            18.970000000000255
+          ],
+          "375": [
+            537,
+            538,
+            23.579999999999927
+          ],
+          "469": [
+            691,
+            693,
+            26.23999999999978
+          ]
+        },
+        "reported_intervals": 15,
+        "reported_edges": 21,
+        "incorrect": []
+      }
+    },
+    {
+      "check": "gaps.att5.att5",
+      "status": "PASS",
+      "threshold": "15 unique raw PLC intervals with dV > 15 m3, all row edges and volumes match",
+      "measured": {
+        "raw_intervals": {
+          "37": [
+            47,
+            48,
+            34.02000000000001
+          ],
+          "138": [
+            199,
+            200,
+            18.949999999999932
+          ],
+          "141": [
+            203,
+            204,
+            18.899999999999977
+          ],
+          "163": [
+            235,
+            236,
+            18.989999999999895
+          ],
+          "183": [
+            260,
+            262,
+            28.690000000000055
+          ],
+          "198": [
+            282,
+            283,
+            24.09999999999991
+          ],
+          "208": [
+            296,
+            297,
+            18.910000000000082
+          ],
+          "216": [
+            307,
+            309,
+            19.039999999999964
+          ],
+          "269": [
+            379,
+            381,
+            28.29000000000019
+          ],
+          "289": [
+            406,
+            407,
+            18.720000000000027
+          ],
+          "339": [
+            471,
+            472,
+            23.51000000000022
+          ],
+          "344": [
+            477,
+            479,
+            18.76000000000022
+          ],
+          "350": [
+            488,
+            490,
+            18.970000000000255
+          ],
+          "375": [
+            537,
+            538,
+            23.579999999999927
+          ],
+          "469": [
+            691,
+            693,
+            26.23999999999978
+          ]
+        },
+        "reported_intervals": 15,
+        "reported_edges": 21,
+        "incorrect": []
+      }
+    },
+    {
+      "check": "gaps.att5_subset",
+      "status": "PASS",
+      "threshold": "identical full Att 5 inventories",
+      "measured": {
+        "att5_rows": 247,
+        "all10_rows": 1430
+      }
+    },
+    {
+      "check": "gaps.att6_dual_index",
+      "status": "PASS",
+      "threshold": "191->193 ~5.032 s, 192->193 ~2.516 s, CSV errors < 1e-7 s",
+      "measured": {
+        "plc_update_id": 102,
+        "update_s": 5.03205128205127,
+        "last_row_edge_s": 2.516025641025635,
+        "reported_edges": 2
+      }
+    },
+    {
+      "check": "att5.integrals_and_tertiles",
+      "status": "PASS",
+      "threshold": "all cross-modal indices exact, ratios and durations within 1e-9, handoff paths identical",
+      "measured": {
+        "indices": [
+          0,
+          248,
+          467,
+          751
+        ],
+        "axes": 14,
+        "values": {
+          "B0_RowLinear": {
+            "o_ratio": 6.20431464175668,
+            "tertile_s": [
+              252.22256899881975,
+              222.7288008497642,
+              288.8355225631645
+            ]
+          },
+          "Gas_DTW": {
+            "o_ratio": 5.784034204269003,
+            "tertile_s": [
+              310.9132507068766,
+              187.94755991283864,
+              264.9260817920332
+            ]
+          },
+          "Opt_DTW": {
+            "o_ratio": 5.78289833182993,
+            "tertile_s": [
+              270.92440817223013,
+              203.9430969266972,
+              288.91938731282113
+            ]
+          },
+          "P1_Blind": {
+            "o_ratio": 5.777300050730142,
+            "tertile_s": [
+              311.9129717702428,
+              138.96122780789665,
+              312.912692833609
+            ]
+          },
+          "P2a_COW_Pure": {
+            "o_ratio": 5.917821215997101,
+            "tertile_s": [
+              294.8854646264578,
+              207.94198118016192,
+              260.95944660512873
+            ]
+          },
+          "P2a_COW_Anchored": {
+            "o_ratio": 5.90644479524114,
+            "tertile_s": [
+              294.6274720939762,
+              208.1999737126435,
+              260.95944660512873
+            ]
+          },
+          "P2b_Blind": {
+            "o_ratio": 5.783750236159236,
+            "tertile_s": [
+              300.916040073215,
+              191.94644416630325,
+              270.9244081722302
+            ]
+          },
+          "P0_IVS_Clock": {
+            "o_ratio": 6.017264029290949,
+            "tertile_s": [
+              255.2967309397931,
+              254.88131082851007,
+              253.36997858054156
+            ]
+          },
+          "O2_Template_Inv": {
+            "o_ratio": 6.007714145275157,
+            "tertile_s": [
+              257.19891363744944,
+              254.98028857862107,
+              251.60769019567795
+            ]
+          },
+          "O2_Only_DTW": {
+            "o_ratio": 6.008128347552468,
+            "tertile_s": [
+              256.92831328510385,
+              254.92887115837152,
+              251.92970796827308
+            ]
+          },
+          "P1_SC_WMDTW": {
+            "o_ratio": 5.9661202319293105,
+            "tertile_s": [
+              277.9224556157933,
+              226.9366813841189,
+              258.92775541183624
+            ]
+          },
+          "Symmetric_DTW": {
+            "o_ratio": 5.956128829650496,
+            "tertile_s": [
+              278.42231614747635,
+              235.43431042273136,
+              249.93026584154074
+            ]
+          },
+          "P2b_Full": {
+            "o_ratio": 5.981650990655753,
+            "tertile_s": [
+              264.72613757935994,
+              247.0363869660295,
+              252.024367866359
+            ]
+          },
+          "Nominal": {
+            "o_ratio": 3.050222740302944,
+            "tertile_s": [
+              124.0,
+              109.5,
+              142.0
+            ]
+          }
+        },
+        "failures": []
+      }
+    },
+    {
+      "check": "unit.one_to_one_events",
+      "status": "PASS",
+      "threshold": "3 predictions, 2 labels, exactly 1 match in evaluator seconds",
+      "measured": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "f1": 0.4
+      }
+    },
+    {
+      "check": "unit.two_tick_alias",
+      "status": "PASS",
+      "threshold": "P0 explicitly reports unresolved",
+      "measured": {
+        "samples": 102,
+        "increments": 101,
+        "known_elapsed_s": 202,
+        "fit_status": "unresolved:regular_tick_alias",
+        "diagnostic_end_s": 101.0
+      }
+    },
+    {
+      "check": "unit.constant",
+      "status": "PASS",
+      "threshold": "P0 explicitly reports unresolved",
+      "measured": {
+        "samples": 102,
+        "increments": 101,
+        "known_elapsed_s": 202,
+        "fit_status": "unresolved:constant",
+        "diagnostic_end_s": 50.5
+      }
+    },
+    {
+      "check": "unit.infeasible_DTW",
+      "status": "PASS",
+      "threshold": "no path and explicit infeasible status",
+      "measured": {
+        "query_rows": 3,
+        "reference_end_s": 100,
+        "fit_status": "infeasible:endpoint",
+        "path_absent": true
+      }
+    },
+    {
+      "check": "unit.infeasible_COW",
+      "status": "PASS",
+      "threshold": "no path and explicit infeasible status",
+      "measured": {
+        "query_rows": 30,
+        "reference_end_s": 2,
+        "fit_status": "infeasible:knots",
+        "path_absent": true
+      }
+    },
+    {
+      "check": "unit.flat_DTW",
+      "status": "PASS",
+      "threshold": "finite monotone endpoint-constrained path on a constant signal",
+      "measured": {
+        "fit_status": "ok",
+        "distinct_signal_values": 1,
+        "path_rows": 32
+      }
+    },
+    {
+      "check": "unit.flat_COW",
+      "status": "PASS",
+      "threshold": "finite monotone endpoint-constrained path on a constant signal",
+      "measured": {
+        "fit_status": "ok",
+        "distinct_signal_values": 1,
+        "path_rows": 32
+      }
+    },
+    {
+      "check": "unit.nonunique_inverse",
+      "status": "PASS",
+      "threshold": "midpoint at 2 s for the non-unique inverse on [1, 3] s",
+      "measured": {
+        "returned": [
+          0.0,
+          2.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "check": "figures.fig_q0_01_all10_missingness_and_templates",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 1181600,
+        "format": "PNG",
+        "pixels": [
+          3600,
+          2760
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "figures.fig_q0_02_att5_warping_paths_and_gap_heatmap",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 659236,
+        "format": "PNG",
+        "pixels": [
+          3540,
+          2670
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "figures.fig_q0_03_blind_deletion_4mode_benchmark",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 2030617,
+        "format": "PNG",
+        "pixels": [
+          3900,
+          4680
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "figures.fig_q0_04_slope_distortion_and_p0_failure_boundary",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 681350,
+        "format": "PNG",
+        "pixels": [
+          3960,
+          2790
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "figures.fig_q0_05_cross_modal_corroboration_and_landmarks",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 443220,
+        "format": "PNG",
+        "pixels": [
+          4050,
+          2520
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "figures.fig_q0_06_att5_att6_zoomed_burst_diagnostics",
+      "status": "PASS",
+      "threshold": "valid decoded PNG, > 51200 bytes, each DPI axis in [299.5, 300.5]",
+      "measured": {
+        "bytes": 622573,
+        "format": "PNG",
+        "pixels": [
+          4620,
+          2670
+        ],
+        "dpi": [
+          299.9994,
+          299.9994
+        ],
+        "decoded": true
+      }
+    },
+    {
+      "check": "protected_paths.after",
+      "status": "PASS",
+      "threshold": "git exits 0 and reports 0 changes",
+      "measured": {
+        "count": 0,
+        "entries": [],
+        "exit_code": 0,
+        "stderr": "warning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied\nwarning: unable to access 'C:\\Users\\XiaoHe/.config/git/ignore': Permission denied"
+      }
+    }
+  ]
+}

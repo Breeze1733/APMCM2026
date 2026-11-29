@@ -8,13 +8,12 @@ import sys
 from types import SimpleNamespace
 from time import perf_counter
 from pathlib import Path
-from prepare import WORK, ROOT, RESULTS, CACHE, load_raw, b, c, np
+from prepare import WORK, RESULTS, CACHE, load_raw, b, c, np
 import spectrum_q3 as a
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
 b.CACHE=CACHE
-sys.path.insert(0,str(ROOT/'Answer-Q1/src/Q1/scripts'))
 from causal_q3 import CausalSpectralProjector
 QDIR=WORK/'partial_outer_projection'
 

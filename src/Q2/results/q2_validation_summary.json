@@ -2,11 +2,12 @@
   "schema_version": 2,
   "pipeline": "fused_half_second_open_bound_q2",
   "time_source": "ticks",
-  "mapping_path": "E:\\00 Code\\APMCM2026\\src\\Q0\\results\\q0_half_second_row_mapping.csv",
+  "mapping_path": "src/Q0/results/q0_half_second_row_mapping.csv",
+  "mapping_sha256": "ec31a6bbeb673aa78873d7448efddeae32a2f132d9a1680eff8106e87317199f",
   "n_segments": 12,
   "n_grid_rows": 15417,
   "n_observed_rows": 13589,
-  "elapsed_seconds": 35.25,
+  "elapsed_seconds": 63.79,
   "reconstruction": {
     "burst_summary": {
       "co_dropout_1": {

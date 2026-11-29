@@ -4,6 +4,5 @@
   "off_exact_folds": 10,
   "independent_cpu_checked_phase_gas_cells": 1040,
   "max_phase_mae_error": 2.1316282072803006e-14,
-  "hardware": "NVIDIA GeForce RTX 5060 Laptop GPU",
   "precision": "float64"
 }

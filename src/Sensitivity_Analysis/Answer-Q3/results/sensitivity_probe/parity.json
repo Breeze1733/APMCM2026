@@ -3,11 +3,10 @@
   "period": 5,
   "rows": 1479,
   "columns": 16,
-  "cpu_seconds": 0.00011340000037307618,
-  "gpu_seconds": 0.001596600000084436,
+  "scalar_seconds": 0.00038860000131535344,
+  "batched_seconds": 0.00030449999758275226,
   "max_frame_error": 0.0,
   "five_period_phase_averaged_loss_max_error": 0.0,
-  "gpu_timing": "warm; resident inputs, includes parameters upload and results download",
   "rule_tests": [
     "regular half-second grid",
     "gaps and segment restart",

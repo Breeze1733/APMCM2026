@@ -42,7 +42,8 @@
             "n_empty": 50,
             "n_grid_ticks": 1529,
             "duration_s": 764.0,
-            "n_gaps_ge_2s": 0,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 1.0
           }
         ]
@@ -57,7 +58,8 @@
             "n_empty": 171,
             "n_grid_ticks": 1482,
             "duration_s": 740.5,
-            "n_gaps_ge_2s": 8,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -72,7 +74,8 @@
             "n_empty": 89,
             "n_grid_ticks": 1502,
             "duration_s": 750.5,
-            "n_gaps_ge_2s": 6,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -87,7 +90,8 @@
             "n_empty": 122,
             "n_grid_ticks": 1542,
             "duration_s": 770.5,
-            "n_gaps_ge_2s": 4,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -102,7 +106,8 @@
             "n_empty": 776,
             "n_grid_ticks": 1528,
             "duration_s": 763.5,
-            "n_gaps_ge_2s": 117,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 35,
             "max_bracket_s": 10.0
           },
           {
@@ -111,7 +116,8 @@
             "n_empty": 44,
             "n_grid_ticks": 67,
             "duration_s": 33.0,
-            "n_gaps_ge_2s": 9,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 2,
             "max_bracket_s": 3.0
           }
         ]
@@ -126,7 +132,8 @@
             "n_empty": 162,
             "n_grid_ticks": 1505,
             "duration_s": 752.0,
-            "n_gaps_ge_2s": 10,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 1,
             "max_bracket_s": 3.0
           }
         ]
@@ -141,7 +148,8 @@
             "n_empty": 102,
             "n_grid_ticks": 1537,
             "duration_s": 768.0,
-            "n_gaps_ge_2s": 3,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           },
           {
@@ -150,7 +158,8 @@
             "n_empty": 3,
             "n_grid_ticks": 123,
             "duration_s": 61.0,
-            "n_gaps_ge_2s": 0,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 1.0
           }
         ]
@@ -165,7 +174,8 @@
             "n_empty": 121,
             "n_grid_ticks": 1494,
             "duration_s": 746.5,
-            "n_gaps_ge_2s": 3,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -180,7 +190,8 @@
             "n_empty": 77,
             "n_grid_ticks": 1536,
             "duration_s": 767.5,
-            "n_gaps_ge_2s": 2,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -195,7 +206,8 @@
             "n_empty": 111,
             "n_grid_ticks": 1572,
             "duration_s": 785.5,
-            "n_gaps_ge_2s": 3,
+            "long_gap_threshold_s": 2.5,
+            "n_long_gaps_gt_2p5s": 0,
             "max_bracket_s": 2.0
           }
         ]
@@ -205,12 +217,12 @@
   "labels": "Observed gas series are eligible for supervised scoring. Retain valid zero measurements.",
   "score_units": "Native modal scores z * score_sd, with z the prior-whitened coordinates.",
   "source_fingerprints": {
-    "data_io.py": "aef154c1463d1a87871bd68f3a5c5f7c925206f64b33f3c26e4d47dedb6e2391",
+    "data_io.py": "850a68bbd9c9113dd0a625b3c4ad88273fe4a929aa8ceeb04aff5902719ad5a1",
     "anomalies.py": "b871eca2eb3843c39c1fdf82e29ecf03a271aebeaf851f8091023b413a272ea6",
     "reconstruct.py": "90e9ccdcc14e3e46e1d71f1cceaefaa88a656be805ca35b805d081a9bdf0999a",
     "causal_q3.py": "246f6842db835a6db1cceb4b776f1714aaa3552beffa01cd6e7b8a6ca23349f1",
     "validate.py": "94a739b46487f4bc38abf9fc23abf2e03c538080ec6d3deceb7621735a326980",
-    "run_q1.py": "56af9423091c715191aa0e9154e927d181e73df84aa38dab2e65424c8ab36288"
+    "run_q1.py": "d265a4d917515587f2686d43ad7ec8838d1f5e529cf2843a33f32c468460c7d3"
   },
   "targets": [
     {

@@ -89,7 +89,7 @@ def self_test_targets(targets):
             for key in ("match", "dest", "inside", "segment", "sequence", "gas", "volume", "t",
                         *("source_"+m for m in MODES)):
                 np.testing.assert_array_equal(t[key], z[key])
-            np.testing.assert_array_equal(t["ok"], z["hyx_ok"])
+            np.testing.assert_array_equal(t["ok"], z["target_ok"])
             np.testing.assert_array_equal(t["y"], z["curve"])
         counts.append(int(t["measured_mask"].sum()))
     assert sum(counts) == 12538

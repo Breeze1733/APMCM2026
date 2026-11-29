@@ -3,63 +3,12 @@ import json
 from time import perf_counter
 from prepare import CACHE, WORK, RESULTS, prepare, b, c, np
 import pandas as pd
-import torch
 from threadpoolctl import threadpool_limits
 
 
 CAPS = np.linspace(0., 1., len(b.SHRINK))
 SCORE_KEYS = ('measured', 'early', 'middle', 'late')
 b.CACHE = CACHE
-
-
-def gpu_kernel(x, y, w, test, grid):
-    """Identical weighted RBF kernel and median bandwidth, float64 CUDA solve."""
-    tensor = lambda a: torch.as_tensor(a, dtype=torch.float64, device='cuda')
-    x, y, w, test = map(tensor, (x, y, w, test))
-    mean = (w[:, None]*x).sum(0)/w.sum()
-    sd = ((w[:, None]*(x-mean).square()).sum(0)/w.sum()).sqrt().clamp_min(1e-8)
-    x, test = (x-mean)/sd, (test-mean)/sd
-    sample = x[np.linspace(0,len(x)-1,min(512,len(x)),dtype=int)]
-    pairs = torch.pdist(sample).square()
-    positive = pairs[pairs>0]
-    band = torch.quantile(positive,.5) if len(positive) else 1.
-    # Direct differences preserve zero distance between duplicates.
-    def sqdist(a, z):
-        return torch.cdist(a,z,compute_mode='donot_use_mm_for_euclid_dist').square()
-    train, cross = sqdist(x,x), sqdist(test,x)
-    root = w.sqrt()
-    out = {}
-    for scale in dict.fromkeys(s for s,a in grid):
-        gram = torch.exp((-scale/band)*train)*root[:,None]*root
-        val = torch.exp((-scale/band)*cross)*root
-        for s,alpha in grid:
-            if scale != s:
-                continue
-            mat = gram.clone()
-            mat.diagonal().add_(alpha)
-            coef = torch.cholesky_solve(root[:,None]*y,torch.linalg.cholesky(mat))
-            out[s,alpha] = (val@coef).cpu().numpy()
-    return out
-
-
-def bench(f):
-    ids, val = f.train[:-1], f.train[-1]
-    x,y,w = f.data(ids,6,f.oxy,f.y,True)
-    rows=np.linspace(0,len(x)-1,256,dtype=int)
-    x,y,w = x[rows],y[rows],w[rows]
-    test = f.oxy[val][:128]
-    gpu_kernel(x[:32],y[:32],w[:32],test[:4],[(1.,1.)])
-    start=perf_counter()
-    ref=b.Kernel(x,w,test).predict(y)
-    cpu_s=perf_counter()-start
-    start=perf_counter()
-    trial=gpu_kernel(x,y,w,test,b.KERNEL)
-    cuda_s=perf_counter()-start
-    deviation=max(float(abs(trial[k]-ref[k]).max()) for k in ref)
-    assert deviation<1e-9, deviation
-    return dict(device=torch.cuda.get_device_name(),torch=torch.__version__,cuda=torch.version.cuda,
-                train_points=len(x),test_points=len(test),grid=len(ref),max_abs=deviation,
-                cpu_seconds=cpu_s,cuda_seconds=cuda_s)
 
 
 def residual_bank(f, ids, val, features, families):
@@ -84,7 +33,7 @@ def residual_bank(f, ids, val, features, families):
     grid=[k[1:] for k in families if k[0]=='rbf']
     if grid:
         x,y,w=f.data(ids,6,features,resid,True)
-        out.update({('rbf',*k):v for k,v in gpu_kernel(x,y,w,test,grid).items()})
+        out.update({('rbf', *k): v for k, v in b.Kernel(x, w, test).predict(y, grid).items()})
     return out
 
 
@@ -202,9 +151,6 @@ if __name__=='__main__':
         print('Validated all 20 frozen B and all 20 A MAEs.',flush=True)
         from refit_full_b import run as refit_full_b
         refit_full_b()
-        report=bench(b.ModeB(1))
-        (RESULTS/'cuda_benchmark.json').write_text(json.dumps(report,indent=2))
-        print(report,flush=True)
         for h in c.IDS:
             run_heat(h)
         summarize()

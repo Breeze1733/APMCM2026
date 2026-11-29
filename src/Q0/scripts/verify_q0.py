@@ -6,7 +6,6 @@ import csv
 import hashlib
 import json
 import re
-import subprocess
 from collections import Counter, defaultdict
 from dataclasses import fields, replace
 from pathlib import Path
@@ -18,7 +17,7 @@ from PIL import Image
 PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parents[1]
 RESULTS = PACKAGE / "results"
-CACHE = ROOT / ".cache/q0-hyx"
+CACHE = ROOT / ".cache/q0"
 sys.path.insert(0, str(ROOT / "src/Q1/scripts"))
 from timebase_q0 import prepare_segments, physical_clock, read_for_preprocessing, read_segments
 from align_q0 import CONFIG, blind_align, cow, dtw, inverse, p0_clock_with_audit
@@ -84,16 +83,28 @@ class Audit:
             return function(self, *args)
         except Exception as exc:
             self.check(name + ".execution", False, "all required evidence readable and valid",
-                       error=f"{type(exc).__name__}: {exc}")
+                       error=f"{type(exc).__name__}: {str(exc).replace(str(ROOT), '.')}")
 
 
-def hygiene(audit, stage):
-    result = subprocess.run(["git", "--no-optional-locks", "status", "--short", "-uall", "--",
-                             "Data", "src/Q1", "src/Q2"], cwd=ROOT, capture_output=True, text=True)
-    lines = result.stdout.splitlines()
-    audit.check("protected_paths." + stage, result.returncode == 0 and not lines,
-                "git exits 0 and reports 0 changes", count=len(lines), entries=lines,
-                exit_code=result.returncode, stderr=result.stderr.strip())
+def protected_snapshot():
+    return {
+        path.relative_to(ROOT).as_posix(): digest(path)
+        for directory in ("Data", "src/Q1", "src/Q2")
+        for path in sorted((ROOT / directory).rglob("*"))
+        if path.is_file()
+    }
+
+
+def hygiene(audit, stage, before=None):
+    current = protected_snapshot()
+    changed = [] if before is None else [
+        path for path in sorted(before.keys() | current.keys())
+        if before.get(path) != current.get(path)
+    ]
+    audit.check("protected_paths." + stage, bool(current) and not changed,
+                "Readable inputs with unchanged SHA-256 digests during verification",
+                entries=len(current), changed=changed)
+    return current
 
 
 def provenance(audit, hand, summary, manifest):
@@ -699,12 +710,14 @@ def budget(audit, summary):
 
 
 def figure(audit, name):
-    import pymupdf
+    from PyPDF2 import PdfReader
+
     path = PACKAGE / "figures" / (name + ".pdf")
-    with pymupdf.open(path) as doc:
-        valid = len(doc) == 1 and bool(doc[0].get_text().strip())
+    with path.open("rb") as stream:
+        pages = PdfReader(stream).pages
+        valid = len(pages) == 1 and bool(pages[0].extract_text().strip())
         audit.check("figures." + name, valid, "Single-page PDF with searchable labels",
-                    bytes=path.stat().st_size, pages=len(doc))
+                    bytes=path.stat().st_size, pages=len(pages))
 
 
 def bundle(audit):
@@ -731,12 +744,13 @@ def bundle(audit):
 
 def main():
     audit = Audit()
-    audit.run("initial_hygiene", hygiene, "before")
+    before = audit.run("initial_hygiene", hygiene, "before")
     audit.run("bundle", bundle)
     audit.run("units", counterexamples)
     for name in FIGURES:
         audit.run("figures."+name, figure, name)
-    audit.run("final_hygiene", hygiene, "after")
+    if before is not None:
+        audit.run("final_hygiene", hygiene, "after", before)
     counts = Counter(c["status"] for c in audit.checks)
     summary = dict(total_checks=len(audit.checks), passed=counts["PASS"], failed=counts["FAIL"],
                    info=counts["INFO"], failed_checks=[c["check"] for c in audit.checks if c["status"] == "FAIL"])

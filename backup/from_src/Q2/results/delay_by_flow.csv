@@ -1,0 +1,16 @@
+gas,flow_min_m3_s,flow_max_m3_s,source_events,identified_events,contributing_heats,median_heat_lag_s
+CO,0,3,12,0,0,
+CO,3,4,10,0,0,
+CO,4,4.5,80,1,1,42.5
+CO,4.5,5,168,2,2,49.75
+CO,5,inf,16,0,0,
+CO2,0,3,12,0,0,
+CO2,3,4,10,1,1,49
+CO2,4,4.5,80,2,2,29.5
+CO2,4.5,5,168,1,1,13
+CO2,5,inf,16,0,0,
+CO2+0.5CO,0,3,12,0,0,
+CO2+0.5CO,3,4,10,1,1,49
+CO2+0.5CO,4,4.5,80,2,2,44.5
+CO2+0.5CO,4.5,5,168,2,2,49.75
+CO2+0.5CO,5,inf,16,0,0,

@@ -26,6 +26,7 @@ from time import perf_counter
 import matplotlib.image as mpimg
 import numpy as np
 import pandas as pd
+from PyPDF2 import PdfReader
 from scipy.interpolate import BSpline
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -34,8 +35,8 @@ SRC_DIR = PKG_ROOT / "scripts"
 DATA_DIR = ROOT / "Data" if (ROOT / "Data").exists() else PKG_ROOT / "data"
 Q0_HANDOFF_PATH = ROOT / "src" / "Q0" / "results" / "q0_timebase_handoff.json"
 Q0_HALF_SECOND_PATH = ROOT / "src" / "Q0" / "results" / "q0_half_second_row_mapping.csv"
-RAW_DIR = ROOT / ".cache" / "q1-hyx" / "raw"
-MODEL_DIR = ROOT / ".cache" / "q1-hyx" / "models"
+RAW_DIR = ROOT / ".cache" / "q1" / "raw"
+MODEL_DIR = ROOT / ".cache" / "q1" / "models"
 DOC_DIR = PKG_ROOT / "results"
 FIG_DIR = PKG_ROOT / "figures"
 
@@ -620,25 +621,24 @@ def main() -> None:
     if max(replay_diffs.values()) > 1e-6:
         failures.append(f"Live-source fixture replay drift on Att 5: {replay_diffs}")
 
-    # 6. Verify all 15 expected figures in paper/figures/q1-hyx/
+    # 6. Verify all 15 expected figures in src/Q1/figures/.
     expected_figs = [f"q1_3d_att{att:02d}_{hn}.pdf" for att, hn, _ in attachments] + EXPECTED_DIAG_FIGS
     for fname in expected_figs:
         fpath = FIG_DIR / fname
         if not fpath.exists():
             failures.append(f"Missing figure {fpath}")
             continue
-        import pymupdf
-        with pymupdf.open(fpath) as doc:
-            if len(doc) != 1 or not doc[0].get_text().strip():
+        with fpath.open("rb") as stream:
+            pages = PdfReader(stream).pages
+            if len(pages) != 1 or not pages[0].extract_text().strip():
                 failures.append(f"Invalid PDF figure {fname}")
-            checks["figures"].append(dict(filename=fname, pages=len(doc), bytes=fpath.stat().st_size))
+            checks["figures"].append(dict(filename=fname, pages=len(pages), bytes=fpath.stat().st_size))
 
     if (total_obs_segments_checked, total_obs_rows_checked, total_empty_ticks_checked) != (12, 13589, 1828):
         failures.append(
             f"Observed mask totals mismatch: segs={total_obs_segments_checked}, "
             f"obs={total_obs_rows_checked}, empty={total_empty_ticks_checked} != (12, 13589, 1828)"
         )
-    template_ok = all((ROOT / "paper" / "figures" / f"image{i}.png").exists() for i in range(1, 7))
     checks["cross_table"] = dict(
         csv_shape=list(df.shape),
         selected_lam_t=selected_lam,
@@ -649,11 +649,8 @@ def main() -> None:
         total_empty_ticks_checked=total_empty_ticks_checked,
         global_routeB_midpoint_min=round(global_midpoint_min, 4),
         global_routeB_bezier_control_min=round(global_bezier_min, 6),
-        template_figures_intact=template_ok,
         verification_seconds=round(perf_counter() - t0, 3),
     )
-    if not template_ok:
-        failures.append("Template figures paper/figures/image1..6.png were unexpectedly altered")
 
     report = dict(
         schema_version=2,

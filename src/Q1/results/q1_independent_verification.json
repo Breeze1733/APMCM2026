@@ -6,7 +6,7 @@
   "checks": {
     "source_fingerprints": {
       "data_io.py": {
-        "live_sha256": "aef154c1463d1a87871bd68f3a5c5f7c925206f64b33f3c26e4d47dedb6e2391",
+        "live_sha256": "850a68bbd9c9113dd0a625b3c4ad88273fe4a929aa8ceeb04aff5902719ad5a1",
         "matches_metrics": true,
         "matches_handoff": true
       },
@@ -31,7 +31,7 @@
         "matches_handoff": true
       },
       "run_q1.py": {
-        "live_sha256": "56af9423091c715191aa0e9154e927d181e73df84aa38dab2e65424c8ab36288",
+        "live_sha256": "d265a4d917515587f2686d43ad7ec8838d1f5e529cf2843a33f32c468460c7d3",
         "matches_metrics": true,
         "matches_handoff": true
       }
@@ -148,8 +148,8 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 1.4551915228366852e-11,
-            "max_common_err": 1.4551915228366852e-11,
+            "max_native_err": 0.0,
+            "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 2903274,
             "midpoint_min": 332.537,
@@ -252,8 +252,8 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 1.0913936421275139e-11,
-            "max_common_err": 1.0913936421275139e-11,
+            "max_native_err": 0.0,
+            "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 3177438,
             "midpoint_min": 185.2717,
@@ -286,8 +286,8 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.9103830456733704e-11,
+            "max_native_err": 1.8189894035458565e-11,
+            "max_common_err": 1.4551915228366852e-11,
             "negative_count": 0,
             "midpoint_count": 2807112,
             "midpoint_min": 171.2482,
@@ -320,8 +320,8 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.9103830456733704e-11,
+            "max_native_err": 0.0,
+            "max_common_err": 0.0,
             "negative_count": 0,
             "midpoint_count": 2983068,
             "midpoint_min": 175.7986,
@@ -354,8 +354,8 @@
         "selected": "routeB",
         "routes": {
           "routeB": {
-            "max_native_err": 2.1827872842550278e-11,
-            "max_common_err": 2.1827872842550278e-11,
+            "max_native_err": 1.0913936421275139e-11,
+            "max_common_err": 1.0913936421275139e-11,
             "negative_count": 0,
             "midpoint_count": 2987160,
             "midpoint_min": 157.2843,
@@ -382,109 +382,79 @@
     ],
     "figures": [
       {
-        "filename": "q1_3d_att01_6B03205.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 752451,
-        "pixel_std": 0.2321
+        "filename": "q1_3d_att01_6B03205.pdf",
+        "pages": 1,
+        "bytes": 1681267
       },
       {
-        "filename": "q1_3d_att02_6B03206.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 784529,
-        "pixel_std": 0.2301
+        "filename": "q1_3d_att02_6B03206.pdf",
+        "pages": 1,
+        "bytes": 1782816
       },
       {
-        "filename": "q1_3d_att03_6B03270.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 751151,
-        "pixel_std": 0.2307
+        "filename": "q1_3d_att03_6B03270.pdf",
+        "pages": 1,
+        "bytes": 1736048
       },
       {
-        "filename": "q1_3d_att04_6B03271.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 766968,
-        "pixel_std": 0.2313
+        "filename": "q1_3d_att04_6B03271.pdf",
+        "pages": 1,
+        "bytes": 1742776
       },
       {
-        "filename": "q1_3d_att05_6C02057.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 937133,
-        "pixel_std": 0.2147
+        "filename": "q1_3d_att05_6C02057.pdf",
+        "pages": 1,
+        "bytes": 2906756
       },
       {
-        "filename": "q1_3d_att06_6C02058.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 715710,
-        "pixel_std": 0.2248
+        "filename": "q1_3d_att06_6C02058.pdf",
+        "pages": 1,
+        "bytes": 1803169
       },
       {
-        "filename": "q1_3d_att07_6C02059.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 726577,
-        "pixel_std": 0.2237
+        "filename": "q1_3d_att07_6C02059.pdf",
+        "pages": 1,
+        "bytes": 2619456
       },
       {
-        "filename": "q1_3d_att08_6C02060.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 679528,
-        "pixel_std": 0.2224
+        "filename": "q1_3d_att08_6C02060.pdf",
+        "pages": 1,
+        "bytes": 1938069
       },
       {
-        "filename": "q1_3d_att09_6C02107.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 709348,
-        "pixel_std": 0.2275
+        "filename": "q1_3d_att09_6C02107.pdf",
+        "pages": 1,
+        "bytes": 1836940
       },
       {
-        "filename": "q1_3d_att10_6C02108.png",
-        "width": 3180,
-        "height": 2160,
-        "bytes": 693749,
-        "pixel_std": 0.225
+        "filename": "q1_3d_att10_6C02108.pdf",
+        "pages": 1,
+        "bytes": 1827962
       },
       {
-        "filename": "q1_3d_all10_overview.png",
-        "width": 5520,
-        "height": 2340,
-        "bytes": 2155572,
-        "pixel_std": 0.2419
+        "filename": "q1_3d_all10_overview.pdf",
+        "pages": 1,
+        "bytes": 5364803
       },
       {
-        "filename": "q1_diag_pre_post_anomalies.png",
-        "width": 3960,
-        "height": 2640,
-        "bytes": 852399,
-        "pixel_std": 0.1531
+        "filename": "q1_diag_pre_post_anomalies.pdf",
+        "pages": 1,
+        "bytes": 139954
       },
       {
-        "filename": "q1_diag_wavelength_slices.png",
-        "width": 4560,
-        "height": 2580,
-        "bytes": 1047109,
-        "pixel_std": 0.1491
+        "filename": "q1_diag_wavelength_slices.pdf",
+        "pages": 1,
+        "bytes": 273630
       },
       {
-        "filename": "q1_diag_time_slices.png",
-        "width": 4050,
-        "height": 3060,
-        "bytes": 1704921,
-        "pixel_std": 0.2064
+        "filename": "q1_diag_time_slices.pdf",
+        "pages": 1,
+        "bytes": 256308
       },
       {
-        "filename": "q1_diag_residuals_and_masks.png",
-        "width": 4200,
-        "height": 2760,
-        "bytes": 559561,
-        "pixel_std": 0.1687
+        "filename": "q1_diag_residuals_and_masks.pdf",
+        "pages": 1,
+        "bytes": 72914
       }
     ],
     "q3_folds": {
@@ -598,8 +568,7 @@
       "total_empty_ticks_checked": 1828,
       "global_routeB_midpoint_min": 46.3452,
       "global_routeB_bezier_control_min": 0.0,
-      "template_figures_intact": true,
-      "verification_seconds": 37.534
+      "verification_seconds": 133.823
     },
     "q0_timebase_lineage": {
       "q0_half_second_sha256": "ec31a6bbeb673aa78873d7448efddeae32a2f132d9a1680eff8106e87317199f",
