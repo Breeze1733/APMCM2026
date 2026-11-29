@@ -46,9 +46,7 @@ For a full reproduction, run the following commands in order.
 
 ```powershell
 python -B src/Q0/scripts/run_q0.py
-python -B src/Q0/scripts/run_q0.py
 python -B src/Q0/scripts/report_half_second.py
-python -B src/Q0/scripts/plotting_q0.py
 
 python -B src/Q1/scripts/run_q1.py
 python -B src/Q1/scripts/plotting.py
@@ -60,7 +58,7 @@ python -B src/Q2/scripts/verify_q2.py
 python -B src/Q3/scripts/run_q3.py --workers 4
 ```
 
-The two Q0 runs record cold and warm timings. Q0 uses the supplied Q1 handoff to check workbook hashes. Q1 then uses the Q0 row mapping and refreshes its handoff for Q3. Q3 fitting uses the new Q1 raw cache and the Q2 contracts, with offline alignment confined to label construction and scoring.
+Q0 uses the supplied Q1 handoff to check workbook hashes. Q1 then uses the Q0 row mapping and refreshes its handoff for Q3. Q3 fitting uses the new Q1 raw cache and the Q2 contracts, with offline alignment confined to label construction and scoring.
 
 ### Sensitivity experiments
 
