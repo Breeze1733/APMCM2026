@@ -1346,20 +1346,20 @@ DOI: 10.1016/j.compchemeng.2008.12.012.
 Extract the supporting archive as \AppName{src/}. For a full rerun, place the
 ten official workbooks, including the updated Attachment~1, in a sibling
 \AppName{Data/} directory. The workbooks and the AI Tool Use Report are
-supplied separately. See \AppName{src/README.md} for commands and dependencies.
+supplied separately. Paths below are relative to the extracted archive root.
+See \AppName{README.md} for commands and dependencies.
 
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,frame=none,
   backgroundcolor=\color{white},aboveskip=5pt,belowskip=5pt]
-src/
-  README.md
-  requirements.txt
-  Q0/
-  Q1/
+README.md
+requirements.txt
+Q0/
+Q1/
+Q2/
+Q3/
+Sensitivity_Analysis/
   Q2/
   Q3/
-  Sensitivity_Analysis/
-    Q2/
-    Q3/
 \end{lstlisting}
 
 Table~\ref{tab:app-reproduction} lists scripts under \AppName{scripts/} and
@@ -1474,7 +1474,7 @@ the corresponding Python files.
 \par\addvspace{.6\baselineskip}
 Given calibrated segment times, \AppName{assign_ticks} returns ordered
 integer ticks that minimize time displacement in Eq.~\eqref{eq:grid-assignment}.
-\par{\small Source \AppName{src/Q0/scripts/half_second_grid.py}}
+\par{\small Source \AppName{Q0/scripts/half_second_grid.py}}
 \lstinputlisting[style=appendixpython,caption={Half-second grid assignment},
   label={lst:app-grid},firstline=12,lastline=30,firstnumber=12]{../src/Q0/scripts/half_second_grid.py}
 
@@ -1482,7 +1482,7 @@ integer ticks that minimize time displacement in Eq.~\eqref{eq:grid-assignment}.
 \par\addvspace{.6\baselineskip}
 Given the fitted nodal spectral model, \AppName{certify_temporal_surface}
 stores slope-limited Hermite coefficients that satisfy Eq.~\eqref{eq:bezier-controls}.
-\par{\small Source \AppName{src/Q1/scripts/reconstruct.py}}
+\par{\small Source \AppName{Q1/scripts/reconstruct.py}}
 \lstinputlisting[style=appendixpython,caption={Nonnegative spectral interpolation},
   label={lst:app-spectrum},firstline=232,lastline=265,firstnumber=232]{../src/Q1/scripts/reconstruct.py}
 
@@ -1491,7 +1491,7 @@ stores slope-limited Hermite coefficients that satisfy Eq.~\eqref{eq:bezier-cont
 From times, oxygen volumes and transport parameters,
 \AppName{_backward_fast} inverts Eq.~\eqref{eq:q2-transport} for source times,
 returning NaN outside the observed support.
-\par{\small Source \AppName{src/Q2/scripts/delay_q2.py}}
+\par{\small Source \AppName{Q2/scripts/delay_q2.py}}
 \lstinputlisting[style=appendixpython,caption={Transport-time inversion},
   label={lst:app-transport},firstline=174,lastline=182,firstnumber=174]{../src/Q2/scripts/delay_q2.py}
 
@@ -1500,7 +1500,7 @@ returning NaN outside the observed support.
 Given soft predictions, probe readings, and their source indices,
 \AppName{observer_column} corrects one gas channel using exponential or
 Ornstein--Uhlenbeck feedback as in Eq.~\eqref{eq:q3-feedback}.
-\par{\small Source \AppName{src/Q3/scripts/common_q3.py}}
+\par{\small Source \AppName{Q3/scripts/common_q3.py}}
 \lstinputlisting[style=appendixpython,caption={Delayed probe feedback},
   label={lst:app-feedback},firstline=102,lastline=130,firstnumber=102]{../src/Q3/scripts/common_q3.py}
 
