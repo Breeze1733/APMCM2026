@@ -9,14 +9,24 @@
 \usepackage{float}
 \AddToHook{env/figure/after}{\vspace{-8.7pt}}
 
-\title{title}
+\title{Predicting Converter Flue-Gas Flow\\from Flame Spectra and Oxygen Delivery}
 
-\tihao{A}
+\tihao{B}
 
 \baominghao{apmcm26301827}
 
 \setlength{\heavyrulewidth}{1pt}
 \setlength{\lightrulewidth}{0.4pt}
+\makeatletter
+\AddToHook{env/table/begin}{%
+  \let\tabular\tzmcm@oldtabular
+  \let\endtabular\tzmcm@endoldtabular
+  \renewcommand{\arraystretch}{1.11}%
+  \setlength{\aboverulesep}{.28ex}%
+  \setlength{\belowrulesep}{.39ex}%
+  \setlength{\intextsep}{8pt plus 1pt minus 1pt}}
+\makeatother
+\captionsetup[table]{skip=4pt}
 
 \begin{document}
 
@@ -36,44 +46,50 @@
 
 \end{center}
 
-本Word模版的版本编号是0.2版，是以美赛的标准创建的模版，也适用于其他用英文写作的数学建模比赛，例如亚太赛和小美赛。模版的使用方法可以查看下面这个视频：
+In converter steelmaking, gas transport delays the analyzer readings of
+CO$_2$ and CO. Using flame spectra and oxygen delivery records from ten
+industrial heats, we reconstruct the spectra and gas flows on a common
+time axis calibrated from oxygen meter updates. We then account for
+transport delay to predict downstream gas flow from the flame spectra
+and assess how probe reading frequency affects prediction accuracy.
 
+For Problem 1, we distinguish detector spikes from emission lines by checking
+whether a narrow peak recurs in adjacent frames. When the detector saturates,
+the clipped reading gives a lower bound, while intact wavelengths constrain
+the peak shape. A \textbf{low-rank spectral model repairs 63,585 readings}
+using intact channels. Interpolating the fitted mode amplitudes over time yields
+\textbf{continuous, nonnegative spectral surfaces for all ten heats}. On artificially
+clipped bands, relative reconstruction errors ranged from \textbf{1.13\% to
+4.77\%}, compared with \textbf{19.0\% to 57.6\%} for a \textbf{tensor-product spline}.
 
-数学建模清风——论文排版教程
+For Problem 2, we fit \textbf{nonnegative cubic B-splines} to oxygen volume
+increments and gas flow readings, then integrate the fitted flows to obtain \textbf{six
+continuous flow and volume curves per heat}. \textbf{CO$_2$ flow peaked
+before CO flow in every heat}. At the two peaks, the median shares of the
+total main-blow oxygen dose already delivered were \textbf{24.5\% and
+69.0\%}, respectively. During steady oxygen
+delivery, \textbf{CO$_2$ accumulated fastest early in the blow and CO later}.
+After accounting for the slower trend with oxygen dose, we fit a
+\textbf{flow-dependent transport model} to short-term fluctuations. The estimated delay \textbf{fell from
+57.71 to 36.23~s} as lance flow rose from \textbf{2.35 to
+4.85~m\textsuperscript{3}/s}.
 
+For Problem 3, we predict downstream CO$_2$ and CO flow from flame
+spectra. For each training spectrum, we linearly interpolate measured
+flows at the gas parcel's estimated arrival time.
+A \textbf{ridge regression} on oxygen delivery supplies
+the baseline, and spectral features available at issue time help predict
+its error. In \textbf{leave-one-heat-out validation}, every fold selected
+\textbf{kernel ridge regression} for the CO$_2$ correction.
+With the probe off, \textbf{mean
+absolute errors were 1.385~m\textsuperscript{3}/s for CO$_2$ and
+4.559~m\textsuperscript{3}/s for CO}, with median estimated lead times of
+\textbf{34.2--38.1~s} across heats. In replay, reading the probe once every
+60 received rows used \textbf{1.68\% of reading opportunities} and
+\textbf{reduced the respective errors by 17.5\% and 28.8\%} relative to
+probe-off operation.
 
-\url{https://www.bilibili.com/video/BV1Ci4y1c7Ld}
-
-
-红色字体标注的内容是对这个部分的解释，看完后请删除。
-
-
-\begin{center}
-\includegraphics[width=0.39\linewidth,height=0.48\textheight,keepaspectratio]{figures/image1.png}
-\end{center}
-
-这里写美赛的摘要，美赛中摘要格外重要！！官方对于摘要的说明：
-
-
-The summary is an essential part of your MCM/ICM paper and should appear as the first page of your solution report. The judges place considerable weight on the summary, and winning papers are often distinguished from other papers based on the quality of the summary.
-
-
-翻译：摘要是美赛论文的重要组成部分，应该放在论文的第一页展示。评委们对摘要相当重视，获奖论文和其他论文的区别往往就在于摘要的好坏！
-
-
-论文摘要的写法可以参考这个视频：
-
-
-\url{https://www.bilibili.com/video/BV1Na411w7c2/}
-
-
-标题下面的Summary可要可不要，如果你觉得你摘要写的不够多，页面下方留白太大的话就加上，这样看起来稍微好看点。
-
-
-注意：美赛要求英文写作，很多同学英文写作水平不够，可以先写成中文的论文，然后再进行翻译！翻译可以使用有道翻译或者谷歌翻译，翻译后一定要人工修改，机器翻译的很生硬，对专有名词的翻译也不是很准确。
-
-
-\keywords{}
+\keywords{converter steelmaking, flame spectroscopy, spectral reconstruction, gas transport delay, flue-gas prediction}
 
 \end{abstract}
 
@@ -152,8 +168,21 @@ stage of the blow, then compare short-term changes in lance flow with the
 downstream gas response to estimate how the delay varies with flow. We
 check this relationship against lag estimates from sliding windows.
 
+\subsection{Question 3: Predicting Flue-Gas Flow in Real Time}
+
+A spectrum recorded at the converter mouth and a simultaneous analyzer
+reading describe different gas parcels. We therefore use the delay model
+from Question~2 to pair each spectrum with the downstream reading expected
+when that gas arrives. With the probe off, oxygen delivery gives a baseline
+prediction for CO$_2$ and CO flow, and the current and earlier spectra
+help estimate the error in that prediction. To test whether the relationship
+carries over to a new heat, we compare ways of combining the nine training
+heats and hold out each of the ten heats in turn. When the probe is read
+intermittently, each reading can be matched to its earlier prediction.
+The resulting error can correct subsequent predictions, allowing us to
+assess how much accuracy is retained as the interval between readings grows.
+
 \par\endgroup
-\clearpage
 \section{Assumptions and Justifications}
 
 \begin{enumerate}
@@ -182,16 +211,27 @@ states that higher lance flow corresponds to shorter delay, but the
 records contain no direct measurement of gas speed. A linear relation
 with an offset is a first-order approximation over this operating range
 that lets us estimate transit time from the recorded oxygen delivery.
+
+\item \label{assump:q3-bias}\textbf{Within a heat, part of the prediction
+error for each gas persists over short intervals.}\par\noindent
+If the predictor underestimates the flow of one gas under a given set of
+operating conditions, it may continue to underestimate that flow while
+those conditions persist. Drawing on the use of reference measurements
+in soft-sensor maintenance discussed by Kadlec et al.,\refcite{kadlec2009}
+we match each available analyzer reading to its earlier prediction and
+let the resulting correction decay as the reading ages.
 \end{enumerate}
 
 \clearpage
 
 \section{Notations}
+\enlargethispage{8pt}
 \vspace{-18pt}
 
 \begin{table}[H]
 \centering
 \small
+\renewcommand{\arraystretch}{.96}
 \begin{tabularx}{\linewidth}{@{}c >{\centering\arraybackslash}X c@{}}
 \toprule
 Symbol & Definition & Unit\\
@@ -210,6 +250,13 @@ Symbol & Definition & Unit\\
 \(Q_g(t)\) & Volume of gas \(g\) emitted since the segment began & \(\mathrm{m^3}\)\\
 \(t_s\) & Source time corresponding to detector time \(t\) & s\\
 \(\tau_{\mathrm{ss}}(q)\) & Transport delay at constant lance flow \(q\) & s\\
+\(u,\ u_t,\ v\) & Issue time, source time matched to \(t\), and later issue time & s\\
+\(O_u,\ S_u\) & Oxygen and spectral feature vectors available by time \(u\) & Feature-specific\\
+\(B_g(O_u),\ R_g(S_u,O_u)\) & Oxygen-based prediction and predicted residual for gas \(g\) & \(\mathrm{m^3/s}\)\\
+\(w_g(u)\) & Weight applied to the predicted residual & --\\
+\(\widehat q^{\,0}_{g,u},\ \widehat q_{g,u}\) & Gas flow predicted at \(u\) before and after feedback correction & \(\mathrm{m^3/s}\)\\
+\(y_g(t),\ e_g(t)\) & Analyzer reading at \(t\) and its difference from the matched prediction & \(\mathrm{m^3/s}\)\\
+\(b_g(v)\) & Estimated bias applied at issue time \(v\) & \(\mathrm{m^3/s}\)\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -231,7 +278,7 @@ respectively.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/q0_main_blow_comparison.pdf}
+\includegraphics[width=.80\linewidth]{figures/q0_main_blow_comparison.pdf}
 \caption{Main-blow record counts and duration estimates}
 \label{fig:q0-sampling-overview}
 \end{figure}
@@ -316,8 +363,6 @@ percentage of the calibrated main-blow grid.
 \caption{Main-blow duration and mean oxygen flow}
 \label{tab:q0-calibration}
 \linespread{1.04}\small
-\setlength{\aboverulesep}{0.35ex}
-\setlength{\belowrulesep}{0.45ex}
 \begin{tabular}{@{}cccccccc@{}}
 \toprule
  \multicolumn{1}{@{}c}{\multirow{2}{*}{Heat}} &
@@ -782,14 +827,199 @@ Equation~\eqref{eq:q2-transport} also supplies the source-to-detector
 time correspondence needed to pair flame spectra with gas readings in
 Question~3.
 
-\section{The name of model 3}
+\section{Real-Time Flue-Gas Prediction}
+\label{sec:real-time-gas}
 
-和上一个部分类似的写法。
+\subsection{Time Alignment and Cross-Heat Validation}
 
+A flame spectrum is available when the gas is still at the converter mouth.
+The prediction issued at source time \(u\) therefore targets the CO$_2$ and
+CO flow rates that the analyzer will record when this gas arrives. A
+spectral peak alone gives little guidance on the length of this lead.
+For each of the 24 combinations of six spectral summaries, two gas
+channels and two detrending methods, we scanned lags from 0 to 120~s
+in 0.5~s steps. We paired each heat's spectral series with the gas
+series from each of the other nine heats and used the correlation peaks
+from these \(10\times9=90\) ordered cross-heat pairs to set a threshold
+for that combination. We then checked each heat's own spectrum--gas
+pair. Evidence of a consistent spectral lead required at least six heats
+whose peak exceeded the threshold and whose peak lag fell within the
+corresponding Q2 delay range. At most one heat met both conditions in
+any combination. We therefore use the Q2 transport relation in
+Equation~\eqref{eq:q2-transport} to align the training and evaluation records.
 
-注意：大多数美赛优秀论文都是对每个问题或者每个模型作为一个一级标题，就像我们上面的这种布局；也有一部分论文建立一个大的一级标题，取名为“Models and Solutions”，然后在这个大的标题下设计每个问题或者模型对应的二级标题，这一种排版布局在国赛中用的更多。
+We hold out each entire heat once. For offline alignment in each fold,
+we use the Q2 transport
+parameters estimated from the other nine heats to map each source time to
+its expected analyzer arrival on the Q0-calibrated time axis for that
+segment. To obtain a training target, we linearly interpolate the
+measured CO$_2$ and CO flow rates within the same heat and segment at
+the estimated arrival time. For scoring, we take the
+nearest actual analyzer reading in the same heat and segment within
+\(0.5\,\mathrm{s}\) of the expected arrival, choosing the earlier row in a
+tie. Of 13,446 main-blow predictions, 12,780 arrivals fell inside the
+recorded segment and 12,538 had a matching reading.
+For these scored predictions, the median time from issue to estimated
+analyzer arrival ranged from 34.2 to 38.1~s across the ten held-out heats.
+We compute mean absolute error (MAE) against these readings separately
+for each gas and give each heat equal weight. Following the nested
+validation procedure of Varma and Simon,\refcite{varma2006} we choose
+learners and tuning parameters within the training heats before scoring
+the held-out heat. At 50 replay cutoffs, we separately altered future
+frames and analyzer readings withheld by the probe schedule. In both
+checks, the maximum absolute change in predictions already issued was zero.
 
+\subsection{Prediction from Flame Spectra and Oxygen Delivery}
 
+At issue time the predictor can read the current flame spectrum, earlier
+frames and oxygen-meter readings up to that instant. Following Han et
+al.'s use of converter-mouth spectra to characterize the steelmaking
+process,\refcite{han2020} we extract brightness and relative band
+intensities from each arriving frame and summarize their recent changes.
+Single-spectrum correction, as studied by Barnes et al.,\refcite{barnes1989}
+motivates subtracting a dark-band level before comparing band intensities
+across heats. The aligned gas measurements supply the training targets;
+the probe-off predictor receives no analyzer reading from the test heat.
+
+Figure~\ref{fig:q3-workflow} traces a prediction from the furnace mouth
+to the analyzer. The central path uses spectra and oxygen delivery while
+the probe is off. The lower branch shows how a later gas reading can
+correct subsequent predictions.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/q3_workflow.pdf}
+\caption{Real-time prediction of flue-gas flow}
+\label{fig:q3-workflow}
+\end{figure}
+The central path combines two estimates. Cumulative oxygen delivery
+indicates how far the blow has progressed, and recent oxygen increments
+describe the current supply conditions. A ridge regression fitted to
+pooled heats uses these quantities to predict the gas response. The
+spectral correction then estimates the error that this first prediction
+would make on a new heat. To obtain examples of that error, we omit one
+training heat at a time, fit the oxygen model on the remaining training
+heats, and subtract its prediction from the aligned target on the omitted
+heat. These residuals are the targets for the second fit.
+
+For each gas \(g\in\{\mathrm{CO_2},\mathrm{CO}\}\), let \(O_u\) and
+\(S_u\) denote the oxygen and spectral feature vectors available by
+issue time \(u\). The oxygen model gives the baseline prediction
+\(B_g(O_u)\), and the residual model gives the correction
+\(R_g(S_u,O_u)\). Its dimensionless weight \(w_g(u)\) is chosen by
+validation and may depend on spectral brightness. The probe-off
+prediction \(\widehat q^{\,0}_{g,u}\) estimates the downstream flow of
+the gas leaving the converter at \(u\):
+\begin{equation}\label{eq:q3-fused}
+ \widehat q^{\,0}_{g,u}=
+ \max\!\left\{0,\ B_g(O_u)+w_g(u)R_g(S_u,O_u)\right\}.
+\end{equation}
+We select one residual learner per gas and fold from ridge regression,
+boosted regression trees and kernel ridge regression. The ridge candidate
+uses spectral features; the tree and kernel candidates also use oxygen
+features. Kernel ridge regression compares operating conditions through
+a kernel function, following the dual formulation of Saunders et
+al.\refcite{saunders1998} All ten folds selected a radial basis function
+kernel for CO$_2$; the selected CO learner varied across folds.
+
+We compared three ways to combine heats for spectrum-only prediction.
+Pooling all nine training heats gave MAEs of 1.906 and
+\(5.205\,\mathrm{m^3/s}\) for CO$_2$ and CO, respectively.
+Weighting the individual heat models' predictions by spectral similarity
+and blending their weighted average with the pooled prediction gave
+MAEs of 1.936 and \(5.196\,\mathrm{m^3/s}\). Restricting training to
+the same 6B or 6C group gave 2.301 and \(10.125\,\mathrm{m^3/s}\).
+Among these spectrum-only strategies, pooling gave the lowest CO$_2$
+MAE and was within \(0.009\,\mathrm{m^3/s}\) of the lowest CO MAE.
+
+For the fused predictor, we pooled nine training heats and predicted
+the downstream gas flows in the tenth using only flame spectra and
+oxygen readings available at issue time. With the probe off, the
+ten-heat mean absolute errors were \(\mathbf{1.385\,\mathrm{m^3/s}}\)
+for CO$_2$ and \(\mathbf{4.559\,\mathrm{m^3/s}}\) for CO. The corresponding
+heat-averaged \(R^2\) values were 0.780 and 0.882.
+Heat~1 was more difficult for both gases, with MAEs of 2.517 and
+\(7.804\,\mathrm{m^3/s}\), respectively.
+
+\subsection{Prediction with Intermittent Probe Feedback}
+
+Under Assumption~\ref{assump:q3-bias}, the feedback branch in
+Figure~\ref{fig:q3-workflow} updates the bias for each heat. Each received
+row advances the nominal clock by 0.5~s and the previous bias decays.
+At a scheduled reading time \(t\), the fold-specific Q2 transport parameters
+and oxygen records through \(t\) determine the earlier source time \(u_t\).
+We linearly interpolate between stored predictions when needed. For a valid
+match, the error \(e_g(t)\) updates the bias before the current prediction:
+\begin{equation}\label{eq:q3-feedback}
+ e_g(t)=y_g(t)-\widehat q^{\,0}_{g,u_t},\qquad
+ \widehat q_{g,t}=\max\{0,\widehat q^{\,0}_{g,t}+b_g(t)\},
+\end{equation}
+where \(b_g(t)\) is the correction applied to gas \(g\) after any
+near-zero scaling selected during training. Between valid readings,
+the decayed estimate supplies the correction. It is zero until the
+first valid match.
+
+Table~\ref{tab:q3-cadence} compares six probe schedules for the same predictor.
+Read share is the fraction of main-blow rows sampled (one in 60 at a nominal
+30~s interval). For each finite interval, we average over four starting
+phases and then over heats, with equal weight at each step.
+\begin{table}[H]
+\centering
+\caption{Prediction error by nominal probe interval}
+\label{tab:q3-cadence}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Nominal interval & Read share (\%) & CO$_2$ MAE (\(\mathrm{m^3/s}\)) & CO MAE (\(\mathrm{m^3/s}\))\\
+\midrule
+Off & 0.00 & 1.385 & 4.559\\
+120 s & 0.42 & 1.363 & 4.018\\
+60 s & 0.84 & 1.283 & 3.581\\
+30 s & 1.68 & 1.143 & 3.247\\
+15 s & 3.34 & 1.077 & 2.996\\
+0.5 s & 99.94 & 1.000 & 2.731\\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begingroup
+\linespread{1.48}\selectfont
+The nominal 30~s schedule used 1.68\% of the opportunities and reduced CO$_2$
+and CO MAE by 17.5\% and 28.8\% relative to probe-off operation. Relative
+to the 0.5~s reference, its errors were 14.4\% and 18.9\% higher.
+
+Figure~\ref{fig:q3-heat-feedback} compares this row-based schedule with
+probe-off operation within each held-out heat. Each line joins the two
+MAEs for one heat; the bottom row gives their equal-heat means. The
+panels use separate horizontal scales to show the variation within each gas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/q3_heat_feedback_mae.pdf}
+\caption{Prediction error by held-out heat}
+\label{fig:q3-heat-feedback}
+\end{figure}
+For both gases the filled point lies to the left of the open point in
+nine of the ten heats. The reduction in CO error was particularly large
+in Heat~1, from 7.80 to \(4.08\,\mathrm{m^3/s}\). The highlighted row
+shows the sole exception: in Heat~6, CO$_2$ MAE rose from 1.00 to 1.05
+and CO MAE from 2.83 to \(3.22\,\mathrm{m^3/s}\).
+
+To assess how closely each schedule approached the nominal 0.5~s
+reference, we chose a 10\% tolerance for the increase in ten-heat mean
+MAE and required at least eight of the ten heats to meet the same
+tolerance individually. Under this study criterion, the longest qualifying
+interval was 15~s for CO$_2$ and 0.5~s for CO.
+
+Across the ten held-out heats, the spectrum--oxygen model predicted
+downstream gas flow with the probe off. Median estimated lead times
+ranged from 34.2 to 38.1~s across heats, with ten-heat MAEs of 1.385
+and \(4.559\,\mathrm{m^3/s}\) for CO$_2$ and CO, respectively. Reading
+the probe once every 60 received rows used 1.68\% of the available
+reading opportunities and reduced these errors to 1.143 and
+\(3.247\,\mathrm{m^3/s}\). Between reads, the model continued to issue
+predictions from the incoming spectra and oxygen readings using the
+latest available bias correction.
+\par\endgroup
+\clearpage
 \section{Sensitivity Analysis}
 
 在国赛论文写作视频中（\url{https://www.bilibili.com/video/BV1Na411w7c2/}），我介绍过怎么写模型的分析和检验这个部分：
@@ -859,6 +1089,29 @@ Flexible smoothing with B-splines and penalties.
 
 \bibitem{ramsay1988} J. O. Ramsay. Monotone regression splines in action.
 \emph{Statistical Science}, 3(4), 425--441, 1988. DOI: 10.1214/ss/1177012761.
+\bibitem{varma2006} S. Varma and R. Simon. Bias in error estimation when
+using cross-validation for model selection. \emph{BMC Bioinformatics},
+7, 91, 2006. DOI: 10.1186/1471-2105-7-91.
+
+\bibitem{han2020} Y. Han, C.-J. Zhang, L. Wang, and Y.-C. Zhang.
+Industrial IoT for intelligent steelmaking with converter mouth flame
+spectrum information processed by deep learning. \emph{IEEE Transactions
+on Industrial Informatics}, 16(4), 2640--2650, 2020.
+DOI: 10.1109/TII.2019.2948100.
+
+\bibitem{barnes1989} R. J. Barnes, M. S. Dhanoa, and S. J. Lister.
+Standard normal variate transformation and de-trending of near-infrared
+diffuse reflectance spectra. \emph{Applied Spectroscopy}, 43(5), 772--777,
+1989. DOI: 10.1366/0003702894202201.
+
+\bibitem{saunders1998} C. Saunders, A. Gammerman, and V. Vovk.
+Ridge regression learning algorithm in dual variables. In \emph{Proceedings
+of the Fifteenth International Conference on Machine Learning}, 515--521, 1998.
+
+\bibitem{kadlec2009} P. Kadlec, B. Gabrys, and S. Strandt.
+Data-driven soft sensors in the process industry.
+\emph{Computers \& Chemical Engineering}, 33(4), 795--814, 2009.
+DOI: 10.1016/j.compchemeng.2008.12.012.
 \end{thebibliography}
 
 
@@ -893,9 +1146,5 @@ Flexible smoothing with B-splines and penalties.
 
 较繁杂的图表或计算结果。
 
-
-\clearpage
-
-\section{Report on Use of AI}
 
 \end{document}
