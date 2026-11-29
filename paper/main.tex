@@ -770,6 +770,8 @@ line, and the analyzer records the corresponding gas flow at time \(t\).
 \caption{Flame observation and flue-gas sampling}
 \label{fig:q2-sampling-path}
 \end{figure}
+\begingroup
+\linespread{1.26}\selectfont
 The interval \(t-t_s\) includes a fixed delay \(\tau_0\) and a transit
 time that varies with flow. Since gas velocity along the sampling path
 was unmeasured, we use lance flow \(q(u)\) plus a fitted offset \(q_0\)
@@ -799,6 +801,7 @@ from 500 bootstrap samples of whole heats.
 \centering
 \caption{Estimated transport delay by oxygen-lance flow}
 \label{tab:q2-flow-delay}
+\renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}ccc@{}}
 \toprule
 Lance flow (\(\mathrm{m^3/s}\)) & \multicolumn{1}{r}{Transport delay (s)} & \multicolumn{1}{r@{}}{95\% interval (s)}\\
@@ -895,16 +898,15 @@ motivates subtracting a dark-band level before comparing band intensities
 across heats. The aligned gas measurements supply the training targets;
 the probe-off predictor receives no analyzer reading from the test heat.
 
-Figure~\ref{fig:q3-workflow} traces a prediction from the furnace mouth
-to the analyzer. The central path uses spectra and oxygen delivery while
-the probe is off. The lower branch shows how a later gas reading can
-correct subsequent predictions.
+Figure~\ref{fig:q3-workflow} shows how spectra and oxygen delivery yield
+a probe-off prediction and how later gas readings correct subsequent predictions.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/q3_workflow.pdf}
 \caption{Real-time prediction of flue-gas flow}
 \label{fig:q3-workflow}
 \end{figure}
+\par\endgroup
 The central path combines two estimates. Cumulative oxygen delivery
 indicates how far the blow has progressed, and recent oxygen increments
 describe the current supply conditions. A ridge regression fitted to
@@ -994,9 +996,6 @@ Off & 0.00 & 1.385 & 4.559\\
 \bottomrule
 \end{tabular}
 \end{table}
-\clearpage
-\begingroup
-\linespread{1.48}\selectfont
 The nominal 30~s schedule in Table~\ref{tab:q3-cadence} used 1.68\% of the opportunities and reduced CO$_2$
 and CO MAE by 17.5\% and 28.8\% relative to probe-off operation. Relative
 to the 0.5~s reference, its errors were 14.4\% and 18.9\% higher.
@@ -1007,7 +1006,7 @@ MAEs for one heat; the bottom row gives their equal-heat means. The
 panels use separate horizontal scales to show the variation within each gas.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/q3_heat_feedback_mae.pdf}
+\includegraphics[width=.86\linewidth]{figures/q3_heat_feedback_mae.pdf}
 \caption{Prediction error by held-out heat}
 \label{fig:q3-heat-feedback}
 \end{figure}
@@ -1023,6 +1022,8 @@ MAE and required at least eight of the ten heats to meet the same
 tolerance individually. Under this study criterion, the longest qualifying
 interval was 15~s for CO$_2$ and 0.5~s for CO.
 
+\begingroup
+\linespread{1.26}\selectfont
 Across the ten held-out heats, the spectrum--oxygen model predicted
 downstream gas flow with the probe off. Median estimated lead times
 ranged from 34.2 to 38.1~s across heats, with ten-heat MAEs of 1.385
@@ -1032,8 +1033,6 @@ reading opportunities and reduced these errors to 1.143 and
 \(3.247\,\mathrm{m^3/s}\). Between reads, the model continued to issue
 predictions from the incoming spectra and oxygen readings using the
 latest available bias correction.
-\par\endgroup
-\clearpage
 \section{Prediction Error and Sensitivity Analysis}
 \label{sec:sensitivity}
 
@@ -1068,6 +1067,7 @@ meter recorded between 600 and \(2{,}400\,\mathrm{m^3}\) (upper limit excluded).
 \caption{Measured and predicted CO flow in Heat~1}
 \label{fig:heat1-co}
 \end{figure}
+\par\endgroup
 The fused predictor followed the early rise in CO more closely, although
 both predictors underestimated the high-flow plateau. Across the 752
 scored predictions in the shaded interval, adding oxygen inputs and
@@ -1077,7 +1077,7 @@ moved from \(-16.59\) to \(-12.17\,\mathrm{m^3/s}\): the fused model
 still underpredicted CO at 746 of those times.
 
 \begingroup
-\linespread{1.22}\selectfont
+\linespread{1.14}\selectfont
 The Heat~1 comparison changes both the inputs and the fitted model.
 To assess what spectra add to the oxygen measurements, we compare two
 ways of correcting the same oxygen-based prediction. All four predictors
@@ -1115,6 +1115,7 @@ CO$_2$ gain occurred in the middle stage (600 to below
 17.78\%, with lower errors in eight heats.
 
 \subsection{Sensitivity to the Mixing Time}
+\enlargethispage{5pt}
 To distinguish mixing from transport, we fixed the mixing time $T$ at nine values from 0 to 80~s and refitted the transport parameters, holding out one heat at a time. Figure~\ref{fig:sensitivity-delay} compares
 training and held-out residual RMSE for oxygen-equivalent gas flow in
 panel (a), giving each heat equal weight. Panel (b) shows the fitted
@@ -1216,35 +1217,37 @@ only 234 of the original 553 issue times were matched under every shift.
 \begingroup
 \titlespacing{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 \section{Model Evaluation and Further Discussion}
-
 \subsection{Strengths}
-\textbf{Recovery of clipped peaks.} The low-rank model estimates peak intensities from unsaturated channels. Against known intensities before artificial clipping, its relative \(L^2\) error was 1.13--4.77\% across ten heats, versus 19.0--57.6\% for the tensor-product cubic spline.
-
-\textbf{Forecasts ahead of analyzer readings.} Furnace-mouth signals predict gas flow at its expected analyzer arrival. Oxygen-meter updates estimate elapsed time across gaps, and higher lance flow shortens the fitted delay. Median estimated lead times ranged from 34.2 to 38.1~s across held-out heats.
-
-\textbf{Sensor fusion with fewer readings.} Oxygen consumption sets the baseline gas-flow prediction, spectra refine it, and delayed analyzer readings correct the bias. In calibrated-clock replay, a 15~s interval cut main-blow readings by 96.22\% relative to 0.5~s. Against that same baseline, mean MAE rose by 6.99\% for CO$_2$ and 8.07\% for CO at 15~s, versus 38.99\% and 69.19\%, respectively, with the probe off. At 15~s, each gas stayed within 10\% in eight of the ten heats.
+\begin{itemize}[topsep=2pt,itemsep=2pt,parsep=0pt]
+\item \textbf{Clipped peak recovery.} The low-rank model estimates clipped peaks from unsaturated channels. Under artificial clipping, its relative \(L^2\) error across ten heats was 1.13--4.77\%, compared with 19.0--57.6\% for the tensor-product cubic spline.
+\item \textbf{Advance prediction.} Median estimated lead times ranged from 34.2 to 38.1~s across held-out heats. To match forecasts to analyzer readings, we estimate elapsed time across gaps from oxygen records and fit shorter transport delays at higher lance flows.
+\item \textbf{Probe feedback.} Spectra refine the oxygen baseline and delayed readings correct bias. On the calibrated clock, a 15~s interval cut main-blow readings by 96.22\% relative to 0.5~s. Mean MAE rose by 6.99\% for CO$_2$ and 8.07\% for CO, and each gas stayed within 10\% in eight of ten heats. With the probe off, the increases were 38.99\% and 69.19\%, respectively.
+\end{itemize}
 
 \subsection{Weaknesses}
-\textbf{Uncertainty in transport delay.} Separating transport from mixing depends on the upper bound on mixing time \(T\). Raising it from 20 to 80~s shortened the fitted delay by 8.82~s at \(4.74\,\mathrm{m^3/s}\). Mean held-out error rose, so we retained the 20~s bound under the preset selection rule.
-
-\textbf{Uneven gains from spectra.} With the probe off, adding spectra to the oxygen-only residual model raised mean CO MAE by 3.38\% over the main blow. For CO$_2$, the largest improvement came during the middle blow. To test whether these findings extend beyond the ten heats that informed model design, we should freeze the settings and evaluate the model on new heats with recorded timestamps.
+\begin{itemize}[topsep=2pt,itemsep=2pt,parsep=0pt]
+\item \textbf{Delay sensitivity to mixing.} The mixing-time bound affects the fitted transport delay. Raising it from 20 to 80~s shortened the delay by 8.82~s at \(4.74\,\mathrm{m^3/s}\). Mean held-out error rose, so we retained the 20~s bound under the preset rule.
+\item \textbf{Uneven spectral gains.} With the probe off, spectra raised mean main-blow CO MAE by 3.38\% over the oxygen-only residual model. The largest improvement in CO$_2$ prediction came at mid-blow. Since these ten heats shaped the model, we need new heats with recorded timestamps to test the frozen settings.
+\end{itemize}
 
 \subsection{Further Discussion}
-\textbf{Further tests and applications.} Synchronized upstream and downstream measurements during lance-flow changes at several flow levels could distinguish transit time from mixing. An adaptive schedule could trigger readings using only changes in furnace-mouth spectra or predicted gas flow available at the decision time. Comparing its MAE with that of the fixed 15~s schedule at the same reading budget would test whether adaptive timing improves accuracy. With a locally fitted delay, the approach could extend to electric arc furnaces with extractive off-gas analyzers.
+\begin{itemize}[topsep=2pt,itemsep=2pt,parsep=0pt]
+\item \textbf{Model Improvements.} Synchronized upstream and downstream signals during changes at several lance flow rates could test the transport--mixing split. Changes already seen in spectra or predicted flow could guide probe timing. Comparing its MAE with the fixed 15~s schedule at the same reading budget would test whether adaptive timing improves accuracy.
+\item \textbf{Model Extensions.} For end-point control, CO$_2$ and CO forecasts could feed a carbon estimator calibrated on measured end-point values. With the delay refitted for an electric arc furnace, the approach could use real-time furnace signals to predict off-gas flow and delayed extractive readings to correct bias intermittently.
+\end{itemize}
 \par\endgroup
 
 \section{Conclusion}
 
-结论部分，这个部分在国赛论文很少见到，但在美赛中出现的频率很高。
+For all ten heats, the reconstructed flame spectra were nonnegative and continuous in both time and wavelength. At clean pixels held out for validation, reconstruction errors were comparable in magnitude to the estimated measurement noise. In artificially clipped bands, the relative \(L^2\) reconstruction error ranged from 1.13\% to 4.77\% across heats.
 
+CO$_2$ flow peaked before CO flow in every heat. Across heats, the median share of the total main-blow oxygen dose already delivered was 24.5\% at the CO$_2$ peak and 69.0\% at the CO peak. Cumulative oxygen consumption predicted cumulative emissions with a mean held-out \(R^2\) above 0.96 for each gas. As oxygen-lance flow rose from 2.35 to \(4.85\,\mathrm{m^3/s}\), the estimated steady-flow transport delay fell from 57.71 to 36.23~s.
 
-这个部分可以是论文中心思想的重申、研究结果或主要观点的归纳，也可以是某些启示性的解释或考虑。
+For spectrum-only prediction, pooling all nine training heats outperformed training within the same 6B or 6C group. The difference was largest for CO, with a mean MAE of \(5.205\,\mathrm{m^3/s}\) for pooled training versus \(10.125\,\mathrm{m^3/s}\) for same-group training. Relative to the oxygen-only residual model, adding spectra lowered mean CO$_2$ MAE most at mid-blow, by 17.78\%. Mean CO MAE rose in all three stages. With the probe off, the predictor combining spectra and oxygen consumption had mean MAEs of \(1.385\,\mathrm{m^3/s}\) for CO$_2$ and \(4.559\,\mathrm{m^3/s}\) for CO. In calibrated-clock replay with probe readings every 15~s, these fell to 1.066 and \(2.912\,\mathrm{m^3/s}\), respectively, each within 10\% of its 0.5~s reference.
 
+Through data fusion modeling, we can predict delayed flue-gas flow in real time. For scored predictions, median lead times from forecast issue to estimated gas arrival at the analyzer ranged from 34.2 to 38.1~s across the ten held-out heats. In calibrated-clock replay, reading the expensive probe every 15~s instead of every 0.5~s reduced main-blow readings by 96.22\%. This result supports the goal of extending probe service life and provides basic mathematical support for intelligent steelmaking upgrades.
 
-有些论文把“Model Evaluation and Further Discussion”的内容放到了结论部分，这也是可以的，大家可以灵活调整。
-
-
-\clearpage
+\par
 
 \begin{thebibliography}{10}
 
@@ -1370,7 +1373,7 @@ Figs.~\ref{fig:q2-six}--\ref{fig:q2-peak-dose}
    \AppName{fig_q2_01_all10_6curves_2x3.pdf} \\
 \AppModule{Q3/}{Gas-flow prediction}
 Table~\ref{tab:q3-cadence}\newline
-Figs.~\ref{fig:q3-heat-feedback}--\ref{fig:sens-heats}
+Fig.~\ref{fig:q3-heat-feedback} and Fig.~\ref{fig:sens-heats}
  & \AppName{run_q3.py}\newline \AppName{--evaluate-only}
  & \AppName{q3_cadence.csv}\newline
    \AppName{q3_final_by_heat.csv} \\
@@ -1410,52 +1413,66 @@ Fig.~\ref{fig:heat1-co}
 \label{app:algorithms}
 
 \captionsetup[lstlisting]{labelfont=bf,labelsep=space,font=small}
+\newfontfamily\AppCodeFont{Consolas}
+\definecolor{AppKeyword}{HTML}{005CC5}
+\definecolor{AppBuiltin}{HTML}{6F42C1}
+\definecolor{AppComment}{HTML}{22863A}
+\definecolor{AppString}{HTML}{A31515}
+\definecolor{AppNumber}{HTML}{6A737D}
+\definecolor{AppBackground}{HTML}{F6F8FA}
+\definecolor{AppFrame}{HTML}{D0D7DE}
 \lstdefinestyle{appendixpython}{
-  language=Python, basicstyle=\footnotesize\ttfamily,
-  columns=fixed, basewidth=.525em, keepspaces=true, tabsize=4,
-  numbers=left, numberstyle=\tiny\color{gray}, numbersep=8pt, xleftmargin=2em,
-  frame=tb, framerule=.6pt, rulecolor=\color{black!40},
-  backgroundcolor=\color{white},
-  keywordstyle=\bfseries, commentstyle=\itshape\color{black!60},
-  stringstyle=\color{black!75}, showstringspaces=false,
-  breaklines=true, breakatwhitespace=true, breakautoindent=true, breakindent=1em,
-  captionpos=t, abovecaptionskip=3pt, belowcaptionskip=3pt,
-  aboveskip=3pt, belowskip=0pt
+  language=Python, basicstyle=\AppCodeFont\fontsize{9}{11.4}\selectfont,
+  keywordstyle=\color{AppKeyword}\bfseries,
+  morekeywords=[2]{len,range,int,float,bool,dict,list,tuple,max,min},
+  keywordstyle=[2]\color{AppBuiltin},
+  commentstyle=\color{AppComment}, stringstyle=\color{AppString},
+  numbers=left,numberstyle=\scriptsize\AppCodeFont\color{AppNumber},
+  numbersep=6pt,xleftmargin=2.4em,xrightmargin=.4em,
+  frame=single,framerule=.4pt,rulecolor=\color{AppFrame},
+  backgroundcolor=\color{AppBackground},columns=fullflexible,
+  keepspaces=true,tabsize=4,showstringspaces=false,breaklines=true,
+  breakatwhitespace=false,breakindent=1em,captionpos=b,
+  abovecaptionskip=4pt,belowcaptionskip=2pt,aboveskip=3pt,belowskip=5pt
 }
 
-\noindent\begin{minipage}{\linewidth}
+Listings~\ref{lst:app-grid}--\ref{lst:app-feedback} reproduce the four
+core functions from the supporting source files. Line numbers refer to
+the corresponding Python files.
+
+\par\addvspace{.6\baselineskip}
 Given calibrated segment times, \AppName{assign_ticks} returns ordered
 integer ticks that minimize time displacement in Eq.~\eqref{eq:grid-assignment}.
 \par{\small Source \AppName{src/Q0/scripts/half_second_grid.py}}
 \lstinputlisting[style=appendixpython,caption={Half-second grid assignment},
   label={lst:app-grid},firstline=12,lastline=30,firstnumber=12]{../src/Q0/scripts/half_second_grid.py}
-\end{minipage}\par\medskip
 
-\noindent\begin{minipage}{\linewidth}
+
+\par\addvspace{.6\baselineskip}
 Given the fitted nodal spectral model, \AppName{certify_temporal_surface}
 stores slope-limited Hermite coefficients that satisfy Eq.~\eqref{eq:bezier-controls}.
 \par{\small Source \AppName{src/Q1/scripts/reconstruct.py}}
 \lstinputlisting[style=appendixpython,caption={Nonnegative spectral interpolation},
   label={lst:app-spectrum},firstline=232,lastline=265,firstnumber=232]{../src/Q1/scripts/reconstruct.py}
-\end{minipage}\par\medskip
 
-\noindent\begin{minipage}{\linewidth}
-Given times, cumulative oxygen volume, and transport parameters,
+
+\par\addvspace{.6\baselineskip}
+From times, oxygen volumes and transport parameters,
 \AppName{_backward_fast} inverts Eq.~\eqref{eq:q2-transport} for source times,
 returning NaN outside the observed support.
 \par{\small Source \AppName{src/Q2/scripts/delay_q2.py}}
 \lstinputlisting[style=appendixpython,caption={Transport-time inversion},
   label={lst:app-transport},firstline=174,lastline=182,firstnumber=174]{../src/Q2/scripts/delay_q2.py}
-\end{minipage}\par\medskip
 
-\noindent\begin{minipage}{\linewidth}
+
+\par\addvspace{.6\baselineskip}
 Given soft predictions, probe readings, and their source indices,
 \AppName{observer_column} corrects one gas channel using exponential or
 Ornstein--Uhlenbeck feedback as in Eq.~\eqref{eq:q3-feedback}.
 \par{\small Source \AppName{src/Q3/scripts/common_q3.py}}
 \lstinputlisting[style=appendixpython,caption={Delayed probe feedback},
   label={lst:app-feedback},firstline=102,lastline=130,firstnumber=102]{../src/Q3/scripts/common_q3.py}
-\end{minipage}
+
 
 \endgroup
 
