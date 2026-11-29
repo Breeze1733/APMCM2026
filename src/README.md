@@ -58,7 +58,7 @@ python -B src/Q0/scripts/verify_q0.py
 
 python -B src/Q1/scripts/run_q1.py
 python -B src/Q1/scripts/plotting.py
-python -B src/Q1/scripts/verify_artifacts.py
+python -B src/Q1/scripts/verify_q1.py
 
 python -B src/Q2/scripts/run_q2.py
 python -B src/Q2/scripts/verify_q2.py
